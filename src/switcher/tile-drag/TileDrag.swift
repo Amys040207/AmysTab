@@ -14,6 +14,9 @@ enum TileDrag {
     private static var start = NSPoint.zero
     private static var grab = CGSize.zero
     private static var home = 0
+    /// Far enough outside the switcher: letting go closes the window.
+    private static var isLeaving = false
+    private static let margin = CGFloat(16)
 
     /// Runs on every sort of the window list.
     static func arrange(_ windows: [Window]) -> [Window] {
@@ -45,25 +48,39 @@ enum TileDrag {
             pinsBefore = pins
             session.forceDoNothingOnRelease = true
             TilesView.keepOpenHint.refresh()
+            PreviewPanel.hide()
             if let index = Windows.list.firstIndex(where: { $0 === window }) { Windows.updateSelectedAndHoveredWindowIndex(index) }
         }
-        let under = windowUnder(point)
+        isLeaving = !TilesPanel.shared.frame.insetBy(dx: -margin, dy: -margin).contains(NSEvent.mouseLocation) && (!window.isWindowlessApp || window.application.canBeQuit())
+        if isLeaving { DropOutTag.show(window) } else { DropOutTag.hide() }
+        let under = isLeaving ? nil : windowUnder(point)
         if under == nil || under !== passed { passed = nil }
         if let under, passed == nil { trade(window, with: under) }
         lift(window)
     }
 
     static func end() {
-        let window = window
+        let window = window, places = places(), leaves = isLeaving
         reset()
         // back where it was: nothing to remember
-        if tiles().firstIndex(where: { $0 === window }) == home { pins = pinsBefore }
+        if leaves || tiles().firstIndex(where: { $0 === window }) == home { pins = pinsBefore }
         Windows.sort()
         App.refreshUi(true)
+        if let window, let view = view(of: window) { raise(view) }
+        glide(from: places, dropped: window)
+        if leaves, let window { close(window) }
+    }
+
+    /// The tile goes once the window is really gone: its app may first ask to save.
+    private static func close(_ window: Window) {
+        Windows.commitToActionTarget(window, closesOneTab: true)
+        window.isWindowlessApp ? window.application.quit() : window.close()
     }
 
     static func reset() {
         isOn = false
+        isLeaving = false
+        DropOutTag.hide()
         window = nil
         passed = nil
     }
@@ -71,19 +88,73 @@ enum TileDrag {
     private static func trade(_ window: Window, with other: Window) {
         let shown = tiles()
         guard let from = shown.firstIndex(where: { $0 === window }), let to = shown.firstIndex(where: { $0 === other }) else { return }
+        let places = places()
         pins.move(shown, from: from, to: to, ids: ids)
         Windows.sort()
         App.refreshUi(true)
+        glide(from: places)
         passed = windowUnder(pointer())
     }
 
     /// The tile follows the pointer, over the others.
     private static func lift(_ window: Window) {
-        guard let index = Windows.list.firstIndex(where: { $0 === window }), index < TilesView.recycledViews.count else { return }
-        let view = TilesView.recycledViews[index], point = pointer()
-        view.superview?.addSubview(view, positioned: .below, relativeTo: TilesView.thumbnailOverView)
+        guard let view = view(of: window) else { return }
+        let point = pointer()
+        raise(view)
         view.frame.origin = CGPoint(x: point.x - grab.width, y: point.y - grab.height)
-        TilesView.highlight(index)
+        TilesView.thumbnailUnderLayer.updateHighlight(focusedView: view, hoveredView: nil)
+    }
+
+    private static func view(of window: Window) -> TileView? {
+        guard let index = Windows.list.firstIndex(where: { $0 === window }), index < TilesView.recycledViews.count else { return nil }
+        return TilesView.recycledViews[index]
+    }
+
+    private static func raise(_ view: TileView) {
+        guard let siblings = view.superview?.subviews, siblings.dropLast().last !== view else { return }
+        view.superview!.addSubview(view, positioned: .below, relativeTo: TilesView.thumbnailOverView)
+    }
+
+    // MARK: - Gliding
+
+    /// Where each tile is seen on screen, even halfway through a glide. Views are recycled between windows and the panel can move, so neither can be relied on.
+    private static func places() -> [String: NSPoint] {
+        var places = [String: NSPoint]()
+        for (window, view) in shownViews() {
+            var origin = view.frame.origin
+            if let layer = view.layer, layer.animation(forKey: glideKey) != nil, let seen = layer.presentation() {
+                origin.x += seen.position.x - layer.position.x
+                origin.y += seen.position.y - layer.position.y
+            }
+            places[window.id] = TilesPanel.shared.convertPoint(toScreen: TilesView.scrollView.documentView!.convert(origin, to: nil))
+        }
+        return places
+    }
+
+    /// Lets the tiles slide from where they were seen to where they now are.
+    private static func glide(from places: [String: NSPoint], dropped: Window? = nil) {
+        let isStill = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        for (tileWindow, view) in shownViews() {
+            view.layer?.removeAnimation(forKey: glideKey)
+            guard !isStill, tileWindow !== window, let place = places[tileWindow.id] else { continue }
+            let from = TilesView.scrollView.documentView!.convert(TilesPanel.shared.convertPoint(fromScreen: place), from: nil)
+            let shift = CGPoint(x: from.x - view.frame.minX, y: from.y - view.frame.minY)
+            guard hypot(shift.x, shift.y) > 0.5 else { continue }
+            let animation = CABasicAnimation(keyPath: "position")
+            animation.isAdditive = true
+            animation.fromValue = NSValue(point: shift)
+            animation.toValue = NSValue(point: .zero)
+            animation.duration = 0.24
+            animation.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.85, 0.3, 1)
+            view.layer?.add(animation, forKey: glideKey)
+            if tileWindow === dropped { TilesView.thumbnailUnderLayer.focusedLayer.add(animation, forKey: glideKey) }
+        }
+    }
+
+    private static let glideKey = "glide"
+
+    private static func shownViews() -> [(Window, TileView)] {
+        zip(Windows.list, TilesView.recycledViews).filter { Windows.shouldDisplay($0.0) && $0.1.superview != nil }
     }
 
     /// Searching ranks by match, and a shortcut limited to some apps shows other windows, so places mean nothing there.

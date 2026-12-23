@@ -519,6 +519,7 @@
 		A37500000000000000000D52 /* TilePinsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D50 /* TilePinsTests.swift */; };
 		A37500000000000000000E52 /* FileSearchResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000E50 /* FileSearchResolverTests.swift */; };
 		A37500000000000000000D61 /* TileDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D60 /* TileDrag.swift */; };
+		A37500000000000000000D91 /* DropOutTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D90 /* DropOutTag.swift */; };
 		A37500000000000000000E61 /* FileSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000E60 /* FileSearch.swift */; };
 		A37500000000000000000EB1 /* DeepIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000EB0 /* DeepIndex.swift */; };
 		A37500000000000000000EC1 /* DeepReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000EC0 /* DeepReader.swift */; };
@@ -1036,6 +1037,7 @@
 		A37500000000000000000D50 /* TilePinsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TilePinsTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000E50 /* FileSearchResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearchResolverTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000D60 /* TileDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDrag.swift; sourceTree = "<group>"; };
+		A37500000000000000000D90 /* DropOutTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropOutTag.swift; sourceTree = "<group>"; };
 		A37500000000000000000E60 /* FileSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearch.swift; sourceTree = "<group>"; };
 		A37500000000000000000EB0 /* DeepIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepIndex.swift; sourceTree = "<group>"; };
 		A37500000000000000000EC0 /* DeepReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepReader.swift; sourceTree = "<group>"; };
@@ -2121,6 +2123,7 @@
 				A37500000000000000000D40 /* TilePins.swift */,
 				A37500000000000000000D50 /* TilePinsTests.swift */,
 				A37500000000000000000D60 /* TileDrag.swift */,
+				A37500000000000000000D90 /* DropOutTag.swift */,
 				A37500000000000000000D70 /* TileDragSpecs.md */,
 			);
 			path = "tile-drag";
@@ -2624,6 +2627,7 @@
 				A37500000000000000000E41 /* FileSearchResolver.swift in Sources */,
 				A37500000000000000000ED1 /* DeepText.swift in Sources */,
 				A37500000000000000000D61 /* TileDrag.swift in Sources */,
+				A37500000000000000000D91 /* DropOutTag.swift in Sources */,
 				A37500000000000000000E61 /* FileSearch.swift in Sources */,
 				A37500000000000000000EB1 /* DeepIndex.swift in Sources */,
 				A37500000000000000000EC1 /* DeepReader.swift in Sources */,

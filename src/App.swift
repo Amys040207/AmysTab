@@ -391,7 +391,7 @@ class App: AppCenterApplication {
         TilesPanel.shared.updateContents(preservedScrollOrigin)
         guard SwitcherSession.isActive else { return }
         Windows.voiceOverWindow() // at this point TileViews are assigned to the window, and ready
-        guard SwitcherSession.isActive else { return }
+        guard SwitcherSession.isActive, !TileDrag.isOn else { return }
         WindowThumbnails.previewSelectedIfNeeded()
         guard SwitcherSession.isActive else { return }
         Applications.refreshBadgesAsync()

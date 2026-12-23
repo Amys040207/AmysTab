@@ -417,4 +417,12 @@
 
 "Deep search" = "חיפוש מעמיק";
 
+"Let go to close %@" = "שחררו כדי לסגור את %@";
+
+"Let go to quit %@" = "שחררו כדי לצאת מ-%@";
+
+"Also finds words inside documents and pictures" = "מוצא גם מילים בתוך מסמכים ותמונות";
+
+"Reading your files: %d%%" = "קורא את הקבצים שלך: %d%%";
+
 "Pick %d more" = "בחר עוד %d";

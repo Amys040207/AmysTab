@@ -63,6 +63,7 @@ namespace AmysTab
             update.Visible = false;
             updater.Changed += () => { update.Visible = updater.Available != null; update.Text = "Cập nhật lên " + updater.Available?.Version; update.Enabled = !updater.IsInstalling; };
             menu.Items.Add("Cài đặt", null, (s, e) => OpenSettings());
+            menu.Items.Add("Kiểm tra cập nhật", null, (s, e) => { OpenSettings(); window?.CheckUpdates(); });
             menu.Items.Add("Trang tải về", null, (s, e) => Process.Start(Page + "/releases/latest"));
             menu.Items.Add("-");
             menu.Items.Add("Thoát AmysTab", null, (s, e) => app.Shutdown());

@@ -417,4 +417,12 @@
 
 "Deep search" = "Tìm sâu";
 
+"Let go to close %@" = "Thả ra để đóng %@";
+
+"Let go to quit %@" = "Thả ra để thoát %@";
+
+"Also finds words inside documents and pictures" = "Tìm cả chữ bên trong tài liệu và trong ảnh";
+
+"Reading your files: %d%%" = "Đang đọc file của bạn: %d%%";
+
 "Pick %d more" = "Chọn %d cửa sổ";

@@ -33,6 +33,7 @@ namespace AmysTab
         private readonly List<Border> tabs = new List<Border>();
         private readonly TextBlock message = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = Theme.Solid(Theme.Rgb(0xD6336C)), Margin = new Thickness(4, 0, 4, 10) };
         private readonly PuppyView puppy = new PuppyView(false);
+        private readonly Ellipse newsDot = new Ellipse { Width = 9, Height = 9, Fill = Theme.Solid(Theme.Rgb(0xE8458B)), Margin = new Thickness(8, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         private int tab, cards, treats;
         private KeyAction? recording;
 
@@ -64,12 +65,16 @@ namespace AmysTab
             Deactivated += (s, e) => StopRecording();
             // friends set up their own keys first
             Open(settings.IsFirstRun ? 1 : 0);
+            _ = updater.Refresh();
         }
+
+        public void CheckUpdates() { Open(4); _ = updater.Check(true); }
 
         /// <summary>A newer version shows on top of every page; one click installs it.</summary>
         private void ShowNews()
         {
-            updateStatus.Text = updater.Available == null ? updater.Status : "";
+            updateStatus.Text = updater.Available != null ? "Có bản mới rồi, bấm Cập nhật ngay ở trên nhé." : updater.Status.Length > 0 ? updater.Status : "Bấm nút bên cạnh để xem có bản mới không.";
+            newsDot.Visibility = updater.Available == null ? Visibility.Collapsed : Visibility.Visible;
             news.Children.Clear();
             news.Visibility = updater.Available == null ? Visibility.Collapsed : Visibility.Visible;
             if (updater.Available == null) return;
@@ -114,7 +119,7 @@ namespace AmysTab
             puppy.Show(Mood.Happy);
             side.Children.Add(bottom);
             var list = new StackPanel();
-            var names = new[] { ("🎨", "Giao diện"), ("⌨️", "Phím tắt"), ("⚙️", "Tổng quát"), ("🙈", "Ngoại lệ") };
+            var names = new[] { ("🎨", "Giao diện"), ("⌨️", "Phím tắt"), ("⚙️", "Tổng quát"), ("🙈", "Ngoại lệ"), ("🎁", "Cập nhật") };
             for (var i = 0; i < names.Length; i++)
             {
                 var index = i;
@@ -123,6 +128,7 @@ namespace AmysTab
                 row.Margin = new Thickness(0, 0, 0, 4);
                 row.Cursor = Cursors.Hand;
                 row.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { new TextBlock { Text = names[i].Item1, FontSize = 16, Width = 30, FontFamily = new FontFamily("Segoe UI Emoji") }, Ui.Text(names[i].Item2, 15, inkBrush) } };
+                if (i == 4) ((Panel)row.Child).Children.Add(newsDot);
                 row.MouseLeftButtonDown += (s, e) => Open(index);
                 tabs.Add(row);
                 list.Children.Add(row);
@@ -159,7 +165,7 @@ namespace AmysTab
             for (var i = 0; i < tabs.Count; i++) tabs[i].Background = i == tab ? control : Brushes.Transparent;
             page.Children.Clear();
             cards = 0;
-            if (tab == 0) LookPage(); else if (tab == 1) KeysPage(); else if (tab == 2) GeneralPage(); else HiddenPage();
+            if (tab == 0) LookPage(); else if (tab == 1) KeysPage(); else if (tab == 2) GeneralPage(); else if (tab == 3) HiddenPage(); else UpdatePage();
         }
 
         private void Change(System.Action change) { change(); settings.Save(); Fill(); }
@@ -341,11 +347,43 @@ namespace AmysTab
         {
             Heading("Tổng quát", "AmysTab nằm ở khay hệ thống, cạnh đồng hồ.");
             Card(Row("Mở cùng Windows", Toggle(Settings.StartsWithWindows, on => Settings.StartsWithWindows = on)));
-            (updateStatus.Parent as Panel)?.Children.Remove(updateStatus);
-            var check = new StackPanel { Orientation = Orientation.Horizontal, Children = { updateStatus, Button("Kiểm tra ngay", async () => await updater.Check(true)) } };
-            Card(Row("Phiên bản " + Updater.Current.ToString(3), check), Row("Tự báo khi có bản mới", Toggle(settings.ChecksUpdates, on => settings.ChecksUpdates = on)));
             if (Setup.IsInstalled) Card(Row("Gỡ app, trả lại Win + Tab của Windows", Button("Gỡ AmysTab", Setup.AskToUninstall)));
             page.Children.Add(new TextBlock { Text = "Làm bởi Amys 💜  Dựa trên AltTab của Louis Pontoise và những người đóng góp. Giấy phép GPL-3.0.", FontSize = 12.5, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 0, 0) });
+        }
+
+        private void UpdatePage()
+        {
+            Heading("Cập nhật", "Không cần tải lại từ trang web, bấm ở đây là đủ.");
+            (updateStatus.Parent as Panel)?.Children.Remove(updateStatus);
+            var row = new DockPanel { MinHeight = 76 };
+            var check = Ui.Round(17, accent);
+            check.Padding = new Thickness(18, 8, 18, 9);
+            check.VerticalAlignment = VerticalAlignment.Center;
+            check.Cursor = Cursors.Hand;
+            check.Child = Ui.Text("Kiểm tra cập nhật", 14.5, Brushes.White, FontWeights.Bold);
+            check.MouseLeftButtonUp += async (s, e) => await updater.Check(true);
+            DockPanel.SetDock(check, Dock.Right);
+            row.Children.Add(check);
+            updateStatus.TextWrapping = TextWrapping.Wrap;
+            row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Ui.Text("Bạn đang dùng bản " + Updater.Current.ToString(3), 16, inkBrush, FontWeights.SemiBold), updateStatus } });
+            Card(row);
+            Card(Row("Tự báo khi có bản mới", Toggle(settings.ChecksUpdates, on => settings.ChecksUpdates = on)));
+            Card(Step("1", "Có bản mới thì app báo ở góc màn hình và ở đầu cửa sổ này."), Step("2", "Bấm Cập nhật ngay."), Step("3", "Đợi vài giây, app tự cài rồi mở lại. Cài đặt của bạn giữ nguyên."));
+        }
+
+        private static UIElement Step(string number, string text)
+        {
+            var row = new DockPanel { MinHeight = 44 };
+            var badge = Ui.Round(12, accent);
+            badge.Width = badge.Height = 24;
+            badge.Margin = new Thickness(0, 0, 12, 0);
+            badge.VerticalAlignment = VerticalAlignment.Center;
+            var digit = Ui.Text(number, 13, Brushes.White, FontWeights.Bold);
+            digit.HorizontalAlignment = HorizontalAlignment.Center;
+            badge.Child = digit;
+            row.Children.Add(badge);
+            row.Children.Add(new TextBlock { Text = text, FontSize = 14.5, Foreground = inkBrush, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            return row;
         }
 
         private void HiddenPage()

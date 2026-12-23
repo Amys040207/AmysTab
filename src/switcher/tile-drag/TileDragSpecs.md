@@ -4,8 +4,15 @@ Press a tile, move, and drop it where you want it.
 
 - A press that moves less than 8pt is still a click
 - The tile follows the pointer, and the others make room as it passes over them
+- They glide there, and so does the dropped tile, unless the Mac is set to reduce motion. Nothing else is refreshed during a drag: no big preview, no badges
 - The switcher then stays open, whatever keys are let go, so several tiles can be moved in a row
 - Dropping never brings a window in front
+
+## Out of the switcher
+- A tile dropped more than 16pt outside the switcher closes its window, or quits an app without windows. A tag next to the pointer says so first
+- Back inside, or Esc, closes nothing
+- The switcher stays open, and the places are those from before the drag. The tile goes when the window does: its app may ask to save first
+- For a split group, only the window named by the tag closes
 
 ## What stays
 - A dropped tile keeps its place, counted from the first tile, each time the switcher opens

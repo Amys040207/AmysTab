@@ -86,6 +86,7 @@ if ($Old) {
 
 Start-Process $Exe; Start-Sleep -Seconds 6
 $app = @(Get-Process AmysTab)[0]
+$s = [W]::Of($app.Id, 'AmysTab'); At 100 291; Shot '01b-updates'; At 750 172; Start-Sleep -Seconds 3; Shot '01c-checked'; At 100 168
 Check 'the download installs itself' ($app.Path -eq $installed) $app.Path
 Check 'it starts with Windows' ((Get-ItemProperty $run).AmysTab -like "*$installed*--hidden") (Get-ItemProperty $run).AmysTab
 Check 'it is in the Start menu and among the installed apps' ((Test-Path $link) -and (Test-Path $listed)) ''
@@ -156,6 +157,22 @@ Down $win; Tap $tab; Up $win; Start-Sleep -Milliseconds 700
 Check 'cycling again and letting go chooses' ([W]::Of($app.Id, 'AmysTab') -eq $null -and [W]::Front() -ne 'Hai') ([W]::Front())
 Down $win; Tap $tab; Start-Sleep -Milliseconds 400; Up $win; Start-Sleep -Milliseconds 700
 
+# a tile dragged out of the switcher closes its window; back inside it closes nothing
+$extra = Start-Process $scratch -PassThru -ArgumentList 'Bon', 'MediumPurple', 400; Start-Sleep -Milliseconds 1500
+Down $win; Tap $tab; Start-Sleep -Milliseconds 700
+$p = [W]::Of($app.Id, 'AmysTab'); $x = $p[0] + 90
+function Slide($from, $to) { for ($i = 1; $i -le 8; $i++) { [void][W]::SetCursorPos($x, [int]($from + ($to - $from) * $i / 8)); [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 } }
+[void][W]::SetCursorPos($x, $p[1] + 130); Start-Sleep -Milliseconds 200; [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+Slide ($p[1] + 130) ($p[1] - 60); Slide ($p[1] - 60) ($p[1] + 130)
+[W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700; Shot '05h-back-inside'
+Check 'a tile taken out and back closes nothing' (-not $extra.HasExited) ''
+[W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Slide ($p[1] + 130) ($p[1] - 60); Start-Sleep -Milliseconds 200; Shot '05i-outside'
+[W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1500; Up $win; Start-Sleep -Milliseconds 300; Shot '05j-closed'
+Check 'a tile dropped outside closes its window' $extra.HasExited ''
+Check 'and only that one' (@($forms | Where-Object { $_.HasExited }).Count -eq 0) ''
+Check 'and the switcher stays open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Tap $esc; Start-Sleep -Milliseconds 500
+
 # group: the picks go by keyboard, the layout by mouse
 Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $win; Start-Sleep -Milliseconds 700; Shot '06-group'
 Check 'the switcher stays open while grouping' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
@@ -202,14 +219,14 @@ OpenSearch 'violet umbrella'; Start-Sleep -Milliseconds 900; Shot '25-names-only
 Down 0xA2; Tap 0x44; Up 0xA2; Start-Sleep -Seconds 2; Shot '26-deep'
 Check 'the deep search is remembered' (@(Get-Content $file) -contains 'searchDeep=1') ''
 Start-Sleep -Seconds 12; Shot '27-deep-read'
-$p = [W]::Of($app.Id, 'AmysTab'); Click ($p[0] + 160) ($p[1] + 22 + 46 + 14 + 34 + 12 + 44 + 21); Start-Sleep -Seconds 3; Shot '28-clicked'
+$p = [W]::Of($app.Id, 'AmysTab'); Click ($p[0] + 160) ($p[1] + 22 + 46 + 14 + 34 + 12 + 44 + 46 + 21); Start-Sleep -Seconds 3; Shot '28-clicked'
 Check 'a click opens a result' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
 $texts = "$env:LOCALAPPDATA\AmysTab\search\texts"; $read = if (Test-Path $texts) { [IO.File]::ReadAllText($texts) } else { '' }
 Check 'it reads text files and Word' (([regex]::Matches($read, 'My violet umbrella & me')).Count -eq 1 -and $read -like '*the violet umbrella is here*') ''
 Check 'it reads PDF' ($read -like '*Rental contract*') ''
 Check 'it reads pictures' ($read -like '*coffee receipt*') ''
 OpenSearch 'ba'; Start-Sleep -Milliseconds 1200
-$p = [W]::Of($app.Id, 'AmysTab'); $starY = $p[3] - 22 - 40 - (44 + 42 * 5 + 12) + 22; Click ($p[2] - 22 - 12 - 35) $starY; Start-Sleep -Milliseconds 700; Shot '29-files-first'
+$p = [W]::Of($app.Id, 'AmysTab'); $starY = $p[3] - 22 - 40 - (44 + 46 + 42 * 5 + 12) + 22; Click ($p[2] - 22 - 12 - 35) $starY; Start-Sleep -Milliseconds 700; Shot '29-files-first'
 Check 'the star puts the files first' (@(Get-Content $file) -contains 'searchFilesFirst=1') ''
 Tap $esc; Start-Sleep -Milliseconds 300
 Get-Process notepad, msedge, wordpad, mspaint, Photos -ErrorAction SilentlyContinue | Stop-Process -Force

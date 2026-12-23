@@ -14,7 +14,7 @@ namespace AmysTab
     internal sealed class FileResults : FrameworkElement
     {
         public const double HeaderHeight = 34, Gap = 12;
-        private const double Top = 44, Row = 42;
+        private const double Header = 44, Deep = 46, Top = Header + Deep, Row = 42;
         private static readonly string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         private static readonly FoundKind?[] filters = { null, FoundKind.App, FoundKind.Document, FoundKind.Image, FoundKind.Video, FoundKind.Folder };
         private static readonly Typeface face = new Typeface("Segoe UI"), medium = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
@@ -192,6 +192,7 @@ namespace AmysTab
             buttons.Clear();
             Fill(to, theme.Card, new Rect(0, 0, ActualWidth, ActualHeight), 18);
             DrawHeader(to);
+            DrawDeepSwitch(to);
             if (items.Count == 0) { to.DrawText(Write("Không tìm thấy gì", 14, theme.SecondaryText, ActualWidth, false, TextAlignment.Center), new Point(0, ActualHeight / 2)); return; }
             for (var i = first; i < Math.Min(items.Count, first + Rows); i++) DrawRow(to, i);
             if (items.Count > Rows)
@@ -205,22 +206,42 @@ namespace AmysTab
         private void DrawHeader(DrawingContext to)
         {
             var title = Write("Trong máy", 14, theme.Text, 200, true);
-            to.DrawText(title, new Point(16, Top / 2 - title.Height / 2));
-            var star = Pill(to, FirstTitle(settings.SearchFilesFirst), ActualWidth - 12, Top / 2, false, () => PutFirst(true));
-            var isDeep = settings.SearchDeep;
-            var deep = Pill(to, (isDeep ? "✓ Tìm sâu" : "Tìm sâu") + (isDeep && progress is double share ? $"  {share * 100:0}%" : ""), star.X - 8, Top / 2, isDeep, ToggleDeep);
+            to.DrawText(title, new Point(16, Header / 2 - title.Height / 2));
+            var star = Pill(to, FirstTitle(settings.SearchFilesFirst), ActualWidth - 12, Header / 2, false, () => PutFirst(true));
             var x = 16 + Math.Ceiling(title.Width) + 16;
             foreach (var filter in filters)
             {
                 var isOn = filter == kind;
                 var text = Write(Title(filter), 12, isOn ? Brushes.White : theme.SecondaryText, 200, isOn);
-                var chip = new Rect(x, Top / 2 - 12, Math.Ceiling(text.Width) + 18, 24);
-                if (chip.Right > deep.X - 6) break;
+                var chip = new Rect(x, Header / 2 - 12, Math.Ceiling(text.Width) + 18, 24);
+                if (chip.Right > star.X - 6) break;
                 Fill(to, Theme.Solid(isOn ? theme.Accent : Theme.Fade(theme.Accent, 0.08)), chip, 12);
-                to.DrawText(text, new Point(chip.X + 9, Top / 2 - text.Height / 2));
+                to.DrawText(text, new Point(chip.X + 9, Header / 2 - text.Height / 2));
                 buttons.Add((chip, () => Choose(filter)));
                 x = chip.Right + 6;
             }
+        }
+
+        /// <summary>Says what it does right where it is switched, since nobody can guess it from its name.</summary>
+        private void DrawDeepSwitch(DrawingContext to)
+        {
+            var isOn = settings.SearchDeep;
+            var box = new Rect(10, Header + 1, Math.Max(200, ActualWidth - 20), 38);
+            double midY = box.Y + box.Height / 2, share = isOn ? 0.34 : 0.2;
+            var fill = new LinearGradientBrush(Theme.Fade(theme.Accent, share), Theme.Fade(Theme.Rgb(0xF272AD), share), 0);
+            Fill(to, fill, Rect.Inflate(box, -0.75, -0.75), 12, new Pen(Theme.Solid(Theme.Fade(theme.Accent, isOn ? 1 : 0.5)), 1.5));
+            buttons.Add((box, ToggleDeep));
+            var track = new Rect(box.Right - 50, midY - 11, 40, 22);
+            Fill(to, isOn ? Theme.Solid(theme.Accent) : Theme.Solid(Color.FromArgb(110, 128, 128, 140)), track, 11);
+            to.DrawEllipse(Brushes.White, null, new Point(isOn ? track.Right - 11 : track.X + 11, midY), 9, 9);
+            var key = Write("Ctrl D", 12, theme.SecondaryText, 100, true);
+            var keyX = track.X - Math.Ceiling(key.Width) - 10;
+            to.DrawText(key, new Point(keyX, midY - key.Height / 2));
+            var title = Write("✨ Tìm sâu", 14, Label, 200, true);
+            to.DrawText(title, new Point(box.X + 12, midY - title.Height / 2));
+            var x = box.X + 12 + Math.Ceiling(title.Width) + 12;
+            var about = Write(isOn && progress is double done ? $"Đang đọc file của bạn: {done * 100:0}%" : "Tìm cả chữ bên trong tài liệu và trong ảnh", 12.5, theme.Text, keyX - x - 10);
+            to.DrawText(about, new Point(x, midY - about.Height / 2));
         }
 
         private static string Title(FoundKind? kind)

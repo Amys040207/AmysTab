@@ -94,6 +94,9 @@
 /* No comment provided by engineer. */
 "Alphabetical Order" = "Alphabetical Order";
 
+/* Explains Deep search */
+"Also finds words inside documents and pictures" = "Also finds words inside documents and pictures";
+
 /* No comment provided by engineer. */
 "AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab.";
 
@@ -545,6 +548,12 @@
 /* No comment provided by engineer. */
 "Later" = "Later";
 
+/* While a window is dragged out of the switcher. %@ is its title */
+"Let go to close %@" = "Let go to close %@";
+
+/* While an app is dragged out of the switcher. %@ is its name */
+"Let go to quit %@" = "Let go to quit %@";
+
 /* No comment provided by engineer. */
 "License doesn't cover this version" = "License doesn't cover this version";
 
@@ -736,6 +745,9 @@
 
 /* Illustration: window.reading */
 "Reading" = "Reading";
+
+/* Next to Deep search, while it gets ready. %d is a percentage */
+"Reading your files: %d%%" = "Reading your files: %d%%";
 
 /* No comment provided by engineer. */
 "Recently Created First" = "Recently Created First";

@@ -417,4 +417,12 @@
 
 "Deep search" = "Djupsökning";
 
+"Let go to close %@" = "Släpp för att stänga %@";
+
+"Let go to quit %@" = "Släpp för att avsluta %@";
+
+"Also finds words inside documents and pictures" = "Hittar även ord i dokument och bilder";
+
+"Reading your files: %d%%" = "Läser dina filer: %d%%";
+
 "Pick %d more" = "Välj %d till";

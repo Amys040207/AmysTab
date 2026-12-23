@@ -34,6 +34,9 @@ namespace AmysTab
         private readonly Picker picker;
         private readonly PreviewWindow preview = new PreviewWindow();
         private readonly Puppies puppies;
+        private readonly DropOutTag dropOut;
+        /// <summary>A tile is held far enough outside the panel: letting go closes its window.</summary>
+        private bool isLeaving;
         private readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) }, later = new DispatcherTimer(), previewLater = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
         private readonly List<Tile> tiles = new List<Tile>();
         private List<Item> items = new List<Item>();
@@ -75,6 +78,7 @@ namespace AmysTab
             windowsFirst.MouseLeftButtonUp += (s, e) => { e.Handled = true; files.PutFirst(false); };
             picker = new Picker(this);
             puppies = new Puppies(this);
+            dropOut = new DropOutTag(this);
             var row = new DockPanel { Margin = new Thickness(9, 0, 7, 0) };
             var icon = new Image { Source = Theme.Image("search.png"), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
             RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
@@ -102,7 +106,7 @@ namespace AmysTab
             MouseMove += (s, e) => { if (drag.Item != null && e.LeftButton == MouseButtonState.Pressed) Drag(e.GetPosition(stage)); else OnMouse(e.GetPosition(stage)); };
             MouseLeftButtonDown += (s, e) => { var at = e.GetPosition(stage); if (TileAt(at) is int index) { if (CanDrag) drag.Press(items[index], index, at, tiles[index].Box); } else if (isOpen && !search.IsMouseOver && machine.Stay()) { StyleKeep(); if (settings.Puppies) puppies.Cheer(); } };
             LostMouseCapture += (s, e) => EndDrag();
-            MouseLeftButtonUp += (s, e) => { if (drag.IsOn) { ReleaseMouseCapture(); return; } drag.Reset(); if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
+            MouseLeftButtonUp += (s, e) => { if (drag.IsOn) { var leaves = isLeaving ? drag.Item : null; ReleaseMouseCapture(); if (leaves != null) WindowList.Close(leaves.Main); return; } drag.Reset(); if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
             MouseDown += (s, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.GetPosition(stage)) is int index) { Select(index, true); Act(Command.Close); } };
             picker.Chosen += window => { machine.Close(); Finish(); WindowList.Focus(window, new AppWindow[0]); };
             HwndSource.FromHwnd(Handle)!.AddHook(NoKeyMenu);
@@ -432,7 +436,10 @@ namespace AmysTab
             }
             var index = items.FindIndex(drag.IsAbout);
             if (index < 0) return;
-            if (drag.Target(TileAt(at) is int over ? items[over] : null))
+            var mouse = screen.Mouse;
+            isLeaving = !new Box(Place.X - 16, Place.Y - 16, Place.Width + 32, Place.Height + 32).Contains(mouse.X, mouse.Y);
+            if (isLeaving) dropOut.Follow(items[index].Main.Title, mouse, screen); else dropOut.Dismiss();
+            if (!isLeaving && drag.Target(TileAt(at) is int over ? items[over] : null))
             {
                 var to = TileAt(at)!.Value;
                 var from = Place;
@@ -450,7 +457,10 @@ namespace AmysTab
         {
             if (!drag.IsOn) return;
             // back where it was: nothing to remember
-            if (items.FindIndex(drag.IsAbout) == drag.Home) pins = drag.Before;
+            if (isLeaving || items.FindIndex(drag.IsAbout) == drag.Home) pins = drag.Before;
+            if (isLeaving && isOpen) Reorder(Filter());
+            isLeaving = false;
+            dropOut.Dismiss();
             drag.Reset();
             Cursor = null;
             if (!isOpen) return;
@@ -725,6 +735,34 @@ namespace AmysTab
             passed = null;
             return under != null && !IsAbout(under);
         }
+    }
+
+    /// <summary>Follows the pointer while a tile is dragged out of the panel: the tile itself is cut off at the edge, and closing needs a warning.</summary>
+    internal sealed class DropOutTag : Overlay
+    {
+        private readonly TextBlock text = Ui.Text("", 14, Brushes.White, FontWeights.SemiBold);
+        private readonly Border back = Ui.Round(19, Theme.Solid(Theme.Rgb(0xE8457A)));
+
+        public DropOutTag(Window above) : base(true, true, above)
+        {
+            Background = Brushes.Transparent;
+            back.Padding = new Thickness(18, 9, 18, 10);
+            back.Child = text;
+            Content = back;
+        }
+
+        public void Follow(string title, Point mouse, Screen screen)
+        {
+            text.Text = "✕  Thả ra để đóng " + (title.Length > 30 ? title.Substring(0, 29) + "…" : title);
+            back.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var size = back.DesiredSize;
+            PlaceAt(new Box(mouse.X - size.Width / 2, mouse.Y - size.Height - 14, size.Width, size.Height), screen);
+            if (IsVisible) return;
+            Show();
+            PlaceAt(Place, screen);
+        }
+
+        public void Dismiss() { if (IsVisible) Hide(); }
     }
 
     /// <summary>The windows of a split group, one by one, right above the group's tile.</summary>

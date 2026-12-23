@@ -63,10 +63,12 @@ final class FileResultsView: NSView {
     enum Target: Equatable { case row(Int), kind(FoundKind?), deep, open, reveal, filesFirst, windowsFirst, nothing }
 
     /// Fewer on a small screen, so the windows keep some room
-    static var visibleRows: Int { TilesPanel.maxThumbnailsHeight() > 720 ? 7 : 5 }
+    static var visibleRows: Int { TilesPanel.maxThumbnailsHeight() > 760 ? 7 : 5 }
     private static let rowHeight = CGFloat(42)
     private static let headerHeight = CGFloat(44)
-    static var height: CGFloat { headerHeight + rowHeight * CGFloat(visibleRows) + 12 }
+    private static let deepHeight = CGFloat(46)
+    private static let listTop = headerHeight + deepHeight
+    static var height: CGFloat { listTop + rowHeight * CGFloat(visibleRows) + 12 }
     private static let home = NSHomeDirectory()
     private var firstRow = 0
     private var wheel = CGFloat(0)
@@ -79,7 +81,7 @@ final class FileResultsView: NSView {
     private static let sizes: ByteCountFormatter = { let f = ByteCountFormatter(); f.countStyle = .file; return f }()
     private static let dates: DateFormatter = { let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .short; f.doesRelativeDateFormatting = true; return f }()
 
-    private var list: CGRect { CGRect(x: 8, y: Self.headerHeight, width: (bounds.width * 0.46).rounded(), height: Self.rowHeight * CGFloat(Self.visibleRows)) }
+    private var list: CGRect { CGRect(x: 8, y: Self.listTop, width: (bounds.width * 0.46).rounded(), height: Self.rowHeight * CGFloat(Self.visibleRows)) }
 
     func scrollToTop() { firstRow = 0; wheel = 0 }
 
@@ -112,6 +114,7 @@ final class FileResultsView: NSView {
         ink.card.setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
         drawHeader(ink)
+        drawDeepSwitch(ink)
         guard !FileResults.items.isEmpty else {
             let style = ink.line(14, .medium, ink.soft, .byTruncatingTail, .center)
             (NSLocalizedString("Nothing found", comment: "") as NSString).draw(in: CGRect(x: 0, y: bounds.midY, width: bounds.width, height: 22), withAttributes: style)
@@ -130,23 +133,49 @@ final class FileResultsView: NSView {
         title.draw(at: CGPoint(x: 16, y: midY - 9), withAttributes: style)
         let button = ink.button(firstButtonTitle(Preferences.searchFilesFirst), right: bounds.width - 12, midY: midY, filled: false)
         targets.append((button, .filesFirst))
-        let isDeep = Preferences.searchDeep
-        let progress = isDeep ? DeepIndex.progress.map { "  \(Int($0 * 100))%" } ?? "" : ""
-        let deep = ink.button((isDeep ? "✓ " : "") + NSLocalizedString("Deep search", comment: "Switch: also search the text inside files and pictures") + progress, right: button.minX - 8, midY: midY, filled: isDeep)
-        targets.append((deep, .deep))
         var x = 16 + ceil(title.size(withAttributes: style).width) + 16
         for kind in [nil] + FoundKind.filters.map({ $0 as FoundKind? }) {
             let isOn = FileResults.kind == kind
             let text = ink.line(12, isOn ? .semibold : .medium, isOn ? .white : ink.soft)
             let name = Self.name(kind) as NSString, size = name.size(withAttributes: text)
             let chip = CGRect(x: x, y: midY - 12, width: ceil(size.width) + 18, height: 24)
-            guard chip.maxX < deep.minX - 6 else { break }
+            guard chip.maxX < button.minX - 6 else { break }
             (isOn ? ink.accent : ink.text.withAlphaComponent(0.07)).setFill()
             NSBezierPath(roundedRect: chip, xRadius: 12, yRadius: 12).fill()
             name.draw(at: CGPoint(x: chip.minX + 9, y: midY - size.height / 2), withAttributes: text)
             targets.append((chip, .kind(kind)))
             x = chip.maxX + 6
         }
+    }
+
+    /// Says what it does right where it is switched, since nobody can guess it from its name.
+    private func drawDeepSwitch(_ ink: Ink) {
+        let isOn = Preferences.searchDeep
+        let box = CGRect(x: 10, y: Self.headerHeight + 1, width: bounds.width - 20, height: 38)
+        let path = NSBezierPath(roundedRect: box.insetBy(dx: 0.75, dy: 0.75), xRadius: 12, yRadius: 12)
+        let pink = NSColor(red: 0.95, green: 0.45, blue: 0.68, alpha: 1)
+        NSGradient(starting: ink.accent.withAlphaComponent(isOn ? 0.34 : 0.2), ending: pink.withAlphaComponent(isOn ? 0.34 : 0.2))?.draw(in: path, angle: 0)
+        ink.accent.withAlphaComponent(isOn ? 1 : 0.5).setStroke()
+        path.lineWidth = 1.5
+        path.stroke()
+        targets.append((box, .deep))
+        let knobSide = CGFloat(18)
+        let track = CGRect(x: box.maxX - 50, y: box.midY - 11, width: 40, height: 22)
+        (isOn ? ink.accent : ink.text.withAlphaComponent(0.25)).setFill()
+        NSBezierPath(roundedRect: track, xRadius: 11, yRadius: 11).fill()
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: CGRect(x: isOn ? track.maxX - knobSide - 2 : track.minX + 2, y: track.minY + 2, width: knobSide, height: knobSide)).fill()
+        let key = "⌘D" as NSString, keyStyle = ink.line(12, .semibold, ink.soft), keySize = key.size(withAttributes: keyStyle)
+        let keyX = track.minX - ceil(keySize.width) - 10
+        key.draw(at: CGPoint(x: keyX, y: box.midY - keySize.height / 2), withAttributes: keyStyle)
+        let title = ("✨ " + NSLocalizedString("Deep search", comment: "Switch: also search the text inside files and pictures")) as NSString
+        let titleStyle = ink.line(14, .bold, ink.label), titleSize = title.size(withAttributes: titleStyle)
+        title.draw(at: CGPoint(x: box.minX + 12, y: box.midY - titleSize.height / 2), withAttributes: titleStyle)
+        let progress = isOn ? DeepIndex.progress : nil
+        let about = progress.map { String(format: NSLocalizedString("Reading your files: %d%%", comment: "Next to Deep search, while it gets ready. %d is a percentage"), Int($0 * 100)) }
+            ?? NSLocalizedString("Also finds words inside documents and pictures", comment: "Explains Deep search")
+        let x = box.minX + 12 + ceil(titleSize.width) + 12
+        (about as NSString).draw(in: CGRect(x: x, y: box.midY - 8, width: max(0, keyX - x - 10), height: 17), withAttributes: ink.line(12.5, .medium, ink.text.withAlphaComponent(0.8)))
     }
 
     private static func name(_ kind: FoundKind?) -> String {

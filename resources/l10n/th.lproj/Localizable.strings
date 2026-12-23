@@ -417,4 +417,12 @@
 
 "Deep search" = "ค้นหาเชิงลึก";
 
+"Let go to close %@" = "ปล่อยเพื่อปิด %@";
+
+"Let go to quit %@" = "ปล่อยเพื่อออกจาก %@";
+
+"Also finds words inside documents and pictures" = "ค้นหาคำในเอกสารและรูปภาพด้วย";
+
+"Reading your files: %d%%" = "กำลังอ่านไฟล์ของคุณ: %d%%";
+
 "Pick %d more" = "เลือกอีก %d";

@@ -417,4 +417,12 @@
 
 "Deep search" = "Deep search";
 
+"Let go to close %@" = "Let go to close %@";
+
+"Let go to quit %@" = "Let go to quit %@";
+
+"Also finds words inside documents and pictures" = "Also finds words inside documents and pictures";
+
+"Reading your files: %d%%" = "Reading your files: %d%%";
+
 "Pick %d more" = "Pick %d more";

@@ -417,4 +417,12 @@
 
 "Deep search" = "Derin arama";
 
+"Let go to close %@" = "Kapatmak için bırakın: %@";
+
+"Let go to quit %@" = "Çıkmak için bırakın: %@";
+
+"Also finds words inside documents and pictures" = "Belgelerin ve resimlerin içindeki kelimeleri de bulur";
+
+"Reading your files: %d%%" = "Dosyalarınız okunuyor: %d%%";
+
 "Pick %d more" = "%d tane daha seç";

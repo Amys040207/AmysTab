@@ -17,6 +17,7 @@ namespace AmysTab
         private readonly Settings settings;
         private readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
         private bool isChecking;
+        private DateTime checkedAt;
         public static Version Current => typeof(Updater).Assembly.GetName().Version;
         public Release? Available { get; private set; }
         /// <summary>What is going on, for the settings window. Empty when there is nothing to say.</summary>
@@ -33,10 +34,14 @@ namespace AmysTab
             timer.Start();
         }
 
+        /// <summary>The settings were opened: what they say about updates should be true now.</summary>
+        public async Task Refresh() { if (settings.ChecksUpdates && DateTime.UtcNow - checkedAt > TimeSpan.FromMinutes(10)) await Check(false); }
+
         public async Task Check(bool byHand)
         {
             if (isChecking || IsInstalling) return;
             isChecking = true;
+            checkedAt = DateTime.UtcNow;
             if (byHand) Say("Đang kiểm tra…");
             try
             {
@@ -49,7 +54,8 @@ namespace AmysTab
                     if (isNews && !byHand) Found?.Invoke(release!);
                 }
             }
-            catch (WebException) { Say(byHand ? "Không vào được mạng, thử lại sau nhé." : ""); }
+            // everyone behind the same address shares GitHub's hourly limit
+            catch (WebException e) { Say(!byHand ? "" : e.Response is HttpWebResponse ? "GitHub đang bận, thử lại sau ít phút nhé." : "Không vào được mạng, thử lại sau nhé."); }
             finally { isChecking = false; }
         }
 

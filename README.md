@@ -17,7 +17,15 @@
 
 Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra, có xem trước.
 
-**Tìm sâu** tìm cả chữ nằm bên trong Word, Excel, PowerPoint, PDF, file chữ và chữ trong ảnh. Lần đầu bật, app cần một lúc để đọc file. Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
+### ✨ Tìm sâu: quên tên file vẫn tìm ra
+
+Bình thường app tìm theo **tên**. Bật **Tìm sâu** thì app tìm cả **chữ nằm bên trong**: Word, Excel, PowerPoint, PDF, file chữ và chữ trong ảnh.
+
+1. Gõ một từ bạn nhớ, ví dụ "sữa tắm".
+2. Bấm thanh **Tìm sâu** ngay dưới chữ "Trong máy".
+3. Đợi app đọc file, có ghi phần trăm. Chỉ lần đầu mới lâu, các lần sau ra ngay.
+
+Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
 
 <details>
 <summary>Phím dùng khi đang tìm</summary>
@@ -54,6 +62,8 @@ Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** đ�
 ## ✋ Kéo cửa sổ tới chỗ bạn thích
 
 Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn rồi thả. Lần sau mở bảng nó vẫn nằm đó.
+
+Kéo hẳn **ra ngoài bảng** rồi thả thì cửa sổ đó đóng lại. Đổi ý thì kéo vào trong, hoặc bấm **Esc**.
 
 ## 🐶 Hai bé cún biết buồn vui
 
@@ -98,7 +108,10 @@ Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Win + Tab của Wi
 
 ## 🎁 Có bản mới thì sao?
 
-App tự báo, bấm một cái là tự tải, tự cài rồi mở lại: trên Mac là **Cài đặt cập nhật**, trên Windows là **Cập nhật ngay**. Muốn xem ngay thì vào **Cài đặt > Tổng quát**.
+App tự báo, bấm một cái là tự tải, tự cài rồi mở lại: trên Mac là **Cài đặt cập nhật**, trên Windows là **Cập nhật ngay**. Muốn xem ngay:
+
+- **Mac:** vào **Cài đặt > Tổng quát**.
+- **Windows:** bấm hình cún cạnh đồng hồ, vào **Cập nhật**, bấm **Kiểm tra cập nhật**. Không thấy mục đó thì bạn đang dùng bản cũ, tải lại file ở trên một lần là có.
 
 <details>
 <summary><b>🛠️ Tự build từ mã nguồn</b></summary>

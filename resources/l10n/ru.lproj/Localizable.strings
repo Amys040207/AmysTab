@@ -417,4 +417,12 @@
 
 "Deep search" = "Глубокий поиск";
 
+"Let go to close %@" = "Отпустите, чтобы закрыть %@";
+
+"Let go to quit %@" = "Отпустите, чтобы завершить %@";
+
+"Also finds words inside documents and pictures" = "Ищет слова и внутри документов и изображений";
+
+"Reading your files: %d%%" = "Чтение файлов: %d%%";
+
 "Pick %d more" = "Выберите ещё %d";

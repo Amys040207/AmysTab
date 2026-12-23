@@ -417,4 +417,12 @@
 
 "Deep search" = "深度搜索";
 
+"Let go to close %@" = "松开即可关闭 %@";
+
+"Let go to quit %@" = "松开即可退出 %@";
+
+"Also finds words inside documents and pictures" = "也能找到文档和图片里的文字";
+
+"Reading your files: %d%%" = "正在读取你的文件：%d%%";
+
 "Pick %d more" = "再选 %d 个";
