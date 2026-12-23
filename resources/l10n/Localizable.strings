@@ -431,6 +431,9 @@
    Permissions window button */
 "Grant permission" = "Grant permission";
 
+/* Button that arranges several windows side by side */
+"Group" = "Group";
+
 /* No comment provided by engineer. */
 "Group apps" = "Group apps";
 
@@ -634,6 +637,9 @@
 
 /* Illustration: window.photos */
 "Photos" = "Photos";
+
+/* %d is how many windows are left to pick for the group */
+"Pick %d more" = "Pick %d more";
 
 /* No comment provided by engineer. */
 "Pick a machine to deactivate so you can activate here." = "Pick a machine to deactivate so you can activate here.";

@@ -56,6 +56,7 @@ class TilesView {
 
     static func endSearchSession() {
         MainThreadStall.step()
+        GroupBuilder.reset()
         Windows.updateSearchQuery("")
         TilesPanel.shared.resetFrozenPosition()
         searchMode = .off
@@ -105,6 +106,7 @@ class TilesView {
                 giveTheFieldTheCaret()
             case .enterEditing:
                 SearchDiscoveryHint.shared.cancel()
+                GroupBuilder.reset()
                 searchMode = .editing
                 updateSearchFieldEditability()
                 SwitcherSession.current?.forceDoNothingOnRelease = true
@@ -642,6 +644,7 @@ class TilesView {
     }
 
     private static func highlightStartView() {
+        GroupBuilder.decorate()
         let session = SwitcherSession.current
         if Windows.selectedWindow() != nil {
             TilesView.highlight(session?.selectedIndex ?? 0)

@@ -3,10 +3,12 @@ import Cocoa
 /// The rounded box around the switcher's search field, with the puppy looking through its magnifying glass.
 class SearchPill: NSView {
     static let height = CGFloat(46)
-    static let preferredWidth = CGFloat(380)
+    static let preferredWidth = CGFloat(500)
     private static let iconSide = CGFloat(34)
     private let field: NSSearchField
     private let icon = LightImageLayer()
+    private let groupBar = GroupBar()
+    private let instruction = NSTextField(labelWithString: "")
     private var home = CGRect.zero
     private var obstacle: CGRect?
 
@@ -19,7 +21,11 @@ class SearchPill: NSView {
         layer!.delegate = NoAnimationDelegate.shared
         styleField()
         layer!.addSublayer(icon)
+        layer!.addSublayer(groupBar)
         addSubview(field)
+        instruction.font = .systemFont(ofSize: 14, weight: .medium)
+        instruction.lineBreakMode = .byTruncatingTail
+        addSubview(instruction)
     }
 
     required init?(coder: NSCoder) { fatalError("Class only supports programmatic initialization") }
@@ -77,6 +83,31 @@ class SearchPill: NSView {
     private func layoutField() {
         layer!.shadowPath = CGPath(roundedRect: bounds, cornerWidth: Self.height / 2, cornerHeight: Self.height / 2, transform: nil)
         let fieldHeight = min(Self.height, ceil(field.cell?.cellSize.height ?? 24))
-        field.frame = CGRect(x: icon.frame.maxX + 6, y: ((Self.height - fieldHeight) / 2).rounded(), width: bounds.width - icon.frame.maxX - 20, height: fieldHeight)
+        field.frame = CGRect(x: icon.frame.maxX + 6, y: ((Self.height - fieldHeight) / 2).rounded(),
+            width: bounds.width - icon.frame.maxX - 14 - barWidth, height: fieldHeight)
+        updateBuilder()
+    }
+
+    private var isCompact: Bool { bounds.width < 340 }
+    private var barWidth: CGFloat { GroupBar.width(isCompact: isCompact) + 8 }
+
+    /// The Group button, and what it asks for once it is on.
+    func updateBuilder() {
+        let isOn = GroupBuilder.isOn
+        field.isHidden = isOn
+        instruction.isHidden = !isOn
+        let bar = CGRect(x: bounds.width - barWidth, y: 7, width: barWidth - 8, height: Self.height - 14)
+        groupBar.update(bar, isCompact: isCompact, accent: Appearance.highlightFocusedBorderColor, text: Appearance.fontColor)
+        guard isOn else { return }
+        let left = GroupBuilder.layout.cells.count - GroupBuilder.pickedCount
+        instruction.stringValue = String(format: NSLocalizedString("Pick %d more", comment: "%d is how many windows are left to pick for the group"), left)
+        instruction.textColor = Appearance.fontColor
+        let height = instruction.fittingSize.height
+        instruction.frame = CGRect(x: icon.frame.maxX + 8, y: ((Self.height - height) / 2).rounded(), width: bar.minX - icon.frame.maxX - 12, height: height)
+    }
+
+    /// What a click on the Group button's part does; nil on the search field's. `point` is in the window.
+    func groupAction(at point: NSPoint) -> (() -> Void)? {
+        groupBar.action(at: convert(point, from: nil)) ?? (GroupBuilder.isOn ? {} : nil)
     }
 }

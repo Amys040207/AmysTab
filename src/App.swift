@@ -340,6 +340,10 @@ class App: AppCenterApplication {
     /// `alone` leaves the rest of the window's split group where it is.
     static func focusSelectedWindow(_ selectedWindow: Window?, alone: Bool = false) {
         MainThreadStall.step()
+        if GroupBuilder.isOn {
+            if let selectedWindow { GroupBuilder.pick(selectedWindow) }
+            return
+        }
         let missionControl = MissionControl.state()
         let window = missionControl == .inactive || missionControl == .showDesktop ? selectedWindow : nil
         // Read before the session ends: the search it holds decides whether the tile stood for a whole group

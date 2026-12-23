@@ -3,6 +3,7 @@ import Cocoa
 /// Shows windows laid out side by side as one tile, and brings them back together. See `SplitGroupSpecs.md`.
 enum SplitGroups {
     private static var remembered = [[CGWindowID]]()
+    private static var pins = SplitPins()
 
     /// Runs on every render, after the windows to show are known.
     static func refresh(_ windows: [Window], appsToShow: AppsToShowPreference) {
@@ -17,7 +18,8 @@ enum SplitGroups {
         let tiles = ordered.map {
             SplitTile(id: $0.cgWindowId!, frame: $0.frame!, spaces: $0.spaceIds, isOnVisibleSpace: depths[$0.cgWindowId!] != nil)
         }
-        remembered = SplitGroupResolver.groups(tiles, areas: NSScreen.screens.map(usableArea), remembered: remembered)
+        remembered = SplitGroupResolver.groups(tiles, areas: NSScreen.screens.map(usableArea), remembered: remembered,
+            pinned: pins.current(tiles, now: ProcessInfo.processInfo.systemUptime))
         for ids in remembered {
             let members = ordered.filter { ids.contains($0.cgWindowId!) }
             guard let leader = members.min(by: { $0.lastFocusOrder < $1.lastFocusOrder }) else { continue }
@@ -26,8 +28,12 @@ enum SplitGroups {
         }
     }
 
-    /// While the user searches, every window has its own tile, so any of them can be found by name.
-    static var areShown: Bool { Search.normalizedQuery(SwitcherSession.current?.searchQuery ?? "").isEmpty }
+    static func pin(_ windows: [Window], _ frames: [CGRect]) {
+        pins.add(Dictionary(zip(windows.compactMap { $0.cgWindowId }, frames)) { $1 }, now: ProcessInfo.processInfo.systemUptime)
+    }
+
+    /// While the user searches or makes a group, every window has its own tile, so any of them can be found and picked.
+    static var areShown: Bool { !GroupBuilder.isOn && Search.normalizedQuery(SwitcherSession.current?.searchQuery ?? "").isEmpty }
 
     /// The windows the tile of `window` stands for, left to right. Empty for an ordinary tile.
     static func members(_ window: Window) -> [Window] {
@@ -65,7 +71,8 @@ enum SplitGroups {
         return depths
     }
 
-    private static func usableArea(_ screen: NSScreen) -> CGRect {
+    /// Top-left origin, like window frames.
+    static func usableArea(_ screen: NSScreen) -> CGRect {
         var area = screen.visibleFrame
         area.origin.y = NSScreen.screens[0].frame.maxY - area.maxY
         return area

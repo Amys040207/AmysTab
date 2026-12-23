@@ -25,6 +25,7 @@ class TileView: FlippedView {
     private static var truncationCache = [TruncationKey: TruncatedTitle]()
 
     var mouseUpCallback: (() -> Void)!
+    private var pickBadge: PickBadge?
     var mouseMovedCallback: (() -> Void)!
     var indexInRecycledViews: Int!
 
@@ -106,6 +107,21 @@ class TileView: FlippedView {
             label.isHidden = !shouldBeVisible
             updateAppIconsLabel(isFocused: isFocused, isHovered: isHovered)
         }
+    }
+
+    /// The place of this window in the group being made. See `GroupBuilder`.
+    func updatePick(_ number: Int?, isFaded: Bool) {
+        assignIfDifferent(&alphaValue, isFaded ? 0.35 : 1)
+        guard number != nil || pickBadge != nil else { return }
+        let badge = pickBadge ?? PickBadge()
+        if pickBadge == nil {
+            pickBadge = badge
+            layer!.addSublayer(badge)
+        }
+        badge.isHidden = number == nil
+        guard let number else { return }
+        let center = thumbnail.isHidden ? CGPoint(x: appIcon.frame.midX, y: appIcon.frame.midY) : CGPoint(x: thumbnail.frame.midX, y: thumbnail.frame.midY)
+        badge.show(number, center, side: min(48, bounds.height * 0.8))
     }
 
     func updateDockLabelIcon(_ dockLabel: String?) {
@@ -785,5 +801,41 @@ class TileView: FlippedView {
             return TileView.iconSize().height + Appearance.edgeInsetsSize * 2 + Appearance.intraCellPadding * 2 + labelHeight
         }
         return TileView.maxThumbnailHeight()
+    }
+}
+
+/// The number on a window picked for a group.
+private final class PickBadge: CALayer {
+    private let digit = CATextLayer()
+
+    override init() {
+        super.init()
+        delegate = NoAnimationDelegate.shared
+        digit.delegate = NoAnimationDelegate.shared
+        digit.alignmentMode = .center
+        digit.foregroundColor = NSColor.white.cgColor
+        digit.contentsScale = 2
+        zPosition = 10
+        borderColor = NSColor.white.cgColor
+        shadowOpacity = 0.3
+        shadowRadius = 5
+        shadowOffset = .zero
+        addSublayer(digit)
+    }
+
+    override init(layer: Any) { super.init(layer: layer) }
+    required init?(coder: NSCoder) { fatalError("Class only supports programmatic initialization") }
+
+    func show(_ number: Int, _ center: CGPoint, side: CGFloat) {
+        frame = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
+        cornerRadius = side / 2
+        borderWidth = side / 16
+        backgroundColor = Appearance.highlightFocusedBorderColor.cgColor
+        let font = NSFont.systemFont(ofSize: side * 0.52, weight: .bold)
+        digit.font = font
+        digit.fontSize = font.pointSize
+        digit.string = String(number)
+        let height = ceil(font.ascender - font.descender)
+        digit.frame = CGRect(x: 0, y: (side - height) / 2, width: side, height: height)
     }
 }

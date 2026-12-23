@@ -12,6 +12,7 @@ class CursorEvents {
     private static var mouseDownTarget: AnyObject?
     private static var mouseDownInsideSearchField = false
     private static var mouseDownInsideSplitPicker = false
+    private static var mouseDownOnGroupBar = false
     private static var searchHintClick = SearchDiscoveryPolicy.Click()
     /// true once the tap has observed a leftMouseDown since the switcher showed (reset per gesture and on
     /// each show). A drag from another app started before the switcher showed, so its down was never seen —
@@ -84,7 +85,14 @@ class CursorEvents {
             mouseDownInsideSearchField = false
             return nil
         }
+        mouseDownOnGroupBar = false
         if isPointerInsideSearchField() {
+            if let action = TilesView.searchPill.groupAction(at: pointerLocationInWindow()) {
+                mouseDownOnGroupBar = true
+                mouseDownInsideSearchField = false
+                DispatchQueue.main.async(execute: action)
+                return nil
+            }
             mouseDownInsideSearchField = true
             if !TilesView.isSearchEditing { DispatchQueue.main.async { TilesView.enableSearchEditing() } }
             return Unmanaged.passUnretained(cgEvent)
@@ -114,6 +122,10 @@ class CursorEvents {
             mouseDownInsideSplitPicker = false
             if let window = SplitPicker.windowUnderMouse(), window === mouseDownTarget { App.focusSelectedWindow(window, alone: true) }
             mouseDownTarget = nil
+            return nil
+        }
+        if mouseDownOnGroupBar {
+            mouseDownOnGroupBar = false
             return nil
         }
         if mouseDownInsideSearchField || isPointerInsideSearchField() {

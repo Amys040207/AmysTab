@@ -17,10 +17,11 @@ enum SplitGroupResolver {
     private static let maxCandidates = 14
 
     /// `tiles` go from the topmost window down. `areas` are the usable parts of the screens.
-    static func groups(_ tiles: [SplitTile], areas: [CGRect], remembered: [[UInt32]] = []) -> [[UInt32]] {
-        var groups = [[UInt32]]()
+    static func groups(_ tiles: [SplitTile], areas: [CGRect], remembered: [[UInt32]] = [], pinned: [[UInt32]] = []) -> [[UInt32]] {
+        var groups = pinned
+        let taken = Set(pinned.joined())
         for area in areas {
-            var pool = tiles.filter { area.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+            var pool = tiles.filter { !taken.contains($0.id) &&  area.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
             for ids in remembered {
                 let members = pool.filter { ids.contains($0.id) && !$0.isOnVisibleSpace }
                 guard members.count == ids.count, isSplit(members, area) else { continue }
