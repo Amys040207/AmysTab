@@ -173,6 +173,19 @@ Check 'and only that one' (@($forms | Where-Object { $_.HasExited }).Count -eq 0
 Check 'and the switcher stays open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
 Tap $esc; Start-Sleep -Milliseconds 500
 
+# from one window to the next, the window in front must not flash between their previews
+$dot = New-Object System.Drawing.Bitmap 1, 1; $pen = [System.Drawing.Graphics]::FromImage($dot)
+function Color { $pen.CopyFromScreen(400, 120, 0, 0, $dot.Size); $dot.GetPixel(0, 0).Name }
+$front = Color; Down $win; Tap $tab; Start-Sleep -Milliseconds 700
+for ($step = 1; $step -le 3; $step++) {
+  $from = Color; [W]::keybd_event($tab, 0, 0, [UIntPtr]::Zero); [W]::keybd_event($tab, 0, 2, [UIntPtr]::Zero)
+  $seen = @(); $clock = [Diagnostics.Stopwatch]::StartNew(); while ($clock.ElapsedMilliseconds -lt 600) { $seen += Color }
+  $to = $seen[-1]; $others = @($seen | Where-Object { $_ -ne $from -and $_ -ne $to })
+  Check "preview $step goes straight to the next" ($others.Count -eq 0 -and $seen.Count -gt 20) "front $front, $from to ${to}: $($others -join ' ')"
+  "      front $front, $from to $to, $($seen.Count) looks"
+}
+Shot '05k-preview'; Tap $esc; Up $win; Start-Sleep -Milliseconds 400
+
 # group: the picks go by keyboard, the layout by mouse
 Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $win; Start-Sleep -Milliseconds 700; Shot '06-group'
 Check 'the switcher stays open while grouping' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''

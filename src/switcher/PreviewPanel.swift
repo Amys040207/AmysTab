@@ -72,7 +72,8 @@ class PreviewPanel: NSPanel {
         if id != currentId || isSplit != showsSplit { draw() }
         showsSplit = isSplit
         if id != currentId || !Self.shared.isVisible {
-            if Preferences.previewFadeInAnimation {
+            // from one window to the next, fading would show the window behind in between
+            if Preferences.previewFadeInAnimation && !Self.shared.isVisible {
                 Self.shared.alphaValue = 0
                 NSAnimationContext.runAnimationGroup { context in
                     context.duration = 0.3

@@ -102,7 +102,9 @@ namespace AmysTab
                 {
                     last = walk;
                     var popup = Native.GetLastActivePopup(walk);
-                    if (Native.IsWindowVisible(popup)) { walk = popup; break; }
+                    // a tooltip or menu of the window doesn't stand for it
+                    if (Native.IsWindowVisible(popup) && (popup == walk || (Native.GetExStyle(popup) & (Native.ExToolWindow | Native.ExNoActivate)) == 0)) { walk = popup; break; }
+                    if (Native.IsWindowVisible(walk)) break;
                     walk = popup;
                 }
                 if (walk != window) return false;

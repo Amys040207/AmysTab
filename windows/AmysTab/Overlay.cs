@@ -119,7 +119,30 @@ namespace AmysTab
         }
     }
 
-    /// <summary>A big live picture of the selected window, right where that window is.</summary>
+    /// <summary>
+    /// A big live picture of the selected window, right where that window is.
+    /// The next one comes up over the one before, which only then goes: otherwise the window in front would flash in between.
+    /// </summary>
+    internal sealed class Preview
+    {
+        private readonly System.Windows.Threading.DispatcherTimer covered = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+        private PreviewWindow shown = new PreviewWindow(), other = new PreviewWindow();
+        public bool IsShown => shown.IsVisible;
+
+        public Preview() { covered.Tick += (s, e) => { covered.Stop(); other.Dismiss(); }; }
+
+        public void Show(Item item, Screen screen, IntPtr below)
+        {
+            covered.Stop();
+            if (item.Main.IsMinimized) { Dismiss(); return; }
+            (shown, other) = (other, shown);
+            shown.Show(item, screen, below);
+            covered.Start();
+        }
+
+        public void Dismiss() { covered.Stop(); shown.Dismiss(); other.Dismiss(); }
+    }
+
     internal sealed class PreviewWindow : Overlay
     {
         public PreviewWindow() : base(false, true) { Background = System.Windows.Media.Brushes.Transparent; }
@@ -127,7 +150,6 @@ namespace AmysTab
         public void Show(Item item, Screen screen, IntPtr below)
         {
             ClearThumbnails();
-            if (item.Main.IsMinimized) { Hide(); return; }
             PlaceAt(item.Frame.Scale(1 / screen.Scale), screen);
             foreach (var window in item.Windows)
                 AddThumbnail(window, new Box(window.Frame.X - item.Frame.X, window.Frame.Y - item.Frame.Y, window.Frame.Width, window.Frame.Height).Scale(1 / screen.Scale));

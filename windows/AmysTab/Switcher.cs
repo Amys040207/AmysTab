@@ -32,12 +32,12 @@ namespace AmysTab
         private readonly Border windowsFirst = Ui.Round(13);
         private readonly TextBlock windowsTitle = Ui.Text("", 14, Brushes.Gray, FontWeights.Bold);
         private readonly Picker picker;
-        private readonly PreviewWindow preview = new PreviewWindow();
+        private readonly Preview preview = new Preview();
         private readonly Puppies puppies;
         private readonly DropOutTag dropOut;
         /// <summary>A tile is held far enough outside the panel: letting go closes its window.</summary>
         private bool isLeaving;
-        private readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) }, later = new DispatcherTimer(), previewLater = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
+        private readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) }, later = new DispatcherTimer(), previewLater = new DispatcherTimer();
         private readonly List<Tile> tiles = new List<Tile>();
         private List<Item> items = new List<Item>();
         private List<AppWindow> windows = new List<AppWindow>();
@@ -406,8 +406,9 @@ namespace AmysTab
             Clear(null);
             later.Stop();
             previewLater.Stop();
-            preview.Dismiss();
+            if (Current == null || drag.IsOn || isInFiles || !settings.Preview) preview.Dismiss();
             if (Current == null || drag.IsOn || isInFiles) return;
+            previewLater.Interval = TimeSpan.FromMilliseconds(preview.IsShown ? 50 : 140);
             if (settings.Preview) previewLater.Start();
             if (!Current.IsGroup) return;
             later.Interval = TimeSpan.FromMilliseconds(byMouse ? 80 : 300);
