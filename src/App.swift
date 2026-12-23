@@ -84,7 +84,7 @@ class App: AppCenterApplication {
 
     /// The part of the dismissal the user can see, with the focus the user is waiting for, so both are out
     /// before any bookkeeping. Returns false when the switcher was already hidden.
-    private static func beginHideUi(_ keepPreview: Bool, focusing window: Window? = nil) -> Bool {
+    private static func beginHideUi(_ keepPreview: Bool, focusing window: Window? = nil, alongside companions: [Window] = []) -> Bool {
         MainThreadStall.step()
         Logger.debug { "active:\(SwitcherSession.isActive)" }
         guard SwitcherSession.current != nil else { return false } // already hidden
@@ -96,7 +96,7 @@ class App: AppCenterApplication {
         // that whole second (QA DB-02).
         Applications.dockBadgeThrottler.reset()
         if let window {
-            window.focus(TilesPanel.shared.orderOutOnceFronted())
+            window.focus(alongside: companions, TilesPanel.shared.orderOutOnceFronted())
         } else {
             hideTilesPanelWithoutChangingKeyWindow()
         }
@@ -337,11 +337,14 @@ class App: AppCenterApplication {
         KeyRepeatTimer.startRepeatingKeyPreviousWindow()
     }
 
-    static func focusSelectedWindow(_ selectedWindow: Window?) {
+    /// `alone` leaves the rest of the window's split group where it is.
+    static func focusSelectedWindow(_ selectedWindow: Window?, alone: Bool = false) {
         MainThreadStall.step()
         let missionControl = MissionControl.state()
         let window = missionControl == .inactive || missionControl == .showDesktop ? selectedWindow : nil
-        guard beginHideUi(window != nil, focusing: window) else { return } // already hidden
+        // Read before the session ends: the search it holds decides whether the tile stood for a whole group
+        let companions = alone ? [] : window.map { window in SplitGroups.members(window).filter { $0 !== window } } ?? []
+        guard beginHideUi(window != nil, focusing: window, alongside: companions) else { return } // already hidden
         if let window, Preferences.cursorFollowFocus == .always || (
             Preferences.cursorFollowFocus == .differentScreen && (Spaces.screenSpacesMap.first { $0.value.contains { space in window.spaceIds.contains(space) } })?.key != NSScreen.active()?.cachedUuid()) {
             moveCursorToSelectedWindow(window)

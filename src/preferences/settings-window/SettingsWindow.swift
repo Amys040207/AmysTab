@@ -74,7 +74,14 @@ private final class SettingsSection {
 private final class SettingsSidebarCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier(rawValue: "SettingsSidebarCell")
     private let iconView = NSImageView()
+    private let tile = CAGradientLayer()
     private let titleLabel = NSTextField(labelWithString: "")
+    private static let tileColors: [String: [NSColor]] = [
+        "appearance": [.rgb(0xA497FF), .rgb(0x7A6BF5)],
+        "controls": [.rgb(0xFF9DBB), .rgb(0xF2628F)],
+        "general": [.rgb(0x86C5FF), .rgb(0x4A97F0)],
+        "exceptions": [.rgb(0xFFC27A), .rgb(0xF2913D)],
+    ]
 
     override var backgroundStyle: NSView.BackgroundStyle {
         didSet { refreshStyle() }
@@ -94,6 +101,13 @@ private final class SettingsSidebarCellView: NSTableCellView {
         iconView.setContentHuggingPriority(.required, for: .horizontal)
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let tileView = NSView()
+        tile.cornerRadius = 6
+        tile.cornerCurve = .continuous
+        tileView.layer = tile
+        tileView.wantsLayer = true
+        tileView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(tileView)
         iconView.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(iconView)
@@ -102,11 +116,15 @@ private final class SettingsSidebarCellView: NSTableCellView {
         // a small leading inset, an icon, a fixed gap, then the title label. AppKit handles the
         // selection highlight pill and the sidebar material/background.
         NSLayoutConstraint.activate([
-            iconView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SettingsWindow.sidebarItemContentInset),
-            iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 22),
-            iconView.heightAnchor.constraint(equalToConstant: 22),
-            titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 6),
+            tileView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SettingsWindow.sidebarItemContentInset),
+            tileView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            tileView.widthAnchor.constraint(equalToConstant: 22),
+            tileView.heightAnchor.constraint(equalToConstant: 22),
+            iconView.centerXAnchor.constraint(equalTo: tileView.centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: tileView.centerYAnchor),
+            iconView.widthAnchor.constraint(equalToConstant: 15),
+            iconView.heightAnchor.constraint(equalToConstant: 15),
+            titleLabel.leadingAnchor.constraint(equalTo: tileView.trailingAnchor, constant: 8),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SettingsWindow.sidebarItemContentInset),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
@@ -117,6 +135,9 @@ private final class SettingsSidebarCellView: NSTableCellView {
         titleLabel.stringValue = section.title
         iconView.image = section.icon
         iconView.image?.isTemplate = true
+        iconView.contentTintColor = .white
+        // layer geometry is y up, so the lighter color goes last
+        tile.colors = Self.tileColors[section.id]?.reversed().map { $0.cgColor }
         refreshStyle()
     }
 
@@ -124,7 +145,6 @@ private final class SettingsSidebarCellView: NSTableCellView {
         let selected = backgroundStyle == .emphasized
         titleLabel.font = NSFont.systemFont(ofSize: 13.5, weight: .medium)
         titleLabel.textColor = selected ? .white : .labelColor
-        iconView.contentTintColor = selected ? .white : .secondaryLabelColor
     }
 }
 
@@ -241,6 +261,27 @@ final class UpgradeButton: ProGradientButton {
     }
 }
 
+private final class PastelBackdropView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        NSGradient(colors: NSColor.pastelBackdrop)?.draw(in: bounds, angle: -60)
+    }
+
+    static func install(in parent: NSView, alpha: CGFloat = 1) {
+        let backdrop = PastelBackdropView()
+        backdrop.alphaValue = alpha
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
+        parent.addSubview(backdrop)
+        NSLayoutConstraint.activate([
+            backdrop.topAnchor.constraint(equalTo: parent.topAnchor),
+            backdrop.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
+            backdrop.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
+            backdrop.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
+        ])
+    }
+}
+
 private final class SettingsFlippedView: NSView {
     override var isFlipped: Bool { true }
 }
@@ -323,6 +364,7 @@ class SettingsWindow: NSWindow {
     private let sectionsStack = NSStackView()
     private let upgradeButton = UpgradeButton()
     private let quitButton = SettingsWindow.makeQuitButton()
+    let puppy = SettingsPuppy()
     private var sections = [SettingsSection]()
     private var visibleSections = [SettingsSection]()
     private var selectedSectionId: String?
@@ -412,6 +454,7 @@ class SettingsWindow: NSWindow {
     }
 
     private func setupSidebar() {
+        PastelBackdropView.install(in: sidebarContainer, alpha: 0.6)
         let logo = setupLogo(sidebarContainer)
         setupSearchField(sidebarContainer, below: logo)
         setupQuitButton(sidebarContainer)
@@ -426,6 +469,7 @@ class SettingsWindow: NSWindow {
     }
 
     private func setupContentPane() {
+        PastelBackdropView.install(in: contentContainer)
         rightScrollView.drawsBackground = false
         rightScrollView.hasVerticalScroller = true
         rightScrollView.hasHorizontalScroller = false
@@ -533,7 +577,7 @@ class SettingsWindow: NSWindow {
             // too far in.
             sidebarScrollView.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
             sidebarScrollView.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
-            sidebarScrollView.bottomAnchor.constraint(equalTo: upgradeButton.topAnchor, constant: -10),
+            sidebarScrollView.bottomAnchor.constraint(equalTo: puppy.topAnchor),
         ])
     }
 
@@ -568,6 +612,11 @@ class SettingsWindow: NSWindow {
             quitButton.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
             quitButton.bottomAnchor.constraint(equalTo: parent.bottomAnchor, constant: -10),
             quitButton.widthAnchor.constraint(lessThanOrEqualTo: parent.widthAnchor, constant: -Self.sidebarHorizontalPadding * 2),
+        ])
+        parent.addSubview(puppy)
+        NSLayoutConstraint.activate([
+            puppy.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
+            puppy.bottomAnchor.constraint(equalTo: quitButton.topAnchor, constant: SettingsPuppy.seatDepth),
         ])
     }
 

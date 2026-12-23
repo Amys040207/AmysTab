@@ -474,16 +474,18 @@ class AppearanceTab: NSObject {
         }
         table.addRow(leftText: AppearanceTab.labelSize,
             rightViews: [sizeControl, makeOverrideIcon("appearanceSizeOverride")])
+        table.addRow(rightViews: customizeStyleButton)
+        table.addNewTable()
         table.addRow(leftText: AppearanceTab.labelTheme,
             rightViews: [LabelAndControl.makeSegmentedControl("appearanceTheme", AppearanceThemePreference.allCases, segmentWidth: 105, extraAction: { _ in
                 ControlsTab.syncOverrideControlsToGlobal()
                 refreshAllOverrideInfoLabels()
             }), makeOverrideIcon("appearanceThemeOverride")])
-        table.addRow(leftText: AppearanceTab.labelColors, rightViews: LabelAndControl.makeDropdown("colorTheme", ColorThemePreference.allCases))
-        table.addRow(leftText: AppearanceTab.labelPuppy, rightViews: LabelAndControl.makeSwitch("puppyShown"))
+        table.addRow(leftText: AppearanceTab.labelColors, rightViews: [ColorThemePicker()])
+        table.addRow(leftText: AppearanceTab.labelPuppy, rightViews: LabelAndControl.makeSwitch("puppyShown", extraAction: { _ in SettingsWindow.shared?.puppy.refreshVisibility() }))
+        table.addNewTable()
         addAfterKeysReleasedRow(table)
         addPreviewSelectedWindowRow(table)
-        table.addRow(rightViews: customizeStyleButton)
         refreshAllOverrideInfoLabels()
         return table
     }

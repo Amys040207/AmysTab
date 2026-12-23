@@ -8,6 +8,18 @@ class KeyboardEventsTestable {
         (0..<Preferences.maxShortcutCount).forEach { ids[Preferences.indexToName("holdShortcut", $0)] = Preferences.maxShortcutCount + $0 }
         return ids
     }
+
+    static func isPlainCommandV(_ keyCode: UInt32, _ modifiers: NSEvent.ModifierFlags) -> Bool {
+        keyCode == UInt32(kVK_ANSI_V) && modifiers.intersection([.command, .control, .option, .shift]) == .command
+    }
+
+    /// Decides from the types alone, since reading the content can make macOS ask for permission.
+    /// Without text, Terminal has nothing to paste; clipboard managers such as Raycast restore images with only a file URL.
+    /// Safari's "Copy Image" adds the image's web address as text. A file copied in Finder has text and a file URL.
+    static func isImageTerminalCannotPaste(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard types.contains(.png) || types.contains(.tiff) else { return false }
+        return !types.contains(.string) || (types.contains(.URL) && !types.contains(.fileURL))
+    }
 }
 
 /// After dismissal starts, a key still addressed to AltTab belongs to neither its closed switcher nor

@@ -106,6 +106,8 @@ extension NSColor {
     class var systemAccentColor: NSColor { .controlAccentColor }
     class var tableSeparatorColor: NSColor { .gridColor }
     class var tableHoverColor: NSColor { .selectedControlColor }
+    static let pastelCards = [NSColor.white]
+    class var pastelCardBorder: NSColor { .gridColor }
 }
 
 extension NSView {

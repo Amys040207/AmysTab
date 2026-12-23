@@ -4,6 +4,7 @@ import Cocoa
 /// "preview the selected window" overlay shown next to the switcher panel.
 enum WindowThumbnails {
     static func previewSelectedIfNeeded() {
+        if showSplitPreview() { return }
         if let session = SwitcherSession.current, ScreenRecordingPermission.status == .granted
                && Preferences.effectivePreviewSelectedWindow(session.shortcutIndex)
                && TilesPanel.shared.isKeyWindow,
@@ -17,6 +18,17 @@ enum WindowThumbnails {
         } else {
             PreviewPanel.hide()
         }
+    }
+
+    /// A split group is previewed whole, each window at its place.
+    private static func showSplitPreview() -> Bool {
+        guard let session = SwitcherSession.current, ScreenRecordingPermission.status == .granted,
+              Preferences.effectivePreviewSelectedWindow(session.shortcutIndex), TilesPanel.shared.isKeyWindow,
+              let window = Windows.selectedWindow(), let id = window.cgWindowId else { return false }
+        let members = SplitGroups.members(window)
+        guard !members.isEmpty, members.allSatisfy({ $0.thumbnail != nil }) else { return false }
+        PreviewPanel.showSplit(id, SplitGroups.pieces(members, sharp: true), SplitGroups.area(members))
+        return true
     }
 
     /// ≤1 background capture of a given focused window per 800ms.

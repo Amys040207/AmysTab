@@ -50,6 +50,9 @@ class Window {
     }
     var icon: CGImage? { get { application.icon } }
     var shouldShowTheUser = true
+    /// Set by `SplitGroups`: the windows this tile stands for, or the window whose tile stands for this one.
+    var splitMembers = [WeakWindow]()
+    weak var splitLeader: Window?
     /// DERIVED from the `TabGroups` registry (the single owner of group membership): the ordered members of
     /// this window's group, or nil when it's in none. The registry can't hold a group of one, so the
     /// `TabWindow` invariant (non-nil ⇒ ≥ 2 members) holds by construction.
@@ -249,6 +252,17 @@ class Window {
         thumbnail = screenshot
         capturedArea = area
         if !SwitcherSession.isActive || !shouldShowTheUser { return }
+        if let leader = splitLeader ?? (splitMembers.isEmpty ? nil : self), !SplitGroups.members(leader).isEmpty {
+            if let view = (TilesView.recycledViews.first { $0.window_ === leader }), let cgWindowId,
+               !view.thumbnail.updatePiece(cgWindowId, screenshot) {
+                view.updateSplitThumbnail()
+            }
+            SplitPicker.refreshThumbnail(self)
+            if let cgWindowId, SwitcherSession.current?.hasPreviewFrame(cgWindowId) != true {
+                PreviewPanel.updatePieceIfShowing(cgWindowId, screenshot)
+            }
+            return
+        }
         if let shownArea = thumbnailArea,
            let view = (TilesView.recycledViews.first { $0.window_?.cgWindowId == cgWindowId }) {
             if !view.thumbnail.isHidden {
@@ -359,7 +373,8 @@ class Window {
     }
 
     /// `onFronted` runs on main once step 1 has fronted the target (see `TilesPanel.orderOutOnceFronted`).
-    func focus(_ onFronted: @escaping () -> Void = {}) {
+    /// `companions` are raised first, so they end up right behind this window.
+    func focus(alongside companions: [Window] = [], _ onFronted: @escaping () -> Void = {}) {
         MainThreadStall.step()
         if let altTabWindow = altTabWindow() {
             // Our windows are only ordered out when closed, and stay listed until the phantom verdict lands.
@@ -399,8 +414,11 @@ class Window {
             let originFrontPid = targetMaybeCrossSpace
                 ? NSWorkspace.shared.frontmostApplication.flatMap(Applications.knownPid) : nil
             let target: FocusTarget = (cgWindowId!, application.pid, axUiElement, self.isMinimized)
+            let companionTargets: [FocusTarget] = companions.compactMap { companion in
+                companion.cgWindowId.map { ($0, companion.application.pid, companion.axUiElement, false) }
+            }
             BackgroundWork.accessibilityCommandsQueue.addOperation { [weak self] in
-                self?.applyFocus(target, generation, originSpaceId, originFrontPid, onFronted)
+                self?.applyFocus(target, companionTargets, generation, originSpaceId, originFrontPid, onFronted)
             }
         }
     }
@@ -425,7 +443,7 @@ class Window {
     /// is therefore skipped once a newer focus exists, and a superseded operation that already moved the
     /// z-order re-asserts the newer intent on its way out — see FocusIntentPolicySpecs.md.
     /// The target is captured on main; AX work cannot read state that the main-thread reducer adopts.
-    private func applyFocus(_ target: FocusTarget, _ generation: FocusGeneration, _ originSpaceId: CGSSpaceID, _ originFrontPid: pid_t?, _ onFronted: @escaping () -> Void) {
+    private func applyFocus(_ target: FocusTarget, _ companions: [FocusTarget], _ generation: FocusGeneration, _ originSpaceId: CGSSpaceID, _ originFrontPid: pid_t?, _ onFronted: @escaping () -> Void) {
         guard FocusIntents.shared.mayProceed(generation) else { return }
         #if DEBUG
         if FocusIntents.shared.consumeRefusalForQa() { return refusedForQa(target.wid, target.pid) }
@@ -437,6 +455,14 @@ class Window {
         // caught here owes nothing. Repairing on this exit was measured useless (2026-09-09): the re-front lands
         // while macOS is still animating the window out of the Dock, and the restore draws over it afterwards.
         guard FocusIntents.shared.mayProceed(generation) else { return }
+        for companion in companions {
+            guard FocusIntents.shared.mayProceed(generation) else { return repairIfSuperseded(generation, companion.wid) }
+            var companionPsn = ProcessSerialNumber()
+            GetProcessForPID(companion.pid, &companionPsn)
+            _SLPSSetFrontProcessWithOptions(&companionPsn, companion.wid, SLPSMode.userGenerated.rawValue)
+            FocusIntents.shared.noteReordered(generation)
+            _ = companion.element?.raiseWindow()
+        }
         var psn = ProcessSerialNumber()
         GetProcessForPID(target.pid, &psn)
         _SLPSSetFrontProcessWithOptions(&psn, target.wid, SLPSMode.userGenerated.rawValue)

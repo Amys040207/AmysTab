@@ -380,7 +380,7 @@ enum ColorThemePreference: CaseIterable, MacroPreference {
     case puppy
     case pastel
     case midnight
-    case wallpaper
+    case flowing
 
     var localizedString: LocalizedString {
         switch self {
@@ -388,7 +388,7 @@ enum ColorThemePreference: CaseIterable, MacroPreference {
             case .puppy: return NSLocalizedString("Puppy purple", comment: "")
             case .pastel: return NSLocalizedString("Pastel", comment: "")
             case .midnight: return NSLocalizedString("Midnight", comment: "")
-            case .wallpaper: return NSLocalizedString("Match wallpaper", comment: "")
+            case .flowing: return NSLocalizedString("Flowing pastel", comment: "")
         }
     }
 
@@ -398,7 +398,7 @@ enum ColorThemePreference: CaseIterable, MacroPreference {
             case .puppy: return .puppy
             case .pastel: return .pastel
             case .midnight: return .midnight
-            case .wallpaper: return WallpaperColor.current.map { .matching($0) }
+            case .flowing: return FlowingPastel.palette()
         }
     }
 }

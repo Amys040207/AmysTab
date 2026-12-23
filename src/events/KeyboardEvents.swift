@@ -53,6 +53,9 @@ class KeyboardEvents {
             if let keySequence = ModifierReleaseLog.recordKeyDown(keyCode, modifiers, isARepeat: isARepeat) {
                 forgetIfNeverReported(keySequence)
             }
+            if KeyboardEventsTestable.isPlainCommandV(keyCode, modifiers), !isARepeat {
+                DispatchQueue.main.async { pasteImageInTerminal() }
+            }
             return Unmanaged.passUnretained(cgEvent)
         case .tapDisabledByUserInput, .tapDisabledByTimeout:
             Logger.info { "input tap \(type == .tapDisabledByTimeout ? "timed out" : "was disabled by user input")" }
@@ -97,6 +100,18 @@ class KeyboardEvents {
     private static func forgetIfNeverReported(_ keySequence: UInt64) {
         DispatchQueue.main.async {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ModifierReleaseLog.forgetUnreported(keySequence) }
+        }
+    }
+
+    /// Terminal's ⌘V only pastes text and files, while Claude Code pastes images with ⌃V.
+    /// Sending ⌃V on top keeps our tap listen-only: rewriting key-downs breaks third-party IMEs (#5766).
+    private static func pasteImageInTerminal() {
+        guard let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == "com.apple.Terminal",
+              KeyboardEventsTestable.isImageTerminalCannotPaste(NSPasteboard.general.types ?? []) else { return }
+        for isDown in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: isDown)
+            event?.flags = .maskControl
+            event?.postToPid(app.processIdentifier)
         }
     }
 

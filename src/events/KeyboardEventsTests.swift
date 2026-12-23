@@ -2,6 +2,24 @@ import ShortcutRecorder
 import XCTest
 
 final class KeyboardEventsUtilsTests: XCTestCase {
+    func testCommandVPastesImagesTerminalCannot() {
+        let pastesImage = KeyboardEventsTestable.isImageTerminalCannotPaste
+        XCTAssertTrue(pastesImage([.png, .tiff]), "screenshot")
+        XCTAssertTrue(pastesImage([.png, .fileURL, .tiff]), "image restored by a clipboard manager")
+        XCTAssertTrue(pastesImage([.tiff, .URL, .string]), "image copied in Safari")
+        XCTAssertFalse(pastesImage([.tiff, .fileURL, .string]), "file copied in Finder")
+        XCTAssertFalse(pastesImage([.string, .rtf, .tiff]), "cells copied in Excel")
+        XCTAssertFalse(pastesImage([.URL, .string]), "link")
+        XCTAssertFalse(pastesImage([.string]), "text")
+    }
+
+    func testOnlyPlainCommandVPastesAnImage() {
+        XCTAssertTrue(KeyboardEventsTestable.isPlainCommandV(9, [.command, .capsLock]))
+        XCTAssertFalse(KeyboardEventsTestable.isPlainCommandV(9, [.command, .shift]))
+        XCTAssertFalse(KeyboardEventsTestable.isPlainCommandV(9, [.control]))
+        XCTAssertFalse(KeyboardEventsTestable.isPlainCommandV(8, [.command]))
+    }
+
     // alt-down > tab-down > tab-up > alt-up
     func testMostCommonSequence() throws {
         resetState()

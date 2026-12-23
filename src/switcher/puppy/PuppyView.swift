@@ -86,9 +86,11 @@ class PuppyView: NSView {
 
     /// One jump toward the new selection. `direction` is 1 for right, -1 for left.
     func hop(_ direction: CGFloat) {
-        let jump = Self.keyframes("transform.translation.y", [0, 13, 0, 4, 0], [0, 0.35, 0.65, 0.82, 1], 0.38)
-        let squash = Self.keyframes("transform.scale.y", [1, 0.9, 1.06, 0.93, 1], [0, 0.12, 0.4, 0.7, 1], 0.38)
-        let lean = Self.keyframes("transform.rotation.z", [0, -0.14 * direction * (mirrored ? -1 : 1), 0], [0, 0.45, 1], 0.38)
+        guard dog.animation(forKey: "jump") == nil else { return }
+        let duration = 0.62
+        let jump = Self.bounce([0, 0, 42, 0, 14, 0], [0, 0.1, 0.4, 0.7, 0.85, 1], duration)
+        let squash = Self.keyframes("transform.scale.y", [1, 0.82, 1.1, 1, 0.84, 1.04, 0.94, 1], [0, 0.1, 0.22, 0.6, 0.72, 0.85, 0.96, 1], duration)
+        let lean = Self.keyframes("transform.rotation.z", [0, -0.16 * direction * (mirrored ? -1 : 1), 0], [0, 0.4, 1], duration)
         [("jump", jump), ("squash", squash), ("lean", lean)].forEach { dog.add($1, forKey: $0) }
     }
 
@@ -329,6 +331,19 @@ class PuppyView: NSView {
         return animation
     }
 
+    /// Heights of a jump, alternating ground and top: fast off the ground, slow at the top.
+    private static func bounce(_ heights: [CGFloat], _ times: [Double], _ duration: Double) -> CAKeyframeAnimation {
+        let animation = keyframes("transform.translation.y", heights, times, duration)
+        animation.timingFunctions = zip(heights, heights.dropFirst()).map { CAMediaTimingFunction(name: $1 > $0 ? .easeOut : .easeIn) }
+        return animation
+    }
+
+    private func bounceForever(_ heights: [CGFloat], _ times: [Double], _ duration: Double) {
+        let animation = Self.bounce(heights, times, duration)
+        animation.repeatCount = .infinity
+        dog.add(animation, forKey: "bounce")
+    }
+
     private func loop(_ layer: CALayer, _ keyPath: String, _ values: [CGFloat], _ times: [Double], _ duration: Double) {
         let animation = Self.keyframes(keyPath, values, times, duration)
         animation.repeatCount = .infinity
@@ -343,6 +358,7 @@ class PuppyView: NSView {
         switch mood {
         case .happy:
             sway(tail, 0.25, 0.9)
+            bounceForever([0, 0, 20, 0, 9, 0], [0, 0.62, 0.76, 0.88, 0.95, 1], 2.2)
             breathe(2.4)
             blink(3.4)
         case .playful:
@@ -355,7 +371,7 @@ class PuppyView: NSView {
             sway(head, 0.09, 0.36)
             flapEars(0.4, 0.26)
             pant(0.24)
-            loop(dog, "transform.translation.y", [0, 9, 0], [0, 0.5, 1], 0.3)
+            bounceForever([0, 26, 0], [0, 0.5, 1], 0.46)
         case .curious:
             loop(head, "transform.rotation.z", [0, 0, -0.4, -0.4, 0], [0, 0.35, 0.5, 0.85, 1], 2.8)
             sway(tail, 0.15, 1.4)

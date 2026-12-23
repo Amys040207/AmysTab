@@ -271,6 +271,8 @@ final class ProBadgeViewSegmentTests: XCTestCase {
     /// `layout()` callback), the masks stay unconfigured and the badge renders with only its
     /// 10%-alpha fill — the "faded" look. This pins that `layout()` produces sized sublayers.
     func testLayoutConfiguresGradientSublayerFrames() {
+        ProBadgeView.isShown = true
+        defer { ProBadgeView.isShown = !LicenseManager.isPersonalBuild }
         let badge = ProBadgeView()
         let host = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
                             styleMask: [.titled], backing: .buffered, defer: false)

@@ -50,7 +50,8 @@ class Windows {
     private static var shouldRestoreDefaultSelectionOnSearchClear = false
 
     static func shouldDisplay(_ window: Window) -> Bool {
-        window.shouldShowTheUser && Search.matches(window, query: (SwitcherSession.current?.searchQuery ?? ""))
+        window.shouldShowTheUser && (window.splitLeader == nil || !SplitGroups.areShown)
+            && Search.matches(window, query: (SwitcherSession.current?.searchQuery ?? ""))
     }
 
     static func updateSearchQuery(_ query: String) {
@@ -122,6 +123,7 @@ class Windows {
             window.shouldShowTheUser = shouldShowTheUser(window, filters)
         }
         refreshWhichWindowsToShowTheUser()
+        SplitGroups.refresh(list, appsToShow: filters.appsToShow)
         sort()
         return true
     }
@@ -295,7 +297,7 @@ class Windows {
         case .window(let identity):
             if let window = byWindowId[identity.wid], !window.isMinimized && !window.isPhantom
                 && !window.isWindowlessApp && !window.isTabbed {
-                evidence = .exactWindow(isDrawn: shouldDisplay(window))
+                evidence = .exactWindow(isDrawn: shouldDisplay(window) || window.splitLeader.map(shouldDisplay) == true)
             } else {
                 evidence = currentWindowDrawEvidence(identity.process.pid)
             }
@@ -453,7 +455,7 @@ class Windows {
     static func selectedNeighborhoodIds(_ radius: Int = 2) -> Set<CGWindowID> {
         guard let session = SwitcherSession.current, session.selectedIndex < list.count else { return [] }
         var ids = Set<CGWindowID>()
-        if let wid = list[session.selectedIndex].cgWindowId { ids.insert(wid) }
+        insertIds(of: list[session.selectedIndex], &ids)
         for step in [1, -1] {
             var index = session.selectedIndex
             var found = 0
@@ -463,11 +465,15 @@ class Windows {
                 iterations += 1
                 if shouldDisplay(list[index]) {
                     found += 1
-                    if let wid = list[index].cgWindowId { ids.insert(wid) }
+                    insertIds(of: list[index], &ids)
                 }
             }
         }
         return ids
+    }
+
+    private static func insertIds(of window: Window, _ ids: inout Set<CGWindowID>) {
+        ids.formUnion(([window] + SplitGroups.members(window)).compactMap { $0.cgWindowId })
     }
 
     static func selectedWindowIndexAfterCycling(_ step: Int) -> Int {

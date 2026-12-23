@@ -10,6 +10,7 @@ enum PuppyCompanion {
     private static var nextMood: DispatchWorkItem?
     private static var previousWindowCount: Int?
     private static var lastSummonAt: TimeInterval?
+    private static var picker: CGRect?
     private static var animated: Bool { !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     /// Deferred: creating and ordering a window can stall, and the switcher must be on screen first.
@@ -34,6 +35,7 @@ enum PuppyCompanion {
         pack.forEach { $0.puppy.show(restingMood, animated: animated) }
         sit()
         pack.forEach { $0.orderFront(nil) }
+        if animated && restingMood == .happy { pack.forEach { $0.puppy.hop(0) } }
         schedule(.sleeping, after: PuppyMoodResolver.fallAsleepDelay)
     }
 
@@ -42,11 +44,19 @@ enum PuppyCompanion {
         sit()
     }
 
+    /// A puppy that the split picker would cover jumps out of its way.
+    static func pickerMoved(_ frame: CGRect?) {
+        guard picker != frame else { return }
+        picker = frame
+        switcherMoved()
+    }
+
     private static func sit() {
         let switcher = TilesPanel.shared.frame
         let screenTop = (TilesPanel.shared.screen ?? NSScreen.preferred).frame.maxY
-        let layout = PuppyLayout.fit(switcher: switcher, screenTop: screenTop, cornerRadius: Appearance.windowCornerRadius)
-        pack.forEach { $0.sit(layout) }
+        let home = PuppyLayout.fit(switcher: switcher, screenTop: screenTop, cornerRadius: Appearance.windowCornerRadius)
+        let layout = picker.map { home.avoiding($0, switcher: switcher, screenTop: screenTop) } ?? home
+        pack.forEach { $0.sit(layout, animated: animated) }
     }
 
     static func selectionChanged(to index: Int) {
@@ -78,6 +88,7 @@ enum PuppyCompanion {
         nextMood?.cancel()
         nextMood = nil
         lastIndex = nil
+        picker = nil
         guard isOut else { return }
         pack.forEach { $0.alphaValue = 0 }
         DispatchQueue.main.async {
@@ -90,6 +101,7 @@ enum PuppyCompanion {
 class PuppyPanel: NSPanel {
     private(set) var puppy: PuppyView!
     private var onLeft = false
+    private var seat = CGRect.zero
     override var canBecomeKey: Bool { false }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
@@ -107,9 +119,20 @@ class PuppyPanel: NSPanel {
         setAccessibilityElement(false)
     }
 
-    func sit(_ layout: PuppyLayout) {
+    func sit(_ layout: PuppyLayout, animated: Bool) {
         if frame.size != layout.right.size { puppy.setDrawingScale(layout.scale) }
-        setFrame(onLeft ? layout.left ?? layout.right : layout.right, display: false)
+        let next = onLeft ? layout.left ?? layout.right : layout.right
+        let isJump = animated && isVisible && alphaValue == 1 && seat.size == next.size && seat != next
+        if isJump { jump(to: next) } else if seat != next || frame != next && !isVisible { setFrame(next, display: false) }
+        seat = next
         alphaValue = onLeft && layout.left == nil ? 0 : 1
+    }
+
+    private func jump(to next: CGRect) {
+        puppy.hop(next.minX > frame.minX ? 1 : -1)
+        NSAnimationContext.runAnimationGroup {
+            $0.duration = 0.28
+            animator().setFrame(next, display: false)
+        }
     }
 }

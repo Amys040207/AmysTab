@@ -152,6 +152,7 @@ class TilesPanel: NSPanel {
         MainThreadStall.step()
         SearchDiscoveryHint.shared.cancel()
         PuppyCompanion.switcherHidden()
+        SplitPicker.hide()
         TilesView.clearNeedsLayout()
     }
 
@@ -176,7 +177,6 @@ class TilesPanel: NSPanel {
         DispatchQueue.main.async { TilesView.scrollView.flashScrollers() }
         SearchDiscoveryHint.shared.switcherShown()
         PuppyCompanion.switcherShown()
-        WallpaperColor.refresh()
     }
 
     static func maxThumbnailsWidth(_ screen: NSScreen = NSScreen.preferred) -> CGFloat {

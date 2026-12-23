@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A37500000000000000000B21 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B20 /* Assets.xcassets */; };
+		A37500000000000000000B11 /* SettingsPuppy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B10 /* SettingsPuppy.swift */; };
+		A37500000000000000000B01 /* ColorThemePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B00 /* ColorThemePicker.swift */; };
 		A37500000000000000000A12 /* PuppyLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000A10 /* PuppyLayoutTests.swift */; };
 		A37500000000000000000A02 /* PuppyLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000A00 /* PuppyLayout.swift */; };
 		A37500000000000000000A01 /* PuppyLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000A00 /* PuppyLayout.swift */; };
@@ -501,10 +504,21 @@
 		A37500000000000000000022 /* PuppyMoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000020 /* PuppyMoodTests.swift */; };
 		A37500000000000000000031 /* PuppyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000030 /* PuppyView.swift */; };
 		A37500000000000000000041 /* PuppyCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000040 /* PuppyCompanion.swift */; };
+		A37500000000000000000C01 /* SplitGroupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C00 /* SplitGroupResolver.swift */; };
+		A37500000000000000000C02 /* SplitGroupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C00 /* SplitGroupResolver.swift */; };
+		A37500000000000000000C12 /* SplitGroupResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C10 /* SplitGroupResolverTests.swift */; };
+		A37500000000000000000C21 /* SplitGroups.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C20 /* SplitGroups.swift */; };
+		A37500000000000000000C41 /* SplitPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C40 /* SplitPicker.swift */; };
+		A37500000000000000000C51 /* SplitPickerLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C50 /* SplitPickerLayout.swift */; };
+		A37500000000000000000C52 /* SplitPickerLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C50 /* SplitPickerLayout.swift */; };
+		A37500000000000000000C62 /* SplitPickerLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C60 /* SplitPickerLayoutTests.swift */; };
+		A37500000000000000000C81 /* PuppySearchIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C80 /* PuppySearchIcon.swift */; };
+		A37500000000000000000C91 /* SearchPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C90 /* SearchPill.swift */; };
 		A37500000000000000000061 /* ColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000060 /* ColorPalette.swift */; };
+		A37500000000000000000C72 /* FlowingPastel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000080 /* FlowingPastel.swift */; };
 		A37500000000000000000062 /* ColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000060 /* ColorPalette.swift */; };
 		A37500000000000000000072 /* ColorPaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000070 /* ColorPaletteTests.swift */; };
-		A37500000000000000000081 /* WallpaperColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000080 /* WallpaperColor.swift */; };
+		A37500000000000000000081 /* FlowingPastel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000080 /* FlowingPastel.swift */; };
 		A37500000000000000000091 /* ColorTintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000090 /* ColorTintView.swift */; };
 /* End PBXBuildFile section */
 
@@ -523,6 +537,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A37500000000000000000B20 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		A37500000000000000000B10 /* SettingsPuppy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPuppy.swift; sourceTree = "<group>"; };
+		A37500000000000000000B00 /* ColorThemePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorThemePicker.swift; sourceTree = "<group>"; };
 		A37500000000000000000A10 /* PuppyLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyLayoutTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000A00 /* PuppyLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyLayout.swift; sourceTree = "<group>"; };
 		A11420261114000000000002 /* StatusItemLifecycleSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = StatusItemLifecycleSpecs.md; sourceTree = "<group>"; };
@@ -987,9 +1004,18 @@
 		A37500000000000000000030 /* PuppyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyView.swift; sourceTree = "<group>"; };
 		A37500000000000000000040 /* PuppyCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyCompanion.swift; sourceTree = "<group>"; };
 		A37500000000000000000050 /* PuppySpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PuppySpecs.md; sourceTree = "<group>"; };
+		A37500000000000000000C00 /* SplitGroupResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroupResolver.swift; sourceTree = "<group>"; };
+		A37500000000000000000C10 /* SplitGroupResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroupResolverTests.swift; sourceTree = "<group>"; };
+		A37500000000000000000C20 /* SplitGroups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroups.swift; sourceTree = "<group>"; };
+		A37500000000000000000C30 /* SplitGroupSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SplitGroupSpecs.md; sourceTree = "<group>"; };
+		A37500000000000000000C40 /* SplitPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPicker.swift; sourceTree = "<group>"; };
+		A37500000000000000000C50 /* SplitPickerLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPickerLayout.swift; sourceTree = "<group>"; };
+		A37500000000000000000C60 /* SplitPickerLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPickerLayoutTests.swift; sourceTree = "<group>"; };
+		A37500000000000000000C80 /* PuppySearchIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppySearchIcon.swift; sourceTree = "<group>"; };
+		A37500000000000000000C90 /* SearchPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPill.swift; sourceTree = "<group>"; };
 		A37500000000000000000060 /* ColorPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorPalette.swift; sourceTree = "<group>"; };
 		A37500000000000000000070 /* ColorPaletteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorPaletteTests.swift; sourceTree = "<group>"; };
-		A37500000000000000000080 /* WallpaperColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperColor.swift; sourceTree = "<group>"; };
+		A37500000000000000000080 /* FlowingPastel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowingPastel.swift; sourceTree = "<group>"; };
 		A37500000000000000000090 /* ColorTintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorTintView.swift; sourceTree = "<group>"; };
 		A375000000000000000000A0 /* ColorThemeSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ColorThemeSpecs.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -1442,6 +1468,7 @@
 				6853124817C5591C2802121F /* search-discovery */,
 				A3750000000000000000F000 /* puppy */,
 				A3750000000000000000F001 /* color-theme */,
+				A3750000000000000000F002 /* split-groups */,
 				D04BA62E30174C336E4080FA /* main-window */,
 				F00DCAFE0000000000000002 /* Search.swift */,
 				F00DCAFE0000000000000003 /* SearchTestable.swift */,
@@ -1758,6 +1785,7 @@
 				D04BA258B56193958D60978A /* TileView.swift */,
 				5F7B6AFB2F3BAB98003E25E8 /* StatusIconsView.swift */,
 				D04BAA998119CAA8B70A2B67 /* TilesView.swift */,
+				A37500000000000000000C90 /* SearchPill.swift */,
 				5E6010B00000000000000001 /* TileGridLayout.swift */,
 				5E6010B00000000000000101 /* TileGridLayoutTests.swift */,
 				5E7115000000000000000001 /* TilePool.swift */,
@@ -2030,9 +2058,11 @@
 		A3750000000000000000F000 /* puppy */ = {
 			isa = PBXGroup;
 			children = (
+				A37500000000000000000B10 /* SettingsPuppy.swift */,
 				A37500000000000000000A10 /* PuppyLayoutTests.swift */,
 				A37500000000000000000A00 /* PuppyLayout.swift */,
 				A37500000000000000000010 /* PuppyMood.swift */,
+				A37500000000000000000C80 /* PuppySearchIcon.swift */,
 				A37500000000000000000020 /* PuppyMoodTests.swift */,
 				A37500000000000000000030 /* PuppyView.swift */,
 				A37500000000000000000040 /* PuppyCompanion.swift */,
@@ -2041,12 +2071,28 @@
 			path = puppy;
 			sourceTree = "<group>";
 		};
+		A3750000000000000000F002 /* split-groups */ = {
+			isa = PBXGroup;
+			children = (
+				A37500000000000000000C00 /* SplitGroupResolver.swift */,
+				A37500000000000000000C10 /* SplitGroupResolverTests.swift */,
+				A37500000000000000000C20 /* SplitGroups.swift */,
+				A37500000000000000000C40 /* SplitPicker.swift */,
+				A37500000000000000000C50 /* SplitPickerLayout.swift */,
+				A37500000000000000000C60 /* SplitPickerLayoutTests.swift */,
+				A37500000000000000000C30 /* SplitGroupSpecs.md */,
+			);
+			path = "split-groups";
+			sourceTree = "<group>";
+		};
 		A3750000000000000000F001 /* color-theme */ = {
 			isa = PBXGroup;
 			children = (
+				A37500000000000000000B20 /* Assets.xcassets */,
+				A37500000000000000000B00 /* ColorThemePicker.swift */,
 				A37500000000000000000060 /* ColorPalette.swift */,
 				A37500000000000000000070 /* ColorPaletteTests.swift */,
-				A37500000000000000000080 /* WallpaperColor.swift */,
+				A37500000000000000000080 /* FlowingPastel.swift */,
 				A37500000000000000000090 /* ColorTintView.swift */,
 				A375000000000000000000A0 /* ColorThemeSpecs.md */,
 			);
@@ -2206,6 +2252,7 @@
 				BF0C86B26D16AFC588C88DB4 /* Localizable.strings in Resources */,
 				BF0C8668A861AD9E42D26842 /* InfoPlist.strings in Resources */,
 				C79742CA78D3CC74B6920437 /* menubar-0.pdf in Resources */,
+				A37500000000000000000B21 /* Assets.xcassets in Resources */,
 				64C6A0192E08311D01D96E4E /* menubar-1.pdf in Resources */,
 				7D589F3A0C8DF93BA9E094C5 /* menubar-2.pdf in Resources */,
 				AD0500000000000000000103 /* menubar-3.pdf in Resources */,
@@ -2317,6 +2364,11 @@
 				A37500000000000000000012 /* PuppyMood.swift in Sources */,
 				A37500000000000000000022 /* PuppyMoodTests.swift in Sources */,
 				A37500000000000000000062 /* ColorPalette.swift in Sources */,
+				A37500000000000000000C72 /* FlowingPastel.swift in Sources */,
+				A37500000000000000000C52 /* SplitPickerLayout.swift in Sources */,
+				A37500000000000000000C62 /* SplitPickerLayoutTests.swift in Sources */,
+				A37500000000000000000C02 /* SplitGroupResolver.swift in Sources */,
+				A37500000000000000000C12 /* SplitGroupResolverTests.swift in Sources */,
 				A37500000000000000000072 /* ColorPaletteTests.swift in Sources */,
 				5E6010B00000000000000003 /* TileGridLayout.swift in Sources */,
 				A37500000000000000000A12 /* PuppyLayoutTests.swift in Sources */,
@@ -2477,9 +2529,17 @@
 				A37500000000000000000031 /* PuppyView.swift in Sources */,
 				A37500000000000000000041 /* PuppyCompanion.swift in Sources */,
 				A37500000000000000000061 /* ColorPalette.swift in Sources */,
-				A37500000000000000000081 /* WallpaperColor.swift in Sources */,
+				A37500000000000000000C91 /* SearchPill.swift in Sources */,
+				A37500000000000000000C81 /* PuppySearchIcon.swift in Sources */,
+				A37500000000000000000C41 /* SplitPicker.swift in Sources */,
+				A37500000000000000000C51 /* SplitPickerLayout.swift in Sources */,
+				A37500000000000000000C01 /* SplitGroupResolver.swift in Sources */,
+				A37500000000000000000C21 /* SplitGroups.swift in Sources */,
+				A37500000000000000000081 /* FlowingPastel.swift in Sources */,
 				A37500000000000000000091 /* ColorTintView.swift in Sources */,
 				5E6010B00000000000000002 /* TileGridLayout.swift in Sources */,
+				A37500000000000000000B11 /* SettingsPuppy.swift in Sources */,
+				A37500000000000000000B01 /* ColorThemePicker.swift in Sources */,
 				A37500000000000000000A01 /* PuppyLayout.swift in Sources */,
 				5E7115000000000000000002 /* TilePool.swift in Sources */,
 				5E5EA12D0000000000000002 /* ShortcutModifierResolver.swift in Sources */,

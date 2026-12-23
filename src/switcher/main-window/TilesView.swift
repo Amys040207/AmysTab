@@ -14,6 +14,7 @@ class TilesView {
     static var contentView: EffectView!
     static var currentEffectViewKind: EffectViewKind?
     private static var cachedEffectViews: [EffectViewKind: EffectView] = [:]
+    private(set) static var searchPill: SearchPill!
     static var searchField = NSSearchField(frame: NSRect(x: 0, y: 0, width: 320, height: 30))
     static var noWindowLabel = NSTextField(labelWithString: NSLocalizedString("No Window", comment: ""))
     private(set) static var searchMode: SearchMode = .off
@@ -192,6 +193,7 @@ class TilesView {
 
     private static func configureSearchField() {
         searchField.applySearchStyle()
+        searchPill = SearchPill(searchField)
         searchField.usesSingleLineMode = true
         searchField.target = Self.self
         searchField.action = #selector(Self.searchFieldChanged(_:))
@@ -324,11 +326,7 @@ class TilesView {
         scrollView?.removeFromSuperview()
         scrollView = ScrollView()
         host.addSubview(tintView)
-        if searchMode != .off {
-            host.addSubview(searchField)
-        } else {
-            searchField.removeFromSuperview()
-        }
+        host.addSubview(searchPill)
         host.addSubview(scrollView)
         host.addSubview(noWindowLabel)
     }
@@ -341,8 +339,8 @@ class TilesView {
         currentEffectViewKind = desired
         let host = newView.hostView
         host.addSubview(tintView)
-        if searchField.superview === contentView.hostView {
-            host.addSubview(searchField)
+        if searchPill.superview === contentView.hostView {
+            host.addSubview(searchPill)
         }
         host.addSubview(scrollView)
         host.addSubview(noWindowLabel)
@@ -385,7 +383,6 @@ class TilesView {
         thumbnailOverView = TileOverView()
         thumbnailOverView.scrollView = scrollView
         lastRowSignature.removeAll()
-        cachedSearchBarHeight = nil
         Self.updateCachedSizes()
     }
 
@@ -405,6 +402,7 @@ class TilesView {
             focusedView: focusedView.frame != .zero ? focusedView : nil,
             hoveredView: hoveredView != focusedView && hoveredView?.frame != .zero ? hoveredView : nil
         )
+        SplitPicker.update()
     }
 
     static func nextRow(_ direction: Direction, allowWrap: Bool = true) -> [TileView]? {
@@ -497,8 +495,9 @@ class TilesView {
         scrollView.reflectScrolledClipView(scrollView.contentView)
     }
 
+    private static let searchReservedHeight = SearchPill.height + 14
+
     private static func resolveAutoSize(_ widthMax: CGFloat) {
-        let searchReservedHeight: CGFloat = searchMode == .off ? 0 : searchBarHeight() + 10
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
         _ = TileGridLayout.firstSizeThatFits([AppearanceSizePreference.large, .medium, .small], heightMax: heightMax) { size in
             Appearance.applySize(size)
@@ -574,13 +573,12 @@ class TilesView {
     }
 
     private static func layoutParentViews(_ maxX: CGFloat, _ widthMax: CGFloat, _ maxY: CGFloat, _ labelHeight: CGFloat) {
-        let searchBarHeight = searchBarHeight()
-        let searchBottomPadding = CGFloat(10)
-        let searchReservedHeight = searchMode == .off ? 0 : searchBarHeight + searchBottomPadding
+        let searchBarHeight = SearchPill.height
+        let searchReservedHeight = Self.searchReservedHeight
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
-        let minSearchWidth = min(widthMax, 320)
-        let minWidth = min(widthMax, 320)
-        TilesView.thumbnailsWidth = max(min(maxX, widthMax), searchMode == .off ? (maxX == 0 ? minWidth : 0) : minWidth)
+        let minSearchWidth = min(widthMax, SearchPill.preferredWidth)
+        let minWidth = minSearchWidth
+        TilesView.thumbnailsWidth = max(min(maxX, widthMax), minWidth)
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
         let frameWidth = TilesView.thumbnailsWidth + Appearance.windowPadding * 2
@@ -602,18 +600,13 @@ class TilesView {
         scrollView.frame.size = NSSize(width: TilesView.thumbnailsWidth, height: scrollHeight)
         scrollView.frame.origin = CGPoint(x: originX, y: originY + appIconsBottomViewportPadding * 2)
         scrollView.contentView.frame.size = scrollView.frame.size
-        if searchMode != .off {
-            if searchField.superview !== host {
-                host.addSubview(searchField)
-            }
-            let searchWidth = minSearchWidth
-            searchField.frame.size = NSSize(width: searchWidth, height: searchBarHeight)
-            let searchX = originX + (TilesView.thumbnailsWidth - searchWidth) * 0.5
-            searchField.frame.origin = CGPoint(x: searchX, y: frameHeight - Appearance.windowPadding - searchBarHeight)
-            searchField.layoutSubtreeIfNeeded()
-        } else if searchField.superview != nil {
-            searchField.removeFromSuperview()
+        // Always there, so a click on it starts a search (`CursorEvents`)
+        if searchPill.superview !== host {
+            host.addSubview(searchPill)
         }
+        let searchX = originX + (TilesView.thumbnailsWidth - minSearchWidth) * 0.5
+        searchPill.update(CGRect(x: searchX, y: frameHeight - Appearance.windowPadding - searchBarHeight, width: minSearchWidth, height: searchBarHeight),
+            isEditing: searchMode == .editing)
         if App.shared.userInterfaceLayoutDirection == .rightToLeft {
             let croppedWidth = TileGridLayout.rightToLeftCropOffset(layoutWidth: widthMax, viewportWidth: TilesView.thumbnailsWidth)
             scrollView.documentView!.subviews.forEach { $0.frame.origin.x -= croppedWidth }
@@ -630,16 +623,6 @@ class TilesView {
             let labelY = scrollView.frame.origin.y + (scrollView.frame.height - noWindowLabel.frame.height) * 0.5
             noWindowLabel.frame.origin = CGPoint(x: labelX, y: labelY)
         }
-    }
-
-    private static var cachedSearchBarHeight: CGFloat?
-
-    private static func searchBarHeight() -> CGFloat {
-        if let cached = cachedSearchBarHeight { return cached }
-        let fitting = searchField.fittingSize.height
-        let height = fitting > 0 ? ceil(fitting) : ceil(searchField.cell?.cellSize.height ?? 30)
-        cachedSearchBarHeight = height
-        return height
     }
 
     private static func appIconsBottomViewportPadding(_ maxY: CGFloat, _ heightMax: CGFloat, _ labelHeight: CGFloat) -> CGFloat {

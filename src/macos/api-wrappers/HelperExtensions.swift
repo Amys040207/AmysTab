@@ -56,8 +56,23 @@ extension NSColor {
 
     class var tableHoverColor: NSColor {
         dynamicAppearanceColor(
-            light: NSColor(srgbRed: 235 / 255, green: 235 / 255, blue: 235 / 255, alpha: 0.8),  // #ebebeb
-            dark: NSColor(srgbRed: 54 / 255, green: 54 / 255, blue: 54 / 255, alpha: 0.8))       // #363636
+            light: NSColor(white: 1, alpha: 0.5),
+            dark: NSColor(white: 1, alpha: 0.05))
+    }
+
+    /// Lavender, pink, sky, mint, peach
+    static let pastelCards = [(0xEDE9FF, 0x2C2744), (0xFFE8F0, 0x3A2733), (0xE3F2FF, 0x20303F), (0xE1F7EC, 0x1F352E), (0xFFEFE0, 0x3A2E25)]
+        .map { dynamicAppearanceColor(light: rgb($0.0), dark: rgb($0.1)) }
+    /// Soft pink to lavender to sky, behind the cards
+    static let pastelBackdrop = [(0xFFF6FA, 0x241C28), (0xF8F5FF, 0x1F1C2C), (0xF2F9FF, 0x1A212C)]
+        .map { dynamicAppearanceColor(light: rgb($0.0), dark: rgb($0.1)) }
+
+    class var pastelCardBorder: NSColor {
+        dynamicAppearanceColor(light: NSColor(white: 1, alpha: 0.9), dark: NSColor(white: 1, alpha: 0.06))
+    }
+
+    static func rgb(_ hex: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
 

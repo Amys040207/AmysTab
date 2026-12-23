@@ -287,14 +287,21 @@ class ProBadgeView: NSView {
     private(set) var isSelectedState = false
     private var windowObservers = [NSObjectProtocol]()
     var onWindowKeyChanged: (() -> Void)?
+    /// Nothing is for sale in a personal build, so its badges take no room.
+    static var isShown = !LicenseManager.isPersonalBuild
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         // Register the "Pro" tag with the search index if a section build is in progress —
         // mirrors what the post-construction walk in `SettingsWindow.collectSearchContent` does
         // when it spots a `ProBadgeView`, just without needing the walk to find it after.
-        SettingsSearchIndex.registerString(ProBadgeView.proLabel)
         translatesAutoresizingMaskIntoConstraints = false
+        guard Self.isShown else {
+            isHidden = true
+            NSLayoutConstraint.activate([widthAnchor.constraint(equalToConstant: 0), heightAnchor.constraint(equalToConstant: 0)])
+            return
+        }
+        SettingsSearchIndex.registerString(ProBadgeView.proLabel)
         wantsLayer = true
         layer?.cornerRadius = 4
         label.font = NSFont.systemFont(ofSize: 9, weight: .semibold)

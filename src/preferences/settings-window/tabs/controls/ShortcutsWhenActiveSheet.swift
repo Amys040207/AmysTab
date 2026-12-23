@@ -16,13 +16,11 @@ class ShortcutsWhenActiveSheet: SheetWindow {
     private static let labelHideShow = ControlsTab.staticShortcutLabels["hideShowAppShortcut"]!
 
     /// Pre-build search index for the open-button. See `SettingsSearchIndex.sheetSearchableStrings`.
-    /// `ProBadgeView.proLabel` contributes the "Pro" tag rendered on the search row.
     static let searchableStrings: [String] = [
         title,
         labelFocus, labelPrevious, labelCancel,
         labelSearch, labelSearchHint,
         labelClose, labelMinDemin, labelFullscreen, labelQuit, labelHideShow,
-        ProBadgeView.proLabel,
     ]
 
     override func makeContentView() -> NSView {

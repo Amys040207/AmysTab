@@ -11,6 +11,7 @@ class CursorEvents {
     private static var shouldBeEnabled: Bool!
     private static var mouseDownTarget: AnyObject?
     private static var mouseDownInsideSearchField = false
+    private static var mouseDownInsideSplitPicker = false
     private static var searchHintClick = SearchDiscoveryPolicy.Click()
     /// true once the tap has observed a leftMouseDown since the switcher showed (reset per gesture and on
     /// each show). A drag from another app started before the switcher showed, so its down was never seen —
@@ -77,8 +78,15 @@ class CursorEvents {
             return Unmanaged.passUnretained(cgEvent)
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
+        mouseDownInsideSplitPicker = SplitPicker.containsMouse
+        if mouseDownInsideSplitPicker {
+            mouseDownTarget = SplitPicker.windowUnderMouse()
+            mouseDownInsideSearchField = false
+            return nil
+        }
         if isPointerInsideSearchField() {
             mouseDownInsideSearchField = true
+            if !TilesView.isSearchEditing { DispatchQueue.main.async { TilesView.enableSearchEditing() } }
             return Unmanaged.passUnretained(cgEvent)
         }
         mouseDownInsideSearchField = false
@@ -102,6 +110,12 @@ class CursorEvents {
             return Unmanaged.passUnretained(cgEvent)
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
+        if mouseDownInsideSplitPicker {
+            mouseDownInsideSplitPicker = false
+            if let window = SplitPicker.windowUnderMouse(), window === mouseDownTarget { App.focusSelectedWindow(window, alone: true) }
+            mouseDownTarget = nil
+            return nil
+        }
         if mouseDownInsideSearchField || isPointerInsideSearchField() {
             mouseDownInsideSearchField = false
             return Unmanaged.passUnretained(cgEvent)
@@ -143,7 +157,7 @@ class CursorEvents {
 
     private static func handleOtherMouseUp(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
         if ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
-        if isPointerInsideUi(), !SearchDiscoveryHint.shared.containsMouseLocation,
+        if isPointerInsideUi(), !SearchDiscoveryHint.shared.containsMouseLocation, !SplitPicker.containsMouse,
            cgEvent.getIntegerValueField(.mouseEventButtonNumber) == 2,
            let target = findTileViewUnderPointer(),
            let window = target.window_ {
@@ -153,7 +167,7 @@ class CursorEvents {
     }
 
     private static func handleMouseMoved(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
-        if isAllowedToReactToPointerMovement(cgEvent.location) {
+        if isAllowedToReactToPointerMovement(cgEvent.location), !SplitPicker.mouseMoved() {
             TilesView.thumbnailOverView.updateHover()
         }
         return Unmanaged.passUnretained(cgEvent)
@@ -178,10 +192,8 @@ class CursorEvents {
     }
 
     private static func isPointerInsideSearchField() -> Bool {
-        let searchField = TilesView.searchField
-        if searchField.isHidden { return false }
-        let point = searchField.convert(pointerLocationInWindow(), from: nil)
-        return searchField.bounds.contains(point)
+        guard let pill = TilesView.searchPill else { return false }
+        return pill.bounds.contains(pill.convert(pointerLocationInWindow(), from: nil))
     }
 
     private static func pointerInOverlay() -> (TileOverView, NSPoint) {

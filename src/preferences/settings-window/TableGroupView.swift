@@ -172,19 +172,24 @@ class TableGroupView: ClickHoverStackView {
     static let rowIntraSpacing = CGFloat(5)
     static let cornerRadius = CGFloat(5)
     static let borderWidth = CGFloat(1)
-    /// Corner of the native `.primary` NSBox card, so row hovers and masked containers clip to it.
-    /// Measured on macOS 27 (12pt continuous, like System Settings); older releases draw a tighter group box.
+    /// Corner of the cards, so row hovers and masked containers clip to it. Same as System Settings on each macOS.
     static let cardCornerRadius: CGFloat = {
         if #available(macOS 26.0, *) { return 12 }
         return cornerRadius
     }()
 
-    /// The native group box AppKit draws behind System Settings-style forms. It adapts to Dark/Light
-    /// and to the OS release on its own.
+    private static var cardCount = 0
+
+    /// Each card takes the next pastel tone, so neighbouring groups are easy to tell apart.
     static func makeCard() -> NSBox {
         let card = NSBox()
-        card.boxType = .primary
+        card.boxType = .custom
         card.titlePosition = .noTitle
+        card.fillColor = NSColor.pastelCards[cardCount % NSColor.pastelCards.count]
+        card.borderColor = .pastelCardBorder
+        card.borderWidth = 1
+        card.cornerRadius = cardCornerRadius
+        cardCount += 1
         card.contentViewMargins = .zero
         card.translatesAutoresizingMaskIntoConstraints = false
         return card

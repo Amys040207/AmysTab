@@ -6,6 +6,7 @@ They live in their own click-through windows, so they cover no tile and never ta
 ## Size and place
 - They are drawn at 1.6 times their base size, and shrink (down to the base size) when a tall switcher leaves less room above it
 - The left puppy mirrors the right one and moves at a slightly different pace
+- A puppy that a split group's windows would cover jumps to its corner, else right beside them, else on top of them, and jumps back afterwards
 - When the switcher is too narrow for both, only the right one shows
 
 ## Mood when the switcher opens (first match wins)
@@ -16,7 +17,8 @@ They live in their own click-through windows, so they cover no tile and never ta
 - Otherwise: happy
 
 ## Mood afterwards
-- The selection moves: playful, and it hops toward the new selection
+- While happy, they greet with a high jump, then hop every couple of seconds
+- The selection moves: playful, and it jumps toward the new selection
 - 5 moves within 1.5s: excited
 - 1.2s after the last move: back to the mood it had when the switcher opened
 - 5s without any move: asleep, until the next move

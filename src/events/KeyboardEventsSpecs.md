@@ -60,3 +60,5 @@ Mirrors `KeyboardEventsTests.swift` 1:1.
 - **testTransitionFromOneShortcutToAnother** — switching slots mid-stream is handled.
 - **testEscapeFiresCancelShortcutWhileSwitcherActiveWithOptionHeld** — Escape → cancel while active.
 - **testEscapeDoesNothingWhenSwitcherIsClosed** — Escape is a no-op when the switcher is closed.
+- **testCommandVPastesImagesTerminalCannot** — in Terminal, ⌘V also sends ⌃V, the key Claude Code pastes images with, when the clipboard holds a screenshot, an image restored by a clipboard manager, or an image copied in a browser. Text, links, spreadsheet cells and files copied in Finder keep Terminal's own paste.
+- **testOnlyPlainCommandVPastesAnImage** — ⌘⇧V, ⌃V and other keys are left alone.

@@ -7,6 +7,7 @@ class PreviewPanel: NSPanel {
     private static let previewView = LightImageView()
     private static let borderView = BorderView()
     private static var currentId: CGWindowID?
+    private static var showsSplit = false
     static var shared: PreviewPanel!
     private(set) static var windowId: CGWindowID?
 
@@ -51,10 +52,25 @@ class PreviewPanel: NSPanel {
 
     /// `area` is top-left global: what the preview's capture covers, which a sheet can make larger than the window
     static func show(_ id: CGWindowID, _ preview: CALayerContents, _ area: CGRect) {
-        repositionAndResize(area)
-        if id != currentId {
-            previewView.updateContents(preview, area.size)
+        present(id, area, isSplit: false) { previewView.updateContents(preview, area.size) }
+    }
+
+    /// Windows laid out side by side, previewed together under the id of the one that takes the focus.
+    static func showSplit(_ id: CGWindowID, _ pieces: [LightImageLayer.Piece], _ area: CGRect) {
+        present(id, area, isSplit: true) {
+            previewView.imageLayer.updatePieces(pieces, in: area, area.size, yDown: false)
+            previewView.frame.size = area.size
         }
+    }
+
+    static func updatePieceIfShowing(_ id: CGWindowID, _ preview: CALayerContents) {
+        if showsSplit && Self.shared.isVisible { previewView.imageLayer.updatePiece(id, preview) }
+    }
+
+    private static func present(_ id: CGWindowID, _ area: CGRect, isSplit: Bool, _ draw: () -> Void) {
+        repositionAndResize(area)
+        if id != currentId || isSplit != showsSplit { draw() }
+        showsSplit = isSplit
         if id != currentId || !Self.shared.isVisible {
             if Preferences.previewFadeInAnimation {
                 Self.shared.alphaValue = 0
@@ -75,6 +91,10 @@ class PreviewPanel: NSPanel {
     }
 
     static func updateIfShowing(_ id: CGWindowID?, _ preview: CALayerContents, _ area: CGRect) {
+        if showsSplit {
+            if let id { updatePieceIfShowing(id, preview) }
+            return
+        }
         if Self.shared.isVisible && id == currentId {
             repositionAndResize(area)
             previewView.updateContents(preview, area.size)

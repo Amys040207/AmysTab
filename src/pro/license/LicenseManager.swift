@@ -21,7 +21,7 @@ class LicenseManager {
             keychain: keychain,
             api: RemoteLicenseClient(baseUrl: Endpoints.licenseApiBaseUrl, keychain: keychain),
             defaults: UserDefaults(suiteName: defaultsSuiteName)!,
-            personalBuild: true
+            personalBuild: isPersonalBuild
         )
     }()
 
@@ -44,6 +44,8 @@ class LicenseManager {
     let defaults: UserDefaults
     /// This fork is a personal build: every feature is available, no trial runs, and the licence server
     /// is never contacted. Tests leave it off to keep covering the upstream licensing logic.
+    /// Readable without touching the keychain or the network settings that `shared` needs
+    static let isPersonalBuild = true
     let personalBuild: Bool
 
     /// Called whenever `state` changes (including the initial `initialize()` assignment).

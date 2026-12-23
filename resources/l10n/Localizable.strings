@@ -386,6 +386,9 @@
 "Fixed size" = "Fixed size";
 
 /* No comment provided by engineer. */
+"Flowing pastel" = "Flowing pastel";
+
+/* No comment provided by engineer. */
 "Focus" = "Focus";
 
 /* No comment provided by engineer. */
@@ -535,9 +538,6 @@
 
 /* No comment provided by engineer. */
 "Manage activations, view receipts, etc" = "Manage activations, view receipts, etc";
-
-/* No comment provided by engineer. */
-"Match wallpaper" = "Match wallpaper";
 
 /* No comment provided by engineer. */
 "Maybe later" = "Maybe later";

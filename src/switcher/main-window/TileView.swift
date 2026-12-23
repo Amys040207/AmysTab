@@ -321,7 +321,9 @@ class TileView: FlippedView {
             }())
         )
         if !thumbnail.isHidden {
-            if let screenshot = element.thumbnail {
+            if !SplitGroups.members(element).isEmpty {
+                updateSplitThumbnail()
+            } else if let screenshot = element.thumbnail {
                 thumbnail.contentsGravity = .resize
                 let thumbnailSize = TileView.thumbnailSize(element.thumbnailArea?.size, false)
                 thumbnail.updateContents(screenshot, thumbnailSize)
@@ -357,6 +359,13 @@ class TileView: FlippedView {
         setAccessibilityHelp(getAccessibilityHelp(element.application.localizedName, element.dockLabel))
         mouseUpCallback = { () -> Void in App.focusSelectedWindow(element) }
         mouseMovedCallback = { () -> Void in Windows.updateSelectedAndHoveredWindowIndex(index, true) }
+    }
+
+    func updateSplitThumbnail() {
+        guard !thumbnail.isHidden, let window_ else { return }
+        let members = SplitGroups.members(window_)
+        let area = SplitGroups.area(members)
+        thumbnail.updatePieces(SplitGroups.pieces(members, sharp: false), in: area, TileView.thumbnailSize(area.size, false), yDown: true)
     }
 
     private func applySearchHighlight() {
@@ -625,6 +634,10 @@ class TileView: FlippedView {
     }
 
     private func getAppOrAndWindowTitle() -> String {
+        if let window_ {
+            let members = SplitGroups.members(window_)
+            if !members.isEmpty { return members.map { $0.application.localizedName ?? $0.title }.joined(separator: " + ") }
+        }
         let appName = window_?.application.localizedName
         let windowTitle = window_?.title
         if Preferences.showTitles == .appName {

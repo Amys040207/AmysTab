@@ -84,7 +84,6 @@ class Appearance {
 
     private static func updateTheme() {
         updatePalette()
-        WallpaperColor.refresh()
         highlightBorderWidth = currentStyle == .titles ? 2 : 3
         if currentTheme == .dark {
             darkTheme()

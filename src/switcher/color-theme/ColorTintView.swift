@@ -18,7 +18,12 @@ class ColorTintView: NSView {
         frame = CGRect(origin: .zero, size: size)
         guard let palette = Appearance.palette else { isHidden = true; return }
         isHidden = false
-        gradient.colors = [palette.tintTop, palette.tintBottom].map { $0.withAlphaComponent(palette.tintOpacity).cgColor }
+        if Preferences.colorTheme == .flowing {
+            FlowingPastel.animate(gradient, opacity: palette.tintOpacity)
+        } else {
+            FlowingPastel.stop(gradient)
+            gradient.colors = [palette.tintTop, palette.tintBottom].map { $0.withAlphaComponent(palette.tintOpacity).cgColor }
+        }
         gradient.cornerRadius = Appearance.windowCornerRadius
         if #available(macOS 26.0, *) { gradient.cornerCurve = .continuous }
     }
