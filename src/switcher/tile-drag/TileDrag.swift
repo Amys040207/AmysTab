@@ -44,6 +44,7 @@ enum TileDrag {
             isOn = true
             pinsBefore = pins
             session.forceDoNothingOnRelease = true
+            TilesView.keepOpenHint.refresh()
             if let index = Windows.list.firstIndex(where: { $0 === window }) { Windows.updateSelectedAndHoveredWindowIndex(index) }
         }
         let under = windowUnder(point)

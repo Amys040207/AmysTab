@@ -15,6 +15,7 @@ class TilesView {
     static var currentEffectViewKind: EffectViewKind?
     private static var cachedEffectViews: [EffectViewKind: EffectView] = [:]
     private(set) static var searchPill: SearchPill!
+    static let keepOpenHint = KeepOpenHint()
     static var searchField = NSSearchField(frame: NSRect(x: 0, y: 0, width: 320, height: 30))
     static var noWindowLabel = NSTextField(labelWithString: NSLocalizedString("No Window", comment: ""))
     private(set) static var searchMode: SearchMode = .off
@@ -498,10 +499,11 @@ class TilesView {
         scrollView.reflectScrolledClipView(scrollView.contentView)
     }
 
-    private static let searchReservedHeight = SearchPill.height + 14
+    /// Above and under the tiles: the search box and the hint
+    private static let reservedHeight = SearchPill.height + 14 + KeepOpenHint.reservedHeight
 
     private static func resolveAutoSize(_ widthMax: CGFloat) {
-        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
+        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - reservedHeight)
         _ = TileGridLayout.firstSizeThatFits([AppearanceSizePreference.large, .medium, .small], heightMax: heightMax) { size in
             Appearance.applySize(size)
             Self.updateCachedSizes()
@@ -577,17 +579,16 @@ class TilesView {
 
     private static func layoutParentViews(_ maxX: CGFloat, _ widthMax: CGFloat, _ maxY: CGFloat, _ labelHeight: CGFloat) {
         let searchBarHeight = SearchPill.height
-        let searchReservedHeight = Self.searchReservedHeight
-        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
+        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - reservedHeight)
         let minSearchWidth = min(widthMax, SearchPill.preferredWidth)
         let minWidth = minSearchWidth
         TilesView.thumbnailsWidth = max(min(maxX, widthMax), minWidth)
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
         let frameWidth = TilesView.thumbnailsWidth + Appearance.windowPadding * 2
-        var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + searchReservedHeight
+        var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + reservedHeight
         let originX = Appearance.windowPadding
-        var originY = Appearance.windowPadding
+        var originY = Appearance.windowPadding + KeepOpenHint.reservedHeight
         if Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) == .appIcons {
             // If there is title under the icon on the last line, the height of the title needs to be subtracted.
             frameHeight = frameHeight - Appearance.intraCellPadding - labelHeight
@@ -610,6 +611,8 @@ class TilesView {
         let searchX = originX + (TilesView.thumbnailsWidth - minSearchWidth) * 0.5
         searchPill.update(CGRect(x: searchX, y: frameHeight - Appearance.windowPadding - searchBarHeight, width: minSearchWidth, height: searchBarHeight),
             isEditing: searchMode == .editing)
+        if keepOpenHint.superlayer !== host.layer { host.layer!.addSublayer(keepOpenHint) }
+        keepOpenHint.update(midX: frameWidth / 2, y: Appearance.windowPadding - 6, maxWidth: TilesView.thumbnailsWidth)
         if App.shared.userInterfaceLayoutDirection == .rightToLeft {
             let croppedWidth = TileGridLayout.rightToLeftCropOffset(layoutWidth: widthMax, viewportWidth: TilesView.thumbnailsWidth)
             scrollView.documentView!.subviews.forEach { $0.frame.origin.x -= croppedWidth }

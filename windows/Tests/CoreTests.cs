@@ -114,6 +114,22 @@ public class KeyMachineTests
     }
 
     [Fact]
+    public void AClickBetweenTheTilesKeepsItOpenUntilTheKeysCycleAgain()
+    {
+        Press(Vk.Tab);
+        Assert.False(machine.Stays);
+        Assert.True(machine.Stay());
+        Assert.True(machine.Stays);
+        Assert.False(machine.Stay());
+        Assert.Equal(Command.None, machine.Handle(WinKey, false, Mods.None).Command);
+        Assert.Equal(Command.None, machine.MissedRelease(Mods.None));
+        Assert.True(machine.IsOpen);
+        Assert.Equal(Command.Next, Press(Vk.Tab));
+        Assert.False(machine.Stays);
+        Assert.Equal(Command.Commit, machine.Handle(WinKey, false, Mods.None).Command);
+    }
+
+    [Fact]
     public void ALostReleaseIsNoticed()
     {
         Assert.Equal(Command.None, machine.MissedRelease(Mods.None));

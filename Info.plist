@@ -58,12 +58,14 @@
 	</array>
 
 	<!-- ===== Sparkle (auto-update framework — reads these directly from the bundle) ===== -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/Amys040207/AmysTab/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>2e9SQOBoaKElchSa/4QDli/nvYkyuDNfynfzBF6vJK4=</string>
+	<string>D+Qr1CL6aABpCuQB3dCcR5Vj0ot+QdfD9TSZ2NiKFAE=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<string>true</string>
 	<key>SUScheduledCheckInterval</key>
-	<string>604800</string>
+	<string>14400</string>
 
 	<!-- ===== AppCenter (crash reporter — read by AppCenterApplication superclass at init) ===== -->
 	<key>AppCenterApplicationForwarderEnabled</key>

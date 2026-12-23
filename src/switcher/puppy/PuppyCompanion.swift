@@ -72,6 +72,16 @@ enum PuppyCompanion {
         schedule(restingMood, after: PuppyMoodResolver.playDuration)
     }
 
+    /// The switcher heard the click that keeps it open.
+    static func cheer() {
+        guard isOut else { return }
+        pack.forEach {
+            $0.puppy.show(.playful, animated: animated)
+            if animated { $0.puppy.hop(0) }
+        }
+        schedule(restingMood, after: PuppyMoodResolver.playDuration)
+    }
+
     private static func schedule(_ mood: PuppyMood, after delay: TimeInterval) {
         nextMood?.cancel()
         let work = DispatchWorkItem {

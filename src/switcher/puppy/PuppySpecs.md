@@ -20,6 +20,7 @@ They live in their own click-through windows, so they cover no tile and never ta
 - While happy, they greet with a high jump, then hop every couple of seconds
 - The selection moves: playful, and it jumps toward the new selection
 - 5 moves within 1.5s: excited
+- A click between the tiles, which keeps the switcher open: playful, with one hop
 - 1.2s after the last move: back to the mood it had when the switcher opened
 - 5s without any move: asleep, until the next move
 

@@ -383,4 +383,8 @@
 
 "Group" = "จัดกลุ่ม";
 
+"Click here to keep this open" = "คลิกที่นี่เพื่อเปิดหน้านี้ค้างไว้";
+
+"Kept open. Click a window to go to it." = "เปิดค้างไว้แล้ว คลิกหน้าต่างเพื่อไปที่หน้าต่างนั้น";
+
 "Pick %d more" = "เลือกอีก %d";

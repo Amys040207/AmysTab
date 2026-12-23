@@ -383,4 +383,8 @@
 
 "Group" = "分組";
 
+"Click here to keep this open" = "按一下這裡可保持開啟";
+
+"Kept open. Click a window to go to it." = "已保持開啟。按一下視窗即可前往。";
+
 "Pick %d more" = "再選 %d 個";

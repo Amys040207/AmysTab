@@ -383,4 +383,8 @@
 
 "Group" = "グループ化";
 
+"Click here to keep this open" = "ここをクリックすると開いたままになります";
+
+"Kept open. Click a window to go to it." = "開いたままです。ウインドウをクリックして移動します。";
+
 "Pick %d more" = "あと%d個選択";

@@ -23,25 +23,6 @@ class SparkleDelegate: NSObject, SPUUpdaterDelegate {
     /// subscribed, the result still lands in `cachedResult`.
     var onNextCheckCompletion: ((UpdateCheckResult) -> Void)?
 
-    func feedURLString(for updater: SPUUpdater) -> String? {
-        return Endpoints.appcastUrl
-    }
-
-    /// `day` is `LicenseManager.trialDay`, the same count the "Get Pro" links carry, so trial cohorts can be sized
-    /// against purchases. A count rather than the start date: it changes every day, so unlike a date it doesn't
-    /// single out one install across checks. Omitted when there is no trial start.
-    func feedParameters(for updater: SPUUpdater, sendingSystemProfile sendingProfile: Bool) -> [[String: String]] {
-        let v = ProcessInfo.processInfo.operatingSystemVersion
-        let day = LicenseManager.shared.trialDay.map { [["key": "day", "value": String($0)]] } ?? []
-        return [
-            ["key": "version", "value": App.version],
-            ["key": "macos", "value": "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"],
-            ["key": "arch", "value": Sysctl.run("hw.machine")],
-            ["key": "lang", "value": Locale.preferredLanguages.first ?? "unknown"],
-            ["key": "tier", "value": LicenseManager.shared.state.appcastTier],
-        ] + day
-    }
-
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
         store(.updateAvailable(item))
     }
@@ -55,5 +36,42 @@ class SparkleDelegate: NSObject, SPUUpdaterDelegate {
         let cb = onNextCheckCompletion
         onNextCheckCompletion = nil
         cb?(result)
+    }
+}
+
+/// Sparkle's updater, reading this repository's releases (`SUFeedURL`). One click on "Install Update" does the rest.
+final class UpdaterController {
+    let updater: SPUUpdater
+    private var isStarted = false
+
+    init(_ delegate: SparkleDelegate) {
+        updater = SPUUpdater(hostBundle: .main, applicationBundle: .main,
+            userDriver: OneClickUserDriver(hostBundle: .main, delegate: nil), delegate: delegate)
+    }
+
+    func startUpdater() {
+        guard !isStarted else { return }
+        do {
+            try updater.start()
+            isStarted = true
+        } catch {
+            Logger.error { "\(error)" }
+        }
+    }
+
+    func checkForUpdates(_ sender: Any?) { updater.checkForUpdates() }
+}
+
+final class OneClickUserDriver: SPUStandardUserDriver {
+    /// The user already asked for it: no second question once the download is there.
+    override func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        reply(.install)
+    }
+
+    /// Without a Dock icon, Sparkle leaves the news behind the other windows. Bring it up, without taking the keyboard.
+    override func showUpdateFound(with appcastItem: SUAppcastItem, state: SPUUserUpdateState, reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        super.showUpdateFound(with: appcastItem, state: state, reply: reply)
+        guard !state.userInitiated else { return }
+        NSApp.windows.first { $0.windowController.map { NSStringFromClass(type(of: $0)) } == "SUUpdateAlert" }?.orderFrontRegardless()
     }
 }

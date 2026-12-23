@@ -235,6 +235,9 @@
 /* No comment provided by engineer. */
 "Choose which windows to switch between" = "Choose which windows to switch between";
 
+/* Hint in the switcher: a click on an empty spot keeps it open */
+"Click here to keep this open" = "Click here to keep this open";
+
 /* Permissions window button */
 "Close" = "Close";
 
@@ -505,6 +508,9 @@
 
 /* No comment provided by engineer. */
 "Keep Thumbnails" = "Keep Thumbnails";
+
+/* Hint in the switcher, once it stays open */
+"Kept open. Click a window to go to it." = "Kept open. Click a window to go to it.";
 
 /* No comment provided by engineer. */
 "Language" = "Language";

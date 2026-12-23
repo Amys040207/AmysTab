@@ -11,6 +11,18 @@
 
 </div>
 
+## 🔎 Gõ vài chữ là ra cửa sổ
+
+<img src="docs/images/search.svg" width="100%" alt="Bấm vào ô Tìm kiếm, gõ tên app hoặc tiêu đề không cần dấu, rồi bấm Enter"/>
+
+Mở cả chục cửa sổ cũng khỏi phải tìm bằng mắt. Tiêu đề tab, tên file đang mở đều tìm được.
+
+## 📌 Muốn bảng ở lại?
+
+<img src="docs/images/keep.svg" width="100%" alt="Bấm khung nhỏ dưới các cửa sổ hoặc chỗ trống trong bảng để giữ bảng mở"/>
+
+Bấm một cửa sổ để vào, bấm **Esc** hoặc bấm ra ngoài để đóng.
+
 ## 🪟 Chia đôi màn hình thì gom thành một nhóm
 
 <img src="docs/images/split.svg" width="100%" alt="Rê chuột vào ô nhóm để chọn từng cửa sổ, hoặc bấm ô nhóm để mở lại cả hai"/>
@@ -66,7 +78,11 @@ Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn 
 
 Phím nào cũng đổi được: bấm hình cún cạnh đồng hồ, vào **Phím tắt**.
 
-Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Win + Tab của Windows trở lại như cũ. Có bản mới thì app tự báo, bấm **Cập nhật ngay** là xong. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
+Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Win + Tab của Windows trở lại như cũ. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
+
+## 🎁 Có bản mới thì sao?
+
+App tự báo, bấm một cái là tự tải, tự cài rồi mở lại: trên Mac là **Cài đặt cập nhật**, trên Windows là **Cập nhật ngay**. Muốn xem ngay thì vào **Cài đặt > Tổng quát**.
 
 <details>
 <summary><b>🛠️ Tự build từ mã nguồn</b></summary>

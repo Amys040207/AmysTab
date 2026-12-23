@@ -40,7 +40,7 @@ class App: AppCenterApplication {
     // periphery:ignore
     private static var appCenterDelegate: AppCenterCrash?
     static var sparkleDelegate: SparkleDelegate?
-    static var updaterController: SPUStandardUpdaterController?
+    static var updaterController: UpdaterController?
     private static var delayedDisplayWork: DispatchWorkItem?
     private static let switcherUiRepaintCoalescer = RepaintCoalescer()
 
@@ -586,14 +586,9 @@ class App: AppCenterApplication {
         // Needs the AX runloop `BackgroundWork.start()` created, so it cannot go with the launch-time setup.
         AxObserverRegistry.shared.startRecoveryTicks()
         CliEvents.observe()
-        // The upstream feed would replace this personal build with the official app, so it has no updater.
-        if !LicenseManager.shared.personalBuild {
-            App.sparkleDelegate = SparkleDelegate()
-            App.updaterController = SPUStandardUpdaterController(
-                startingUpdater: false,
-                updaterDelegate: App.sparkleDelegate!,
-                userDriverDelegate: nil)
-        }
+        let sparkleDelegate = SparkleDelegate()
+        App.sparkleDelegate = sparkleDelegate
+        App.updaterController = UpdaterController(sparkleDelegate)
         #if DEBUG
         if !Preferences.qaPristine && !QaLifecycle.enabled {
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { App.updaterController?.startUpdater() }

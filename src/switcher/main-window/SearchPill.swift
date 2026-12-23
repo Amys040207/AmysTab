@@ -94,6 +94,7 @@ class SearchPill: NSView {
     /// The Group button, and what it asks for once it is on.
     func updateBuilder() {
         let isOn = GroupBuilder.isOn
+        TilesView.keepOpenHint.refresh()
         field.isHidden = isOn
         instruction.isHidden = !isOn
         let bar = CGRect(x: bounds.width - barWidth, y: 7, width: barWidth - 8, height: Self.height - 14)

@@ -124,8 +124,10 @@ namespace AmysTab.Core
         /// <summary>From here the switcher stays open, whatever keys are let go.</summary>
         public void BeginGroup() { lock (gate) if (mode == Mode.Holding || mode == Mode.Searching) mode = Mode.Grouping; }
         public void EndGroup() { lock (gate) if (mode == Mode.Grouping) { mode = Mode.Holding; released = true; } }
-        /// <summary>Letting the keys go no longer closes the switcher.</summary>
-        public void Stay() { lock (gate) if (mode == Mode.Holding) released = true; }
+        /// <summary>Letting the keys go won't choose a window.</summary>
+        public bool Stays { get { lock (gate) return mode != Mode.Holding || released || afterRelease != AfterRelease.Focus; } }
+        /// <summary>Letting the keys go no longer closes the switcher. False when it already didn't.</summary>
+        public bool Stay() { lock (gate) { var changes = mode == Mode.Holding && !released; if (changes) released = true; return changes; } }
         public void Close() { lock (gate) if (mode != Mode.Recording) mode = Mode.Idle; }
         public void Record(bool on) { lock (gate) mode = on ? Mode.Recording : Mode.Idle; }
 
@@ -179,6 +181,8 @@ namespace AmysTab.Core
                 if (!hotkey.IsSet || hotkey.Key != vk) continue;
                 var backwards = (hotkey.Mods & Mods.Shift) == 0 && (mods & Mods.Shift) != 0;
                 if ((backwards ? mods & ~Mods.Shift : mods) != hotkey.Mods) continue;
+                // opened to stay, then cycled again with the opening keys: letting them go chooses once more
+                if (mode == Mode.Holding) released = false;
                 if (mode == Mode.Holding || mode == Mode.Searching || mode == Mode.Grouping) return new KeyResult(backwards ? Command.Previous : Command.Next, true);
                 mode = Mode.Holding;
                 opener = hotkey;

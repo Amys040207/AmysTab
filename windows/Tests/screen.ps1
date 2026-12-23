@@ -141,6 +141,16 @@ Check 'and brings no window in front' ([W]::Front() -eq 'Hai') ([W]::Front())
 Tap $esc; Start-Sleep -Milliseconds 300
 Down $win; Tap $tab; Start-Sleep -Milliseconds 700; Shot '05e-again'; Tap $esc; Up $win; Start-Sleep -Milliseconds 300
 
+# a click between the tiles keeps the switcher open; cycling with the keys again chooses as usual
+Down $win; Tap $tab; Start-Sleep -Milliseconds 700
+$p = [W]::Of($app.Id, 'AmysTab'); Click ($p[0] + 9) ($p[3] - 9); Shot '05f-click-between'
+Up $win; Start-Sleep -Milliseconds 500; Shot '05g-kept'
+Check 'a click between the tiles keeps the switcher open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Check 'and stays on the same window' ([W]::Front() -eq 'Hai') ([W]::Front())
+Down $win; Tap $tab; Up $win; Start-Sleep -Milliseconds 700
+Check 'cycling again and letting go chooses' ([W]::Of($app.Id, 'AmysTab') -eq $null -and [W]::Front() -ne 'Hai') ([W]::Front())
+Down $win; Tap $tab; Start-Sleep -Milliseconds 400; Up $win; Start-Sleep -Milliseconds 700
+
 # group: the picks go by keyboard, the layout by mouse
 Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $win; Start-Sleep -Milliseconds 700; Shot '06-group'
 Check 'the switcher stays open while grouping' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''

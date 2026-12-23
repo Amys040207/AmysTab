@@ -16,7 +16,7 @@ namespace AmysTab
     /// <summary>The panel with one tile per window. The keyboard hook tells it what to do.</summary>
     internal sealed class Switcher : Overlay
     {
-        private const double Edge = 22, SearchHeight = 46, SearchWidth = 500, SearchGap = 14;
+        private const double Edge = 22, SearchHeight = 46, SearchWidth = 500, SearchGap = 14, KeepHeight = 30, KeepGap = 10;
         private readonly Settings settings;
         private readonly KeyMachine machine;
         private readonly Action<bool> watchClicks;
@@ -24,6 +24,10 @@ namespace AmysTab
         private readonly Border search = Ui.Round(SearchHeight / 2);
         private readonly TextBox query = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 17, VerticalContentAlignment = VerticalAlignment.Center };
         private readonly TextBlock hint = Ui.Text("Tìm kiếm", 17, Brushes.Gray);
+        /// <summary>Says that a click on an empty spot keeps the panel open. The click may land anywhere between the tiles.</summary>
+        private readonly Grid keep = new Grid { HorizontalAlignment = HorizontalAlignment.Center, Height = KeepHeight };
+        private readonly System.Windows.Shapes.Rectangle keepFrame = new System.Windows.Shapes.Rectangle { RadiusX = 10, RadiusY = 10, StrokeThickness = 1.5 };
+        private readonly TextBlock keepText = Ui.Text("", 13.5, Brushes.Gray, FontWeights.Medium);
         private readonly Picker picker;
         private readonly PreviewWindow preview = new PreviewWindow();
         private readonly Puppies puppies;
@@ -70,6 +74,10 @@ namespace AmysTab
             hint.IsHitTestVisible = false;
             hint.Margin = new Thickness(3, 0, 0, 0);
             search.Child = row;
+            keep.Children.Add(keepFrame);
+            keep.Children.Add(keepText);
+            keepText.Margin = new Thickness(18, 0, 18, 0);
+            keepText.VerticalAlignment = VerticalAlignment.Center;
             search.Cursor = Cursors.IBeam;
             search.PreviewMouseLeftButtonDown += (s, e) => { if (!isSearching && !isGrouping && !groupBar.IsMouseOver) { e.Handled = true; machine.BeginSearch(); Search(); } };
             query.TextChanged += (s, e) => { hint.Visibility = query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; if (isOpen) { selected = 0; Rebuild(); } };
@@ -77,7 +85,7 @@ namespace AmysTab
             later.Tick += (s, e) => { later.Stop(); ShowPicker(); };
             previewLater.Tick += (s, e) => { previewLater.Stop(); if (isOpen && Current != null) preview.Show(Current, screen, Handle); };
             MouseMove += (s, e) => { if (drag.Item != null && e.LeftButton == MouseButtonState.Pressed) Drag(e.GetPosition(stage)); else OnMouse(e.GetPosition(stage)); };
-            MouseLeftButtonDown += (s, e) => { var at = e.GetPosition(stage); if (CanDrag && TileAt(at) is int index) drag.Press(items[index], index, at, tiles[index].Box); };
+            MouseLeftButtonDown += (s, e) => { var at = e.GetPosition(stage); if (TileAt(at) is int index) { if (CanDrag) drag.Press(items[index], index, at, tiles[index].Box); } else if (isOpen && !search.IsMouseOver && machine.Stay()) { StyleKeep(); if (settings.Puppies) puppies.Cheer(); } };
             LostMouseCapture += (s, e) => EndDrag();
             MouseLeftButtonUp += (s, e) => { if (drag.IsOn) { ReleaseMouseCapture(); return; } drag.Reset(); if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
             MouseDown += (s, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.GetPosition(stage)) is int index) { Select(index, true); Act(Command.Close); } };
@@ -100,8 +108,8 @@ namespace AmysTab
             {
                 case Command.Open: Open(null); break;
                 case Command.OpenSameApp: Open(""); break;
-                case Command.Next: Select(selected + 1, false); break;
-                case Command.Previous: Select(selected - 1, false); break;
+                case Command.Next: Select(selected + 1, false); StyleKeep(); break;
+                case Command.Previous: Select(selected - 1, false); StyleKeep(); break;
                 case Command.Left: Select(selected - 1, false); break;
                 case Command.Right: Select(selected + 1, false); break;
                 case Command.Up: Select(grid.Vertical(selected, -1), false); break;
@@ -198,6 +206,7 @@ namespace AmysTab
             query.Focus();
             Keyboard.Focus(query);
             StyleSearch();
+            StyleKeep();
         }
 
         private void Watch()
@@ -246,13 +255,15 @@ namespace AmysTab
                 selected = same >= 0 && query.Text.Length == 0 ? same : Math.Max(0, Math.Min(selected, items.Count - 1));
             }
             ClearThumbnails();
+            if (keep.Parent is Border holder) holder.Child = null;
             stage.Children.Clear();
             tiles.Clear();
-            double maxWidth = screen.Area.Width * 0.88 - Edge * 2, header = SearchHeight + SearchGap;
-            var maxHeight = screen.Area.Height * 0.82 - Edge * 2 - header - (settings.Puppies ? 50 : 0);
+            double maxWidth = screen.Area.Width * 0.88 - Edge * 2, header = SearchHeight + SearchGap, footer = KeepGap + KeepHeight;
+            var maxHeight = screen.Area.Height * 0.82 - Edge * 2 - header - footer - (settings.Puppies ? 50 : 0);
             grid = LayOut(maxWidth, maxHeight);
             double width = Math.Max(Math.Min(SearchWidth, maxWidth), Math.Max(grid.Width, items.Count == 0 ? 420 : 0)), height = Math.Max(grid.Height, items.Count == 0 ? 90 : 0);
-            var size = new Box(0, 0, width + Edge * 2, height + header + Edge * 2);
+            var tilesBottom = Edge + header + height;
+            var size = new Box(0, 0, width + Edge * 2, height + header + footer + Edge * 2);
             var room = settings.Puppies ? 40 : 0;
             PlaceAt(size.MoveTo(screen.Area.MidX - size.Width / 2, screen.Area.MidY - size.Height / 2 + room), screen);
             searchHome = new Box((size.Width - Math.Min(SearchWidth, width)) / 2, Edge, Math.Min(SearchWidth, width), SearchHeight);
@@ -260,6 +271,8 @@ namespace AmysTab
             search.BeginAnimation(Canvas.LeftProperty, null);
             stage.Children.Add(search);
             StyleSearch();
+            stage.Children.Add(new Border { Child = keep }.At(new Box(Edge, tilesBottom + KeepGap + 4, width, KeepHeight)));
+            StyleKeep();
             var dragged = drag.IsOn ? items.FindIndex(drag.IsAbout) : -1;
             if (drag.IsOn && dragged < 0) drag.Reset();
             var made = new Tile[items.Count];
@@ -390,6 +403,17 @@ namespace AmysTab
             if (Canvas.GetLeft(search) != target.X)
                 search.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(target.X, TimeSpan.FromSeconds(SystemParameters.ClientAreaAnimation ? 0.18 : 0)) { EasingFunction = new QuadraticEase() });
             puppies.Follow(Place, screen, box);
+        }
+
+        private void StyleKeep()
+        {
+            var isKept = machine.Stays;
+            keep.Visibility = isGrouping ? Visibility.Hidden : Visibility.Visible;
+            keepText.Text = isKept ? "📌 Đang giữ bảng. Bấm một cửa sổ để vào." : "📌 Bấm vào đây để giữ nguyên bảng";
+            keepText.Foreground = theme.Text;
+            keepFrame.Stroke = Theme.Solid(Theme.Fade(theme.Accent, isKept ? 0.9 : 0.7));
+            keepFrame.Fill = Theme.Solid(Theme.Fade(theme.Accent, isKept ? 0.2 : 0.07));
+            keepFrame.StrokeDashArray = isKept ? null : new DoubleCollection { 3.5, 2.5 };
         }
 
         private void StyleSearch()
@@ -683,6 +707,16 @@ namespace AmysTab
             var feeling = Moods.OnMove(moves);
             Show(feeling);
             if (feeling == Mood.Playful) { right.Puppy.Hop(direction); left.Puppy.Hop(direction); }
+            Schedule(resting, Moods.PlayDuration);
+        }
+
+        /// <summary>The switcher heard the click that keeps it open.</summary>
+        public void Cheer()
+        {
+            if (!isOut) return;
+            Show(Mood.Playful);
+            right.Puppy.Hop(0);
+            left.Puppy.Hop(0);
             Schedule(resting, Moods.PlayDuration);
         }
 

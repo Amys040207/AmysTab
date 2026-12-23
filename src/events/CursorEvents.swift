@@ -104,7 +104,16 @@ class CursorEvents {
         guard isPointerInsideUi() else { return nil }
         mouseDownTarget = (findButtonUnderPointer() ?? findTileViewUnderPointer()) as AnyObject?
         if let tile = mouseDownTarget as? TileView { TileDrag.press(tile) }
+        if mouseDownTarget == nil { keepOpen() }
         return nil
+    }
+
+    /// A click between the tiles: letting the keys go no longer brings the selected window in front.
+    private static func keepOpen() {
+        guard let session = SwitcherSession.current, !session.forceDoNothingOnRelease else { return }
+        session.forceDoNothingOnRelease = true
+        TilesView.keepOpenHint.refresh()
+        PuppyCompanion.cheer()
     }
 
     private static func handleLeftMouseUp(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {

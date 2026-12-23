@@ -19,7 +19,7 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>11.12.0</Version>
+    <Version>11.13.0</Version>
     <Company>Amys</Company>
     <Product>AmysTab</Product>
     <AssemblyTitle>AmysTab</AssemblyTitle>
