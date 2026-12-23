@@ -137,6 +137,8 @@ $p = [W]::Of($app.Id, 'AmysTab')
 [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
 for ($i = 1; $i -le 12; $i++) { [void][W]::SetCursorPos([int]($p[0] + 90 + ($p[2] - $p[0] - 180) * $i / 12), $p[1] + 130 + $i); Start-Sleep -Milliseconds 50; if ($i -eq 7) { Shot '05b-dragging' } }
 Shot '05c-over-last'
+[void][W]::SetCursorPos([int]($p[0] + 90), $p[1] + 140); Start-Sleep -Milliseconds 15; [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 70; Shot '05c1-gliding'
+Start-Sleep -Milliseconds 400; [void][W]::SetCursorPos($p[2] - 90, $p[1] + 142); [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 400
 [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 300
 Up $win; Start-Sleep -Milliseconds 400; Shot '05d-dropped'
 Check 'dragging a tile keeps the switcher open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''

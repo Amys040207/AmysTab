@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Interop;
 using AmysTab.Core;
@@ -82,6 +83,19 @@ namespace AmysTab
             if (Native.DwmUpdateThumbnailProperties(thumbnail, ref properties) != 0) { Native.DwmUnregisterThumbnail(thumbnail); return false; }
             thumbnails.Add((thumbnail, window.Handle, inWindow));
             return true;
+        }
+
+        /// <summary>Paints the pictures of `windows` over all the others.</summary>
+        protected void RaiseThumbnails(ICollection<AppWindow> windows)
+        {
+            var places = thumbnails.Where(t => windows.Any(w => w.Handle == t.window)).ToList();
+            foreach (var old in places)
+            {
+                // the new one covers the old one before that goes, so nothing blinks
+                if (!AddThumbnail(windows.First(w => w.Handle == old.window), old.place)) continue;
+                Native.DwmUnregisterThumbnail(old.id);
+                thumbnails.Remove(old);
+            }
         }
 
         /// <summary>Shows the pictures of `windows` this far from their place.</summary>

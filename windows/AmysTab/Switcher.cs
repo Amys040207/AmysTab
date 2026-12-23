@@ -54,6 +54,12 @@ namespace AmysTab
         private bool isGrouping;
         private readonly TileDrag drag = new TileDrag();
         private TilePins pins = new TilePins();
+        private Size room;
+        private double tilesTop;
+        private bool glides;
+        private DateTime glidedAt;
+
+        private Box Slot(int index) => grid.Tiles[index].MoveTo(grid.Tiles[index].X + (Place.Width - grid.Width) / 2, grid.Tiles[index].Y + tilesTop);
 
         public Switcher(Settings settings, KeyMachine machine, Action<bool> watchClicks) : base(false, false)
         {
@@ -196,6 +202,7 @@ namespace AmysTab
         {
             if (!isOpen) return;
             isOpen = false;
+            StopGliding();
             files.Reset(theme);
             drag.Reset();
             ReleaseMouseCapture();
@@ -290,6 +297,7 @@ namespace AmysTab
                 var same = items.FindIndex(i => i.Windows.Any(w => w.Handle == key));
                 selected = same >= 0 && query.Text.Length == 0 ? same : Math.Max(0, Math.Min(selected, items.Count - 1));
             }
+            StopGliding();
             ClearThumbnails();
             if (keep.Parent is Border holder) holder.Child = null;
             stage.Children.Clear();
@@ -300,7 +308,7 @@ namespace AmysTab
             files.State.HasWindows = items.Count > 0;
             files.State.Settle();
             files.Rows = screen.Area.Height > 950 ? 7 : screen.Area.Height > 820 ? 6 : 5;
-            var tilesTop = Edge + header;
+            tilesTop = Edge + header;
             if (showsFiles)
             {
                 header += FileResults.HeaderHeight + files.Tall + FileResults.Gap;
@@ -308,12 +316,13 @@ namespace AmysTab
                 tilesTop += FileResults.HeaderHeight + (settings.SearchFilesFirst ? files.Tall + FileResults.Gap : 0);
             }
             var isEmpty = items.Count == 0 && !showsFiles;
+            room = new Size(maxWidth, maxHeight);
             grid = LayOut(maxWidth, maxHeight);
             double width = Math.Max(Math.Min(showsFiles ? 880 : SearchWidth, maxWidth), Math.Max(grid.Width, isEmpty ? 420 : 0)), height = items.Count == 0 && showsFiles ? 0 : Math.Max(grid.Height, isEmpty ? 90 : 0);
             var tilesBottom = Edge + header + height;
             var size = new Box(0, 0, width + Edge * 2, height + header + footer + Edge * 2);
-            var room = settings.Puppies ? 40 : 0;
-            PlaceAt(size.MoveTo(screen.Area.MidX - size.Width / 2, screen.Area.MidY - size.Height / 2 + room), screen);
+            var above = settings.Puppies ? 40 : 0;
+            PlaceAt(size.MoveTo(screen.Area.MidX - size.Width / 2, screen.Area.MidY - size.Height / 2 + above), screen);
             searchHome = new Box((size.Width - Math.Min(SearchWidth, width)) / 2, Edge, Math.Min(SearchWidth, width), SearchHeight);
             search.At(searchHome);
             search.BeginAnimation(Canvas.LeftProperty, null);
@@ -343,8 +352,7 @@ namespace AmysTab
             // the dragged tile comes last, to pass over the others
             foreach (var i in Enumerable.Range(0, items.Count).OrderBy(i => i == dragged))
             {
-                var box = grid.Tiles[i];
-                made[i] = new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + tilesTop), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail);
+                made[i] = new Tile(items[i], Slot(i), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail);
             }
             tiles.AddRange(made);
             if (isEmpty)
@@ -417,25 +425,25 @@ namespace AmysTab
                 CaptureMouse();
                 Cursor = Cursors.SizeAll;
                 selected = items.FindIndex(drag.IsAbout);
-                Rebuild();
+                if (selected < 0) return;
+                RaiseThumbnails(items[selected].Windows);
+                StyleKeep();
+                Highlight(false);
             }
             var index = items.FindIndex(drag.IsAbout);
             if (index < 0) return;
             if (drag.Target(TileAt(at) is int over ? items[over] : null))
             {
                 var to = TileAt(at)!.Value;
-                items = pins.Move(items, index, to, Ids);
-                selected = to;
-                // the panel may have moved under the pointer
                 var from = Place;
-                Rebuild();
+                Reorder(pins.Move(items, index, to, Ids));
+                // the panel may have moved under the pointer
                 at = new Point(at.X + from.X - Place.X, at.Y + from.Y - Place.Y);
-                index = items.FindIndex(drag.IsAbout);
+                index = selected;
                 drag.Passed(TileAt(at) is int now ? items[now] : null);
             }
-            var shift = (Vector)at - drag.Grab - tiles[index].Box.Origin();
-            tiles[index].Lift(shift);
-            ShiftThumbnails(items[index].Windows, shift.X, shift.Y);
+            tiles[index].Raise(true);
+            Shift(index, (Vector)at - drag.Grab - tiles[index].Drawn.Origin());
         }
 
         private void EndDrag()
@@ -445,7 +453,68 @@ namespace AmysTab
             if (items.FindIndex(drag.IsAbout) == drag.Home) pins = drag.Before;
             drag.Reset();
             Cursor = null;
-            if (isOpen) Rebuild();
+            if (!isOpen) return;
+            Highlight(false);
+            Glide();
+        }
+
+        /// <summary>Gives the tiles their new places. They glide there with their live pictures, which are made anew only when the sizes change.</summary>
+        private void Reorder(List<Item> next)
+        {
+            var seen = new Dictionary<IntPtr, Vector>();
+            for (var i = 0; i < tiles.Count; i++) seen[items[i].Main.Handle] = tiles[i].Drawn.Origin() + tiles[i].Offset + Place.Origin();
+            var known = items.Select((item, i) => (item.Main.Handle, tile: tiles[i])).ToDictionary(t => t.Handle, t => t.tile);
+            items = next;
+            selected = items.FindIndex(drag.IsAbout);
+            var moved = LayOut(room.Width, room.Height);
+            bool Same(double a, double b) => Math.Abs(a - b) < 0.5;
+            if (Same(moved.Width, grid.Width) && Same(moved.Height, grid.Height) && Same(moved.PictureHeight, grid.PictureHeight) && items.Select((item, i) => known[item.Main.Handle].Box.Width - moved.Tiles[i].Width).All(d => Same(d, 0)))
+            {
+                grid = moved;
+                tiles.Clear();
+                tiles.AddRange(items.Select(i => known[i.Main.Handle]));
+                for (var i = 0; i < tiles.Count; i++) tiles[i].Box = Slot(i);
+            }
+            else
+            {
+                Rebuild();
+                for (var i = 0; i < tiles.Count; i++) if (seen.TryGetValue(items[i].Main.Handle, out var was)) Shift(i, was - Place.Origin() - tiles[i].Drawn.Origin());
+            }
+            Glide();
+        }
+
+        private void Shift(int index, Vector offset)
+        {
+            tiles[index].Move(offset);
+            ShiftThumbnails(items[index].Windows, offset.X, offset.Y);
+        }
+
+        private void Glide()
+        {
+            if (glides) return;
+            glides = true;
+            glidedAt = DateTime.UtcNow;
+            CompositionTarget.Rendering += OnFrame;
+        }
+
+        private void StopGliding() { if (glides) CompositionTarget.Rendering -= OnFrame; glides = false; }
+
+        private void OnFrame(object? sender, EventArgs e)
+        {
+            var now = DateTime.UtcNow;
+            var share = SystemParameters.ClientAreaAnimation ? 1 - Math.Exp(-(now - glidedAt).TotalSeconds * 16) : 1;
+            glidedAt = now;
+            var moves = false;
+            for (var i = 0; i < tiles.Count; i++)
+            {
+                if (drag.IsOn && drag.IsAbout(items[i])) continue;
+                var rest = tiles[i].Box.Origin() - tiles[i].Drawn.Origin() - tiles[i].Offset;
+                if (rest.Length == 0) { tiles[i].Raise(false); continue; }
+                var isNear = rest.Length < 0.5;
+                Shift(i, tiles[i].Offset + (isNear ? rest : rest * share));
+                moves |= !isNear;
+            }
+            if (!moves) StopGliding();
         }
 
         // MARK: the windows of a group
@@ -551,7 +620,10 @@ namespace AmysTab
 
         private sealed class Tile
         {
-            public readonly Box Box;
+            /// <summary>Its place. It is drawn at `Drawn`, `Offset` away from there while it moves.</summary>
+            public Box Box;
+            public readonly Box Drawn;
+            public Vector Offset { get; private set; }
             private readonly Border back;
             private readonly Theme theme;
             private readonly TileStyle style;
@@ -559,12 +631,15 @@ namespace AmysTab
             private Border? badge;
             private readonly Canvas stage = new Canvas();
 
-            public void Lift(Vector by) { stage.RenderTransform = new TranslateTransform(by.X, by.Y); stage.Opacity = 0.92; }
+            private readonly TranslateTransform shift = new TranslateTransform();
+            public void Move(Vector by) { Offset = by; shift.X = by.X; shift.Y = by.Y; }
+            public void Raise(bool on) { Panel.SetZIndex(stage, on ? 1 : 0); stage.Opacity = on ? 0.92 : 1; }
 
             public Tile(Item item, Box box, TileStyle style, double picture, Theme theme, Canvas panel, Func<AppWindow, Box, bool> addThumbnail)
             {
                 panel.Children.Add(stage);
-                Box = box;
+                stage.RenderTransform = shift;
+                Box = Drawn = box;
                 this.theme = theme;
                 this.style = style;
                 back = Ui.Round(14).At(box);
