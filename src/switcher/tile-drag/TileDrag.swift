@@ -5,7 +5,7 @@ enum TileDrag {
     private(set) static var isOn = false
     /// The windows as they would be without pins, so the default selection stays the window used before this one.
     private(set) static var unpinned = [String]()
-    private static let slop = CGFloat(8)
+    private static let slop = CGFloat(5)
     private static var pins = TilePins()
     private static var pinsBefore = TilePins()
     private static weak var window: Window?
@@ -17,6 +17,10 @@ enum TileDrag {
     /// Far enough outside the switcher: letting go closes the window.
     private static var isLeaving = false
     private static let margin = CGFloat(16)
+    /// A mouse can report 1000 moves a second: one step per frame is all that shows.
+    private static let stepInterval = 1.0 / 120
+    private static var steppedAt = 0.0
+    private static var isStepPending = false
 
     /// Runs on every sort of the window list.
     static func arrange(_ windows: [Window]) -> [Window] {
@@ -40,6 +44,23 @@ enum TileDrag {
     }
 
     static func moved() {
+        guard window != nil, !isStepPending else { return }
+        let wait = steppedAt + stepInterval - ProcessInfo.processInfo.systemUptime
+        guard wait > 0 else { return step() }
+        isStepPending = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+            isStepPending = false
+            step()
+        }
+    }
+
+    /// One transaction: the new places, the glides that start from the old ones and the lifted tile must reach the screen together.
+    private static func step() {
+        steppedAt = ProcessInfo.processInfo.systemUptime
+        caTransaction { follow() }
+    }
+
+    private static func follow() {
         guard let window, let session = SwitcherSession.current else { return }
         let point = pointer()
         if !isOn {
@@ -48,22 +69,29 @@ enum TileDrag {
             pinsBefore = pins
             session.forceDoNothingOnRelease = true
             TilesView.keepOpenHint.refresh()
-            PreviewPanel.hide()
-            if let index = Windows.list.firstIndex(where: { $0 === window }) { Windows.updateSelectedAndHoveredWindowIndex(index) }
+            // it leaves from where it is, instead of leaping to make up for the slop
+            if let view = view(of: window) { grab = CGSize(width: point.x - view.frame.minX, height: point.y - view.frame.minY) }
+            if let index = Windows.list.firstIndex(where: { $0 === window }), index != session.selectedIndex { Windows.updateSelectedAndHoveredWindowIndex(index) }
         }
         isLeaving = !TilesPanel.shared.frame.insetBy(dx: -margin, dy: -margin).contains(NSEvent.mouseLocation) && (!window.isWindowlessApp || window.application.canBeQuit())
         if isLeaving { DropOutTag.show(window) } else { DropOutTag.hide() }
-        let under = isLeaving ? nil : windowUnder(point)
-        if under == nil || under !== passed { passed = nil }
-        if let under, passed == nil { trade(window, with: under) }
+        if passed != nil, windowUnder(point) !== passed { passed = nil }
+        if !isLeaving, passed == nil, let under = windowUnder(point, wellInside: true) { trade(window, with: under) }
         lift(window)
     }
 
     static func end() {
+        step()
+        caTransaction { drop() }
+    }
+
+    private static func drop() {
         let window = window, places = places(), leaves = isLeaving
         reset()
         // back where it was: nothing to remember
         if leaves || tiles().firstIndex(where: { $0 === window }) == home { pins = pinsBefore }
+        // what happened to the windows meanwhile was not drawn
+        guard Windows.updatesBeforeShowing() else { return App.hideUi() }
         Windows.sort()
         App.refreshUi(true)
         if let window, let view = view(of: window) { raise(view) }
@@ -106,8 +134,7 @@ enum TileDrag {
     }
 
     private static func view(of window: Window) -> TileView? {
-        guard let index = Windows.list.firstIndex(where: { $0 === window }), index < TilesView.recycledViews.count else { return nil }
-        return TilesView.recycledViews[index]
+        TilesView.recycledViews.first { $0.window_ === window && $0.superview != nil }
     }
 
     private static func raise(_ view: TileView) {
@@ -154,7 +181,7 @@ enum TileDrag {
     private static let glideKey = "glide"
 
     private static func shownViews() -> [(Window, TileView)] {
-        zip(Windows.list, TilesView.recycledViews).filter { Windows.shouldDisplay($0.0) && $0.1.superview != nil }
+        TilesView.recycledViews.compactMap { view in view.superview == nil ? nil : view.window_.map { ($0, view) } }
     }
 
     /// Searching ranks by match, and a shortcut limited to some apps shows other windows, so places mean nothing there.
@@ -169,8 +196,13 @@ enum TileDrag {
         [window.id] + window.splitMembers.compactMap { $0.window?.id }
     }
 
-    private static func windowUnder(_ point: NSPoint) -> Window? {
-        TilesView.recycledViews.first { $0.window_ != nil && $0.window_ !== window && $0.frame.contains(point) }?.window_
+    /// `wellInside` leaves out the edges, so a hand resting between two tiles doesn't make them trade back and forth.
+    private static func windowUnder(_ point: NSPoint, wellInside: Bool = false) -> Window? {
+        TilesView.recycledViews.first {
+            guard let other = $0.window_, other !== window, $0.superview != nil else { return false }
+            let edge = wellInside ? CGSize(width: $0.frame.width * 0.2, height: $0.frame.height * 0.15) : .zero
+            return $0.frame.insetBy(dx: edge.width, dy: edge.height).contains(point)
+        }?.window_
     }
 
     private static func pointer() -> NSPoint {

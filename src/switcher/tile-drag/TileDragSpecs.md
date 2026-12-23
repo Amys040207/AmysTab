@@ -2,9 +2,10 @@
 
 Press a tile, move, and drop it where you want it.
 
-- A press that moves less than 8pt is still a click
+- A press that moves less than 5pt is still a click
 - The tile follows the pointer, and the others make room as it passes over them
-- They glide there, and so does the dropped tile, unless the Mac is set to reduce motion. Nothing else is refreshed during a drag: no big preview, no badges
+- They glide there, and so does the dropped tile, unless the Mac is set to reduce motion. Nothing else is refreshed during a drag: the big preview stays as it is, no badges, no change in the windows, and the switcher doesn't shrink
+- Two tiles trade places once the pointer is well inside the other one, not on its edge
 - The switcher then stays open, whatever keys are let go, so several tiles can be moved in a row
 - Dropping never brings a window in front
 

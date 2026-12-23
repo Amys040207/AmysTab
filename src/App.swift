@@ -367,7 +367,8 @@ class App: AppCenterApplication {
                                               immediately: Bool = false) {
         WindowThumbnails.refreshAsync(windowsToScreenshot, .refreshUiAfterExternalEvent, windowRemoved: windowRemoved)
         let repaint = {
-            guard SwitcherSession.isActive else { return }
+            // it would pull the dragged tile from under the pointer; dropping it repaints everything
+            guard SwitcherSession.isActive, !TileDrag.isOn else { return }
             if !Windows.updatesBeforeShowing() { hideUi(); return }
             refreshUi(true)
         }
@@ -389,9 +390,9 @@ class App: AppCenterApplication {
         Windows.logTileDump("refreshUi")
         guard SwitcherSession.isActive else { return }
         TilesPanel.shared.updateContents(preservedScrollOrigin)
-        guard SwitcherSession.isActive else { return }
-        Windows.voiceOverWindow() // at this point TileViews are assigned to the window, and ready
         guard SwitcherSession.isActive, !TileDrag.isOn else { return }
+        Windows.voiceOverWindow() // at this point TileViews are assigned to the window, and ready
+        guard SwitcherSession.isActive else { return }
         WindowThumbnails.previewSelectedIfNeeded()
         guard SwitcherSession.isActive else { return }
         Applications.refreshBadgesAsync()

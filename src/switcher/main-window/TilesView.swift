@@ -465,7 +465,8 @@ class TilesView {
     static func updateItemsAndLayout(_ preservedScrollOrigin: CGPoint?) {
         var widthMax = TilesPanel.maxThumbnailsWidth().rounded()
         if Preferences.effectiveAppearanceSize(SwitcherSession.activeShortcutIndex) == .auto {
-            resolveAutoSize(widthMax)
+            // the panel keeps its size under a dragged tile
+            if !TileDrag.isOn { resolveAutoSize(widthMax) }
             Self.updateCachedSizes()
             widthMax = TilesPanel.maxThumbnailsWidth().rounded()
         }
@@ -591,7 +592,7 @@ class TilesView {
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - reservedHeight)
         let minSearchWidth = min(widthMax, SearchPill.preferredWidth)
         let minWidth = FileResults.isShown ? min(widthMax, 880) : minSearchWidth
-        TilesView.thumbnailsWidth = max(min(maxX, widthMax), minWidth)
+        TilesView.thumbnailsWidth = max(min(maxX, widthMax), minWidth, TileDrag.isOn ? min(TilesView.thumbnailsWidth, widthMax) : 0)
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
         let frameWidth = TilesView.thumbnailsWidth + Appearance.windowPadding * 2

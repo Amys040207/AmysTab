@@ -414,13 +414,17 @@ class Windows {
             session.selectedIndex = newIndex
             session.selectedTarget = newWindow.id
             TilesView.highlight(oldIndex)
-            WindowThumbnails.previewSelectedIfNeeded()
-            WindowThumbnails.fetchPreviewFrames()
+            // a dragged tile changes index at every trade, while the selected window stays the same
+            if !TileDrag.isOn {
+                WindowThumbnails.previewSelectedIfNeeded()
+                WindowThumbnails.fetchPreviewFrames()
+            }
             index = session.selectedIndex
             lastWindowActivityType = .focus
         }
         guard let index else { return }
         TilesView.highlight(index)
+        guard !TileDrag.isOn else { return }
         // keyboard/programmatic selection scrolls the target into view; mouse hover must NOT, or hovering a
         // partially-clipped edge tile yanks the whole list — the accidental "edge scroll". Mouse users scroll
         // with the wheel/trackpad instead.
