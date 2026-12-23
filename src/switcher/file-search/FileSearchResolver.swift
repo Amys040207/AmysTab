@@ -27,6 +27,17 @@ struct FoundItem: Equatable {
     var typeName: String?
     /// The words around the match, when it is inside the file
     var snippet: Snippet?
+    /// Not a file at all, but something the search box did by itself
+    var answer: QuickAnswer?
+
+    init(path: String, name: String, kind: FoundKind, modifiedAt: Date? = nil, size: Int64? = nil, typeName: String? = nil, snippet: Snippet? = nil) {
+        (self.path, self.name, self.kind, self.modifiedAt, self.size, self.typeName, self.snippet) = (path, name, kind, modifiedAt, size, typeName, snippet)
+    }
+
+    init(_ answer: QuickAnswer) {
+        self.init(path: "", name: answer.title, kind: .other)
+        self.answer = answer
+    }
 }
 
 /// Which files match, and in which order. See `FileSearchSpecs.md`.
@@ -100,6 +111,11 @@ enum FileSearchResolver {
 
     /// Deep search: the best names, then the texts, then the other names
     static func merged(_ named: [FoundItem], _ inside: [FoundItem]) -> [FoundItem] { named.prefix(bestNames) + inside + named.dropFirst(bestNames) }
+
+    /// What was typed in full comes first. A command that may only look like it comes after the best names.
+    static func merged(_ files: [FoundItem], first: [QuickAnswer], later: [QuickAnswer]) -> [FoundItem] {
+        first.map { FoundItem($0) } + files.prefix(bestNames) + later.map { FoundItem($0) } + files.dropFirst(bestNames)
+    }
 
     private static func score(_ item: FoundItem, _ words: [String], _ now: Date) -> Int {
         let name = fold(item.name), query = words.joined(separator: " ")

@@ -1,0 +1,790 @@
+# The backgrounds of the card with both pets, read by both apps (CardScenes.swift, CardScenes.cs). 1080 x 1350, y down.
+# shape <name>     a drawing around 0,0 to use again.     card <top color> <bottom color> [dark] | tên | name
+# Both are made of:   fill <color> <path>     line <color> <width> <path>     oval <color> <x> <y> <rx> <ry>     color/40 is 40% visible
+#                     put <shape> <x> <y> <size> [turn in degrees] [% visible]
+# Keep clear: the pets stand at x 290 and 790 from y 330 down to 900, a panel covers y 880 to 1110, and the address is at y 1260 between x 300 and 780.
+
+shape face
+oval 4A3560 -24 0 6 7.5
+oval FFFFFF -22 -3 2.2 2.2
+oval FF9DB9/80 -41 12 10 6.5
+oval 4A3560 24 0 6 7.5
+oval FFFFFF 26 -3 2.2 2.2
+oval FF9DB9/80 41 12 10 6.5
+line 4A3560 4 M-9,8 Q0,18 9,8
+
+shape asleep
+line 4A3560 4 M-32,0 Q-24,8 -16,0
+oval FF9DB9/80 -41 12 10 6.5
+line 4A3560 4 M16,0 Q24,8 32,0
+oval FF9DB9/80 41 12 10 6.5
+line 4A3560 4 M-6,12 Q0,17 6,12
+
+shape sparkle
+fill FFFFFF/85 M0,-26 Q0,0 26,0 Q0,0 0,26 Q0,0 -26,0 Q0,0 0,-26 Z
+
+shape star
+fill FFE28A M0,-34 L10,-13.8 L32.3,-10.5 L16.2,5.3 L20,27.5 L0,17 L-20,27.5 L-16.2,5.3 L-32.3,-10.5 L-10,-13.8 Z
+line FFE28A 12 M0,-34 L10,-13.8 L32.3,-10.5 L16.2,5.3 L20,27.5 L0,17 L-20,27.5 L-16.2,5.3 L-32.3,-10.5 L-10,-13.8 Z
+
+shape happystar
+fill FFE28A M0,-62 L20,-27.5 L59,-19.2 L32.3,10.5 L36.4,50.2 L0,34 L-36.4,50.2 L-32.3,10.5 L-59,-19.2 L-20,-27.5 Z
+line FFE28A 20 M0,-62 L20,-27.5 L59,-19.2 L32.3,10.5 L36.4,50.2 L0,34 L-36.4,50.2 L-32.3,10.5 L-59,-19.2 L-20,-27.5 Z
+put face 0 4 0.8
+
+shape cloud
+fill FFFFFF/90 M-88,42 C-134,42 -138,-12 -96,-16 C-96,-62 -36,-76 -10,-46 C16,-82 78,-60 74,-18 C118,-20 126,42 86,42 Z
+
+shape happycloud
+put cloud 0 0 1
+put face -8 2 1
+
+shape sleepycloud
+put cloud 0 0 1
+put asleep -8 2 1
+
+shape rainbow
+line FFB3C1/85 35 M-390,0 C-390,-215.4 -215.4,-390 0,-390 C215.4,-390 390,-215.4 390,0
+line FFD3A8/85 35 M-356,0 C-356,-196.6 -196.6,-356 0,-356 C196.6,-356 356,-196.6 356,0
+line FFF0AE/85 35 M-322,0 C-322,-177.8 -177.8,-322 0,-322 C177.8,-322 322,-177.8 322,0
+line BFEBC6/85 35 M-288,0 C-288,-159.1 -159.1,-288 0,-288 C159.1,-288 288,-159.1 288,0
+line B5DCFF/85 35 M-254,0 C-254,-140.3 -140.3,-254 0,-254 C140.3,-254 254,-140.3 254,0
+line D3C2FF/85 35 M-220,0 C-220,-121.5 -121.5,-220 0,-220 C121.5,-220 220,-121.5 220,0
+
+shape heart
+fill FF9DB9 M0,34 C-58,-4 -40,-44 -16,-38 C-6,-36 0,-26 0,-20 C0,-26 6,-36 16,-38 C40,-44 58,-4 0,34 Z
+oval FFFFFF/60 -19 -20 6 8
+
+shape paleheart
+fill FFFFFF/70 M0,34 C-58,-4 -40,-44 -16,-38 C-6,-36 0,-26 0,-20 C0,-26 6,-36 16,-38 C40,-44 58,-4 0,34 Z
+
+shape blossom
+oval FFC2D6 0 -19 17 17
+oval FFC2D6 18.1 -5.9 17 17
+oval FFC2D6 11.2 15.4 17 17
+oval FFC2D6 -11.2 15.4 17 17
+oval FFC2D6 -18.1 -5.9 17 17
+line FF92B4 3 M0,0 L0,-18
+line FF92B4 3 M0,0 L17.1,-5.6
+line FF92B4 3 M0,0 L10.6,14.6
+line FF92B4 3 M0,0 L-10.6,14.6
+line FF92B4 3 M0,0 L-17.1,-5.6
+oval FFF3B8 0 0 7 7
+
+shape mai
+oval FFDD66 0 -19 17 17
+oval FFDD66 18.1 -5.9 17 17
+oval FFDD66 11.2 15.4 17 17
+oval FFDD66 -11.2 15.4 17 17
+oval FFDD66 -18.1 -5.9 17 17
+line F5B63C 3 M0,0 L0,-18
+line F5B63C 3 M0,0 L17.1,-5.6
+line F5B63C 3 M0,0 L10.6,14.6
+line F5B63C 3 M0,0 L-10.6,14.6
+line F5B63C 3 M0,0 L-17.1,-5.6
+oval F08A4B 0 0 7 7
+
+shape daisy
+oval FFFFFF 0 -19 17 17
+oval FFFFFF 18.1 -5.9 17 17
+oval FFFFFF 11.2 15.4 17 17
+oval FFFFFF -11.2 15.4 17 17
+oval FFFFFF -18.1 -5.9 17 17
+line EDE6F5 3 M0,0 L0,-18
+line EDE6F5 3 M0,0 L17.1,-5.6
+line EDE6F5 3 M0,0 L10.6,14.6
+line EDE6F5 3 M0,0 L-10.6,14.6
+line EDE6F5 3 M0,0 L-17.1,-5.6
+oval FFD257 0 0 7 7
+
+shape petal
+fill FFB3CC/85 M0,-16 C16,-10 14,10 0,16 C-12,8 -12,-8 0,-16 Z
+
+shape branch
+line A9786A 16 M-40,-30 Q120,30 260,40 Q330,46 400,96
+line A9786A 9 M150,32 Q210,86 280,120
+line A9786A 8 M250,40 Q310,4 370,-6
+put blossom 60 8 1.2
+put blossom 130 52 0.9
+put blossom 190 20 1.3
+put blossom 238 104 1
+put blossom 290 128 1.25
+put blossom 300 52 1
+put blossom 352 74 1.2
+put blossom 410 104 1
+put blossom 318 2 0.9
+put blossom 378 -10 1.15
+put blossom 20 -28 1
+
+shape tetbranch
+line 9A6A4E 16 M-40,-30 Q120,30 260,40 Q330,46 400,96
+line 9A6A4E 9 M150,32 Q210,86 280,120
+line 9A6A4E 8 M250,40 Q310,4 370,-6
+put mai 60 8 1.2
+put mai 130 52 0.9
+put mai 190 20 1.3
+put mai 238 104 1
+put mai 290 128 1.25
+put mai 300 52 1
+put mai 352 74 1.2
+put mai 410 104 1
+put mai 318 2 0.9
+put mai 378 -10 1.15
+oval 8CCB7E 96 -4 7 12
+oval 8CCB7E 160 54 7 12
+oval 8CCB7E 262 22 7 12
+oval 8CCB7E 330 96 7 12
+
+shape bunny
+oval FFFFFF -25 -84 16 46
+oval FFC4D6 -25 -80 7 30
+oval FFFFFF 25 -84 16 46
+oval FFC4D6 25 -80 7 30
+oval F6EEF6 0 56 54 42
+oval FFFFFF 0 -6 60 50
+oval FFFFFF -24 92 22 12
+oval FFFFFF 24 92 22 12
+put face 0 -4 1
+oval FF9DB9 0 3 5 3.6
+
+shape bear
+oval DDAB82 -44 -46 20 20
+oval F6D3B5 -44 -46 11 11
+oval DDAB82 44 -46 20 20
+oval F6D3B5 44 -46 11 11
+oval D29C70 0 58 56 42
+oval F6DFC8 0 64 34 28
+oval DDAB82 0 -6 62 52
+oval DDAB82 -28 94 22 13
+oval DDAB82 28 94 22 13
+oval FBEBDB 0 10 24 17
+put face 0 -2 1
+oval 4A3560 0 3 8 5.5
+
+shape chick
+line F5A94A 6 M-16,54 L-16,68 M16,54 L16,68
+line FFD65C 7 M0,-56 Q-4,-72 -14,-74 M2,-56 Q8,-70 16,-70
+oval FFE486 0 0 62 58
+fill FFD65C M-54,-8 C-84,0 -78,34 -48,30 Z
+oval 4A3560 -22 -8 6 7.5
+oval FFFFFF -20 -11 2.2 2.2
+oval FF9DB9/80 -38 6 9 6
+fill FFD65C M54,-8 C84,0 78,34 48,30 Z
+oval 4A3560 22 -8 6 7.5
+oval FFFFFF 24 -11 2.2 2.2
+oval FF9DB9/80 38 6 9 6
+fill FF9F45 M-11,0 Q0,-7 11,0 Q0,18 -11,0 Z
+
+shape penguin
+fill 6F7FB5 M-44,0 C-84,22 -78,58 -50,48 Z
+oval FFB65C -22 88 20 9
+fill 6F7FB5 M44,0 C84,22 78,58 50,48 Z
+oval FFB65C 22 88 20 9
+oval 7C8CC4 0 8 60 80
+oval FFFFFF 0 30 43 54
+oval FFFFFF -19 -22 25 25
+oval FFFFFF 19 -22 25 25
+put face 0 -20 0.9
+fill FFB65C M-10,-14 Q0,-20 10,-14 Q0,2 -10,-14 Z
+line FF9DB9 15 M-44,20 Q0,42 44,20
+line FF9DB9 15 M26,30 L32,64
+
+shape snowman
+line A9786A 6 M-50,34 L-92,8 M50,34 L92,8
+oval FFFFFF 0 56 66 52
+oval FFFFFF 0 -22 48 44
+oval 8FA6D8 0 56 5 5
+oval 8FA6D8 0 78 5 5
+oval 4A3560 -17 -28 5.5 7
+oval 4A3560 17 -28 5.5 7
+fill FFA14A M-2,-20 L34,-12 L-2,-9 Z
+oval FF9DB9/80 -31 -15 9 6
+line F58CA6 14 M-38,14 Q0,30 38,14
+line F58CA6 14 M22,22 L28,50
+fill 8E9BD6 M-34,-58 L34,-58 L28,-104 L-28,-104 Z
+line 8E9BD6 12 M-50,-58 L50,-58
+line FFC2D6 9 M-30,-70 L30,-70
+
+shape snail
+line F4C49A 24 M-66,46 L52,46 Q74,44 70,8
+line F4C49A 6 M62,2 L54,-24 M76,2 L86,-22
+oval F4C49A 70 8 22 22
+oval 4A3560 54 -26 5 5
+oval 4A3560 86 -24 5 5
+oval C9B3F5 -10 0 50 50
+line A98BE8 7 M-10,2 C-4,-14 -30,-18 -32,2 C-32,28 10,28 16,2 C18,-26 -6,-36 -22,-32
+line 4A3560 3.5 M66,16 Q73,22 80,15
+oval FF9DB9/80 60 14 6 4
+
+shape bee
+oval FFFFFF/80 -10 -40 20 28
+oval FFFFFF/80 22 -42 18 26
+oval FFD75E 0 0 48 36
+line 6A5068 10 M-24,-26 Q-32,0 -24,26 M-4,-32 Q-12,0 -4,32
+oval 4A3560 18 -6 5 6
+oval 4A3560 38 -6 4 6
+line 4A3560 3.5 M23,6 Q29,12 35,6
+oval FF9DB9/80 12 8 7 5
+
+shape butterfly
+fill C9B3F5 M0,0 C-20,-60 -74,-54 -62,-10 C-54,8 -24,8 0,0 Z
+fill FFC2D6 M0,2 C-26,6 -54,16 -42,40 C-28,56 -6,34 0,2 Z
+line 4A3560 3 M0,-18 Q-6,-36 -16,-38
+fill C9B3F5 M0,0 C20,-60 74,-54 62,-10 C54,8 24,8 0,0 Z
+fill FFC2D6 M0,2 C26,6 54,16 42,40 C28,56 6,34 0,2 Z
+line 4A3560 3 M0,-18 Q6,-36 16,-38
+line 4A3560 8 M0,-14 L0,24
+
+shape pinkfly
+fill FFB3CC M0,0 C-20,-60 -74,-54 -62,-10 C-54,8 -24,8 0,0 Z
+fill FFE0A8 M0,2 C-26,6 -54,16 -42,40 C-28,56 -6,34 0,2 Z
+line 4A3560 3 M0,-18 Q-6,-36 -16,-38
+fill FFB3CC M0,0 C20,-60 74,-54 62,-10 C54,8 24,8 0,0 Z
+fill FFE0A8 M0,2 C26,6 54,16 42,40 C28,56 6,34 0,2 Z
+line 4A3560 3 M0,-18 Q6,-36 16,-38
+line 4A3560 8 M0,-14 L0,24
+
+shape whale
+line B9E3FF 7 M-14,-66 C-14,-96 -46,-98 -50,-80 M-14,-66 C-14,-96 18,-98 22,-80
+fill 86B9EE M74,4 C104,-6 104,-32 96,-54 C118,-54 128,-42 130,-28 C140,-40 156,-42 168,-32 C160,-2 136,10 112,26 Z
+fill 86B9EE M-104,10 C-104,-46 -50,-60 -10,-58 C50,-56 74,-8 118,4 C104,56 50,66 0,66 C-60,66 -104,56 -104,10 Z
+fill E3F4FF M-102,24 C-60,40 30,44 92,34 C66,60 36,66 0,66 C-56,66 -98,58 -102,24 Z
+oval 4A3560 -66 2 6 7.5
+oval FFFFFF -64 -1 2.2 2.2
+oval 4A3560 -28 2 6 7.5
+oval FFFFFF -26 -1 2.2 2.2
+line 4A3560 4 M-55,10 Q-47,18 -39,10
+oval FF9DB9/80 -82 15 10 6
+oval FF9DB9/80 -10 15 10 6
+
+shape fish
+fill FFA968 M36,0 L68,-24 Q60,0 68,24 Z
+oval FFC48A 0 0 46 30
+line FFFFFF/60 6 M4,-22 Q12,0 4,22
+oval 4A3560 -22 -4 5 6
+oval FF9DB9/80 -14 9 7 5
+
+shape pinkfish
+fill FF8FB2 M36,0 L68,-24 Q60,0 68,24 Z
+oval FFB3CC 0 0 46 30
+line FFFFFF/60 6 M4,-22 Q12,0 4,22
+oval 4A3560 -22 -4 5 6
+oval FF9DB9/80 -14 9 7 5
+
+shape starfish
+fill FFB08F M0,-58 L18.8,-25.9 L55.2,-17.9 L30.4,9.9 L34.1,46.9 L0,32 L-34.1,46.9 L-30.4,9.9 L-55.2,-17.9 L-18.8,-25.9 Z
+line FFB08F 24 M0,-58 L18.8,-25.9 L55.2,-17.9 L30.4,9.9 L34.1,46.9 L0,32 L-34.1,46.9 L-30.4,9.9 L-55.2,-17.9 L-18.8,-25.9 Z
+put face 0 4 0.8
+
+shape shell
+fill FFD3E2 M0,38 C-14,38 -18,30 -18,26 C-60,14 -56,-40 0,-42 C56,-40 60,14 18,26 C18,30 14,38 0,38 Z
+line F7A9C4 4 M0,26 L0,-34 M-9,24 L-28,-26 M9,24 L28,-26 M-14,20 L-44,-4 M14,20 L44,-4
+
+shape boat
+line B98A6A 7 M0,34 L0,-96
+fill FFFFFF M8,-94 C50,-60 62,-20 62,14 L8,14 Z
+fill FFC2D6 M-8,-74 C-36,-46 -46,-16 -46,14 L-8,14 Z
+fill F59A8B M-78,28 L78,28 C70,62 50,68 30,68 L-34,68 C-54,68 -70,60 -78,28 Z
+line FFFFFF/80 5 M-68,42 L68,42
+
+shape mushroom
+fill FFF4E4 M-26,-4 C-24,30 -36,60 -30,66 Q0,76 30,66 C36,60 24,30 26,-4 Z
+fill FF9A9A M-78,2 C-76,-58 -36,-80 0,-80 C36,-80 76,-58 78,2 C60,18 -60,18 -78,2 Z
+oval FFFFFF/85 -34 -34 14 12
+oval FFFFFF/85 14 -52 12 10
+oval FFFFFF/85 42 -20 13 11
+oval FFFFFF/85 -4 -14 8 7
+put face 0 34 0.55
+
+shape purplemushroom
+fill FFF4E4 M-26,-4 C-24,30 -36,60 -30,66 Q0,76 30,66 C36,60 24,30 26,-4 Z
+fill C3A6F2 M-78,2 C-76,-58 -36,-80 0,-80 C36,-80 76,-58 78,2 C60,18 -60,18 -78,2 Z
+oval FFFFFF/85 -34 -34 14 12
+oval FFFFFF/85 14 -52 12 10
+oval FFFFFF/85 42 -20 13 11
+oval FFFFFF/85 -4 -14 8 7
+put face 0 34 0.55
+
+shape tree
+fill B98A6A M-12,60 L12,60 L14,124 L-14,124 Z
+oval A9DDB4 0 0 72 84
+line 8CCB9C 7 M-34,10 Q-26,20 -18,10 M14,-20 Q22,-10 30,-20 M6,34 Q14,44 22,34
+
+shape youngtree
+fill B98A6A M-12,60 L12,60 L14,124 L-14,124 Z
+oval C6E8A8 0 0 72 84
+line A6D488 7 M-34,10 Q-26,20 -18,10 M14,-20 Q22,-10 30,-20 M6,34 Q14,44 22,34
+
+shape pine
+fill A9786A M-10,70 L10,70 L10,104 L-10,104 Z
+fill 92C9BE M0,2 L72,76 L-72,76 Z
+line 92C9BE 12 M0,2 L72,76 L-72,76 Z
+fill 92C9BE M0,-48 L58,26 L-58,26 Z
+line 92C9BE 12 M0,-48 L58,26 L-58,26 Z
+fill 92C9BE M0,-96 L42,-22 L-42,-22 Z
+line 92C9BE 12 M0,-96 L42,-22 L-42,-22 Z
+fill FFFFFF M0,-106 L22,-64 Q10,-54 0,-64 Q-10,-54 -22,-64 Z
+line FFFFFF 9 M-50,68 Q-34,80 -18,68 Q0,80 18,68 Q34,80 50,68 M-38,20 Q-20,32 0,20 Q20,32 38,20
+
+shape flake
+line FFFFFF/90 5 M0,-26 L0,26 M-22.5,-13 L22.5,13 M-22.5,13 L22.5,-13 M-7,-20 L0,-13 L7,-20 M-7,20 L0,13 L7,20
+
+shape dot
+oval FFFFFF/90 0 0 8 8
+
+shape tulip
+line 7FC58C 7 M0,70 L0,10
+fill 9AD6A2 M0,66 C-34,56 -34,26 -30,20 C-10,30 0,46 0,66 Z
+fill FF9DB9 M-26,-22 L-12,-6 L0,-30 L12,-6 L26,-22 C32,10 16,20 0,20 C-16,20 -32,10 -26,-22 Z
+fill FFB9CD M0,-30 L12,-6 C10,10 4,18 0,20 C-4,18 -10,10 -12,-6 Z
+
+shape yellowtulip
+line 7FC58C 7 M0,70 L0,10
+fill 9AD6A2 M0,66 C-34,56 -34,26 -30,20 C-10,30 0,46 0,66 Z
+fill FFD264 M-26,-22 L-12,-6 L0,-30 L12,-6 L26,-22 C32,10 16,20 0,20 C-16,20 -32,10 -26,-22 Z
+fill FFE28F M0,-30 L12,-6 C10,10 4,18 0,20 C-4,18 -10,10 -12,-6 Z
+
+shape stemdaisy
+line 7FC58C 6 M0,76 Q-4,40 0,8
+fill 9AD6A2 M0,66 C30,60 32,38 30,32 C12,38 2,48 0,66 Z
+put daisy 0 0 1
+
+shape sun
+oval FFE28A 0 -84 9 9
+oval FFE28A 42 -72.7 9 9
+oval FFE28A 72.7 -42 9 9
+oval FFE28A 84 0 9 9
+oval FFE28A 72.7 42 9 9
+oval FFE28A 42 72.7 9 9
+oval FFE28A 0 84 9 9
+oval FFE28A -42 72.7 9 9
+oval FFE28A -72.7 42 9 9
+oval FFE28A -84 0 9 9
+oval FFE28A -72.7 -42 9 9
+oval FFE28A -42 -72.7 9 9
+oval FFDB73 0 0 66 66
+put face 0 2 1
+
+shape lolly
+line FFFFFF 10 M0,40 L0,150
+oval FFB3CC 0 0 56 56
+line FFFFFF/85 9 M2,0 C6,-14 -16,-18 -18,0 C-18,24 20,26 24,0 C26,-32 -16,-40 -34,-20 C-48,2 -38,34 -10,42
+
+shape bluelolly
+line FFFFFF 10 M0,40 L0,150
+oval AFCBFF 0 0 56 56
+line FFFFFF/85 9 M2,0 C6,-14 -16,-18 -18,0 C-18,24 20,26 24,0 C26,-32 -16,-40 -34,-20 C-48,2 -38,34 -10,42
+
+shape cupcake
+fill FFC48A M-52,14 L52,14 L38,80 L-38,80 Z
+line F7AE6B 5 M-28,26 L-22,72 M28,26 L22,72
+fill FFC9DC M-64,18 C-84,-14 -50,-28 -44,-28 C-46,-58 -14,-60 0,-84 C14,-60 46,-58 44,-28 C50,-28 84,-14 64,18 Z
+oval FF7F9C 0 -86 14 14
+line C9B3F5 6 M-30,-34 L-22,-39
+line 9FD4F5 6 M16,-40 L24,-45
+line FFD264 6 M-50,-6 L-42,-11
+line FF9DB9 6 M44,-8 L52,-13
+line A9DDB4 6 M-2,-56 L6,-61
+put face 0 2 0.85
+
+shape candy
+fill FFB3CC M-30,0 L-62,-24 Q-54,0 -62,24 Z M30,0 L62,-24 Q54,0 62,24 Z
+oval FFB3CC 0 0 36 30
+line FFFFFF/75 7 M-14,-22 Q-4,0 -14,22 M10,-24 Q20,0 10,24
+
+shape mintcandy
+fill A8E0C8 M-30,0 L-62,-24 Q-54,0 -62,24 Z M30,0 L62,-24 Q54,0 62,24 Z
+oval A8E0C8 0 0 36 30
+line FFFFFF/75 7 M-14,-22 Q-4,0 -14,22 M10,-24 Q20,0 10,24
+
+shape lilaccandy
+fill C9B3F5 M-30,0 L-62,-24 Q-54,0 -62,24 Z M30,0 L62,-24 Q54,0 62,24 Z
+oval C9B3F5 0 0 36 30
+line FFFFFF/75 7 M-14,-22 Q-4,0 -14,22 M10,-24 Q20,0 10,24
+
+shape donut
+oval F2C08E 0 4 58 58
+oval FFB3CC 0 -2 55 53
+oval FFF0F5 0 0 19 19
+line FFFFFF 6 M30.7,7.3 L40.7,12.3
+line FFE28A 6 M13.5,29.2 L23.5,34.2
+line 9FD4F5 6 M-14.6,32.8 L-4.6,37.8
+line C9B3F5 6 M-37,16 L-27,21
+line FFFFFF 6 M-40.7,-11.3 L-30.7,-6.3
+line A9DDB4 6 M-23.5,-33.2 L-13.5,-28.2
+line FFE28A 6 M4.6,-36.8 L14.6,-31.8
+line 9FD4F5 6 M27,-20 L37,-15
+
+shape moon
+oval FFF3C9/30 0 0 150 150
+oval FFF3C9 0 0 112 112
+oval FBE3A6 -52 -46 18 16
+oval FBE3A6 54 50 22 18
+oval FBE3A6 40 -62 11 10
+put asleep 0 4 1.4
+
+shape planet
+oval FFC2D6 0 0 56 56
+line FFDBE7 9 M-44,-24 Q0,-6 48,-24 M-52,14 Q-6,32 44,30
+put face 0 2 0.9
+line FFE9B0 10 M-54,18 C-112,48 -76,62 0,36 C76,10 112,-30 54,-20
+
+shape mintplanet
+oval A8E0D4 0 0 50 50
+oval 8CCFC2 -18 -20 12 10
+oval 8CCFC2 22 10 15 12
+oval 8CCFC2 -12 26 8 7
+
+shape rocket
+fill FFC45E M-18,66 Q0,122 18,66 Z
+fill FF9DB9 M-30,20 C-64,40 -58,72 -52,78 Q-38,62 -22,62 Z M30,20 C64,40 58,72 52,78 Q38,62 22,62 Z
+fill FFFFFF M0,-96 C48,-50 42,28 26,66 L-26,66 C-42,28 -48,-50 0,-96 Z
+fill FF9DB9 M0,-96 C18,-78 28,-60 33,-42 L-33,-42 C-28,-60 -18,-78 0,-96 Z
+oval 8E9BD6 0 -6 21 21
+oval CFE6FF 0 -6 14 14
+
+shape comet
+line FFFFFF/35 10 M0,0 L120,-60
+line FFFFFF/25 6 M8,14 L104,-16 M-8,-14 L84,-72
+put star 0 0 0.8
+
+shape spacebunny
+put bunny 0 0 1
+oval CFE6FF/40 0 -34 88 98
+line FFFFFF/80 7 M-54,-84 Q-34,-108 -8,-114
+fill FFFFFF M-44,56 C-30,72 30,72 44,56 L50,84 Q0,98 -50,84 Z
+oval FF9DB9 -12 78 5 5
+oval 8E9BD6 6 79 5 5
+
+shape balloon
+line FFFFFF/80 4 M0,64 Q-14,110 4,160
+fill FFA9C4 M-9,70 L9,70 L0,56 Z
+oval FFA9C4 0 0 50 60
+oval FFFFFF/55 -18 -24 9 14
+
+shape blueballoon
+line FFFFFF/80 4 M0,64 Q-14,110 4,160
+fill A9CBFF M-9,70 L9,70 L0,56 Z
+oval A9CBFF 0 0 50 60
+oval FFFFFF/55 -18 -24 9 14
+
+shape yellowballoon
+line FFFFFF/80 4 M0,64 Q-14,110 4,160
+fill FFDB80 M-9,70 L9,70 L0,56 Z
+oval FFDB80 0 0 50 60
+oval FFFFFF/55 -18 -24 9 14
+
+shape bunting
+line FFFFFF 6 M-560,-40 Q0,170 560,-40
+fill FFA9C4 M-505.6,-20.2 L-437.6,1.3 L-477.9,60.5 Z
+fill FFDB80 M-387.7,15.1 L-319.7,31.2 L-358.4,93.1 Z
+fill A8E0C8 M-269.8,41 L-201.8,51.8 L-238.9,116.4 Z
+fill A9CBFF M-151.9,57.7 L-83.9,63 L-119.5,130.3 Z
+fill C9B3F5 M-34,65 L34,65 L0,135 Z
+fill FFA9C4 M83.9,63 L151.9,57.7 L119.5,130.3 Z
+fill FFDB80 M201.8,51.8 L269.8,41 L238.9,116.4 Z
+fill A8E0C8 M319.7,31.2 L387.7,15.1 L358.4,93.1 Z
+fill A9CBFF M437.6,1.3 L505.6,-20.2 L477.9,60.5 Z
+
+shape present
+fill C9B3F5 M-54,-10 L54,-10 L50,72 L-50,72 Z
+fill D9C8FA M-62,-34 L62,-34 L62,-8 L-62,-8 Z
+fill FFE28A M-11,-34 L11,-34 L11,72 L-11,72 Z
+line FFE28A 11 M0,-36 C-16,-76 -54,-66 -40,-42 Q-26,-32 0,-36 C16,-76 54,-66 40,-42 Q26,-32 0,-36
+put face 0 32 0.75
+
+shape cake
+fill FFF4E4 M-74,10 L74,10 L70,84 L-70,84 Z
+line FFC2D6 9 M-66,54 Q-44,68 -22,54 Q0,68 22,54 Q44,68 66,54
+fill FFB3CC M-78,14 C-80,-14 -60,-18 -50,-18 L50,-18 C60,-18 80,-14 78,14 C70,34 54,34 48,16 C40,36 20,36 14,16 C6,38 -18,38 -24,16 C-32,34 -50,34 -54,16 C-60,32 -74,32 -78,14 Z
+line A9CBFF 9 M-34,-24 L-34,-56
+oval FFB04A -34 -70 6 10
+line FFDB80 9 M0,-24 L0,-56
+oval FFB04A 0 -70 6 10
+line A8E0C8 9 M34,-24 L34,-56
+oval FFB04A 34 -70 6 10
+
+shape letter
+fill FFFFFF M-68,-44 L68,-44 Q76,-44 76,-36 L76,40 Q76,48 68,48 L-68,48 Q-76,48 -76,40 L-76,-36 Q-76,-44 -68,-44 Z
+line F3D6E2 5 M-70,-38 L0,14 L70,-38
+put heart 0 14 0.62
+
+shape lantern
+line F5C04E 5 M0,-120 L0,-58 M0,58 L0,104 M-9,64 L-9,96 M9,64 L9,96
+oval FF8A80 0 0 66 54
+line FFB1A6 5 M-32,-46 Q-52,0 -32,46 M32,-46 Q52,0 32,46 M0,-52 L0,52
+fill F5C04E M-28,-60 L28,-60 L28,-46 L-28,-46 Z M-28,46 L28,46 L28,60 L-28,60 Z
+
+shape lixi
+fill FF8A80 M-42,-60 L42,-60 Q50,-60 50,-52 L50,56 Q50,64 42,64 L-42,64 Q-50,64 -50,56 L-50,-52 Q-50,-60 -42,-60 Z
+fill FFA79E M-50,-52 Q-50,-60 -42,-60 L42,-60 Q50,-60 50,-52 Q0,-8 -50,-52 Z
+oval FFDB73 0 -26 14 14
+put face 0 22 0.75
+
+shape banhchung
+fill 8CC98A M-60,-54 L60,-54 Q70,-54 70,-44 L70,60 Q70,70 60,70 L-60,70 Q-70,70 -70,60 L-70,-44 Q-70,-54 -60,-54 Z
+line A5DBA0 6 M-46,-46 L-46,62 M46,-46 L46,62
+line FFF1C9 8 M-24,-54 L-24,70 M24,-54 L24,70 M-70,-20 L70,-20 M-70,34 L70,34
+oval A5DBA0 0 8 50 34
+put face 0 6 1
+
+card FFDDEB CFE0FF | Cầu vồng | Rainbow
+put rainbow 540 640 1
+put sparkle 120 150 0.9
+put sparkle 340 70 0.55
+put sparkle 960 190 0.6
+put sparkle 540 330 0.5
+put sparkle 70 330 0.5
+put sparkle 1010 420 0.55
+put sparkle 540 430 0.6
+put happycloud 150 250 0.95
+put cloud 930 120 0.8
+put happycloud 560 120 0.7
+fill FFFFFF/55 M0,900 C60,800 190,820 230,870 C300,790 440,800 480,870 C560,800 690,800 730,870 C800,790 930,800 960,880 C1010,840 1060,850 1080,880 L1080,1350 L0,1350 Z
+put sleepycloud 150 1235 0.95
+put happystar 930 1225 0.95
+
+card FFE3EE FFF6E9 | Hoa anh đào | Cherry blossom
+fill FFFFFF/60 M0,830 C200,720 420,740 600,820 C780,740 960,750 1080,800 L1080,1350 L0,1350 Z
+fill D8F0D0 M0,1170 C260,1110 780,1110 1080,1170 L1080,1350 L0,1350 Z
+put branch 0 60 1.05
+line A9786A 14 M1120,20 Q980,60 880,60
+put blossom 1050 42 1.3
+put blossom 980 66 1
+put blossom 910 58 1.2
+put blossom 870 66 0.9
+put petal 560 150 1 30
+put petal 640 300 1.1 70
+put petal 520 420 0.9 -20
+put petal 60 480 1 50
+put petal 1020 330 1.1 10
+put petal 960 240 0.9 -40
+put petal 560 620 1 80
+put petal 420 260 0.8 20
+put petal 740 210 0.9 -60
+put petal 360 1150 0.8 40
+put petal 720 1170 0.9 -30
+put petal 560 1330 0.8 70
+put bunny 150 1225 0.95
+put chick 935 1250 0.95
+put blossom 250 1310 0.8
+put blossom 830 1310 0.8
+put blossom 1040 1300 0.7
+
+card CDEBFF FFF7DA | Đồng hoa | Meadow
+put sun 900 150 1.05
+put happycloud 170 150 0.85
+put cloud 560 100 0.6
+fill CDEFC4 M0,820 C180,700 360,730 560,810 C760,730 920,700 1080,790 L1080,1350 L0,1350 Z
+fill B9E6B4 M0,960 C240,860 520,900 700,950 C860,900 980,900 1080,930 L1080,1350 L0,1350 Z
+put butterfly 545 360 0.8 -15
+put pinkfly 70 470 0.65 20
+put bee 640 240 0.75 -8
+put tulip 60 1210 1
+put tulip 245 1250 0.85
+put tulip 835 1240 0.9
+put yellowtulip 120 1260 0.95
+put yellowtulip 1030 1210 1
+put stemdaisy 185 1210 1.05
+put stemdaisy 890 1270 0.9
+put stemdaisy 975 1255 1.1
+put stemdaisy 30 1290 0.8
+put daisy 530 790 0.5
+put daisy 40 850 0.5
+put daisy 1040 840 0.5
+put daisy 560 850 0.4
+put daisy 300 1330 0.6
+put daisy 790 1335 0.6
+
+card FFE9D2 C6F0F2 | Biển xanh | Seaside
+put sun 170 170 0.95
+put cloud 880 110 0.8
+put cloud 560 190 0.55
+fill BFE9F2 M0,700 Q540,680 1080,700 L1080,1350 L0,1350 Z
+put boat 540 660 0.8
+fill A6DDEE M0,790 Q45,765 90,790 Q135,815 180,790 Q225,765 270,790 Q315,815 360,790 Q405,765 450,790 Q495,815 540,790 Q585,765 630,790 Q675,815 720,790 Q765,765 810,790 Q855,815 900,790 Q945,765 990,790 Q1035,815 1080,790 L1080,1350 L0,1350 Z
+fill FFF0D0 M0,1190 C200,1110 420,1150 560,1170 C760,1200 900,1110 1080,1150 L1080,1350 L0,1350 Z
+put whale 150 1195 0.85
+put starfish 950 1215 0.85
+put shell 820 1300 0.7 -15
+put shell 290 1320 0.55 20
+put fish 560 820 0.6
+put pinkfish 40 860 0.5
+
+card FFE3F1 FFF3D9 | Kẹo ngọt | Sweets
+fill FFD3E4 M0,850 C80,760 200,780 270,840 C350,760 470,770 540,840 C620,760 740,770 810,840 C880,770 1000,770 1080,840 L1080,1350 L0,1350 Z
+fill FFF8FB/75 M0,1150 Q90,1100 180,1150 Q270,1200 360,1150 Q450,1100 540,1150 Q630,1200 720,1150 Q810,1100 900,1150 Q990,1200 1080,1150 L1080,1350 L0,1350 Z
+put lolly 540 520 1 8
+put bluelolly 60 560 0.9 -12
+put lolly 1030 540 0.85 14
+put donut 170 150 1.05 -10
+put donut 930 150 0.9 15
+put candy 400 110 0.9 -25
+put mintcandy 660 170 0.85 20
+put lilaccandy 540 280 0.75 -10
+put cupcake 150 1235 1
+put cupcake 930 1235 1
+put sparkle 300 220 0.6
+put sparkle 780 80 0.6
+put sparkle 60 320 0.6
+put sparkle 1020 330 0.6
+
+card 3A3276 8A6FC0 dark | Đêm trăng | Moonlight
+put moon 860 190 0.95
+put star 120 120 0.55 10
+put star 330 200 0.4 -15
+put star 540 90 0.5 20
+put star 90 360 0.35
+put star 1010 420 0.4 12
+put star 560 330 0.35 -8
+put sparkle 230 70 0.6
+put sparkle 430 290 0.5
+put sparkle 650 230 0.6
+put sparkle 40 240 0.5
+put sparkle 540 480 0.6
+put sparkle 1040 60 0.6
+fill 7A63B8/70 M0,830 C180,710 360,740 560,820 C760,740 920,710 1080,800 L1080,1350 L0,1350 Z
+fill 5D4A9C/80 M0,1160 C260,1090 780,1090 1080,1160 L1080,1350 L0,1350 Z
+put cloud 160 240 0.6 0 45
+put sleepycloud 930 1240 0.95
+put bunny 150 1230 0.9
+put daisy 260 1320 0.5
+put daisy 820 1330 0.5
+put daisy 40 1310 0.5
+
+card D6E9FF F3F0FF | Tuyết trắng | Snow
+put flake 110 110 1.1
+put flake 330 190 0.7 15
+put flake 560 80 1
+put flake 760 170 0.7 20
+put flake 980 90 1.1
+put flake 545 330 0.9 10
+put flake 60 430 0.8
+put flake 1025 390 0.9 20
+put dot 210 60 1
+put dot 450 140 0.8
+put dot 660 240 1
+put dot 870 60 0.8
+put dot 1040 230 1
+put dot 40 250 0.8
+put dot 540 470 0.9
+put dot 420 300 0.7
+put dot 600 560 0.8
+put dot 150 320 0.7
+put pine 540 720 1.15
+put pine 40 740 1.05
+put pine 1045 740 1.05
+fill F1F6FF M0,830 C180,760 360,780 560,830 C760,780 920,760 1080,820 L1080,1350 L0,1350 Z
+fill D3E4FA M0,1170 C260,1110 780,1110 1080,1170 L1080,1350 L0,1350 Z
+put snowman 150 1225 0.92
+put penguin 930 1235 0.95
+
+card DDF5E3 FFF6DC | Rừng nấm | Mushroom wood
+put happycloud 880 130 0.75
+put cloud 250 110 0.7
+put tree 40 650 1.5
+put youngtree 180 720 1
+put tree 1040 650 1.5
+put youngtree 540 700 1.15
+fill C5EBC0 M0,850 C180,780 360,790 560,840 C760,790 920,780 1080,840 L1080,1350 L0,1350 Z
+fill B2E0AE M0,1170 C260,1110 780,1110 1080,1170 L1080,1350 L0,1350 Z
+put butterfly 545 300 0.75 12
+put pinkfly 640 180 0.6 -18
+put sparkle 420 230 0.6
+put sparkle 80 250 0.6
+put sparkle 1000 320 0.6
+put mushroom 110 1235 1.05
+put purplemushroom 235 1275 0.7
+put snail 940 1240 1
+put daisy 800 1320 0.55
+put daisy 30 1325 0.5
+
+card F0E2FF FFE6EC | Tiệc tùng | Party
+put bunting 540 60 1
+put blueballoon 60 420 0.95 -6
+put yellowballoon 1020 400 0.95 8
+put balloon 540 380 0.95
+line FFA9C4 11 M180,260 L193,272
+line A9CBFF 11 M300,220 L287,232
+line FFDB80 11 M420,310 L433,322
+line A8E0C8 11 M690,300 L677,312
+line C9B3F5 11 M790,230 L803,242
+line FFA9C4 11 M910,290 L897,302
+line A9CBFF 11 M140,360 L153,372
+line FFDB80 11 M480,560 L467,572
+line A8E0C8 11 M610,600 L623,612
+line C9B3F5 11 M960,560 L947,572
+line FFA9C4 11 M100,620 L113,632
+line A9CBFF 11 M330,1160 L317,1172
+line FFDB80 11 M450,1190 L463,1202
+line A8E0C8 11 M660,1165 L647,1177
+line C9B3F5 11 M760,1190 L773,1202
+line FFA9C4 11 M560,1330 L547,1342
+line A9CBFF 11 M330,1320 L343,1332
+line FFDB80 11 M740,1325 L727,1337
+put cake 150 1230 1
+put present 930 1250 1.05
+
+card FFDCE6 E9DDFF | Yêu thương | Love
+put paleheart 110 120 1.3 -15
+put paleheart 420 80 0.8 12
+put paleheart 700 170 1.1 -8
+put paleheart 990 100 1.2 18
+put paleheart 550 260 0.7 10
+put paleheart 50 360 0.8 20
+put paleheart 1030 360 0.8 -14
+put heart 260 210 0.8 -12
+put heart 560 130 0.95 8
+put heart 860 220 0.75 16
+put heart 540 450 0.8 -6
+put heart 540 620 0.55 10
+put heart 40 560 0.6 -18
+put heart 1045 580 0.6 14
+fill FFFFFF/45 M0,870 C180,770 360,790 560,850 C760,790 920,770 1080,840 L1080,1350 L0,1350 Z
+put bear 150 1230 0.95
+put letter 930 1235 1.05 -6
+put heart 1040 1150 0.5 15
+put heart 255 1165 0.5 12
+
+card 4A3F94 B58CC9 dark | Vũ trụ | Space
+put star 330 90 0.5 12
+put star 90 330 0.4
+put star 650 300 0.4 -10
+put star 1020 320 0.4 15
+put sparkle 120 70 0.7
+put sparkle 460 200 0.6
+put sparkle 760 70 0.7
+put sparkle 980 430 0.6
+put sparkle 540 520 0.7
+put sparkle 50 520 0.5
+put sparkle 420 330 0.5
+put sparkle 1040 640 0.5
+put sparkle 240 280 0.5
+put planet 190 180 1.05 -6
+put mintplanet 930 150 1
+put rocket 560 300 0.95 28
+put comet 690 150 0.8
+fill 9A7CC8/80 M0,870 C180,780 360,800 560,850 C760,800 920,780 1080,840 L1080,1350 L0,1350 Z
+oval 8467B5/70 540 810 46 14
+fill 7C5FB0/80 M0,1170 C260,1110 780,1110 1080,1170 L1080,1350 L0,1350 Z
+put spacebunny 150 1225 0.92
+put happystar 935 1230 0.9 8
+
+card FFEFC9 FFD3CC | Ngày Tết | Lunar New Year
+put tetbranch 0 60 1.05
+put lantern 930 170 1.05
+put lantern 740 120 0.7
+fill FFF8E6/70 M0,870 C180,780 360,800 560,850 C760,800 920,780 1080,840 L1080,1350 L0,1350 Z
+fill FFE3B8 M0,1170 C260,1110 780,1110 1080,1170 L1080,1350 L0,1350 Z
+put mai 560 330 0.7
+put mai 540 520 0.55 20
+put mai 1030 420 0.6
+put mai 50 430 0.6 10
+put mai 280 1320 0.7
+put mai 820 1325 0.7
+put mai 1045 1320 0.6
+put sparkle 480 240 0.7
+put sparkle 630 430 0.6
+put sparkle 1020 60 0.6
+put banhchung 150 1230 1
+put lixi 930 1235 1.02 6

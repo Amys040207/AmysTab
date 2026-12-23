@@ -16,6 +16,8 @@ namespace AmysTab.Core
         public bool IsFar;
         /// <summary>The words around the match, when it is inside the file.</summary>
         public Snippet? Snippet;
+        /// <summary>Not a file at all, but something the search box did by itself.</summary>
+        public QuickAnswer? Answer;
     }
 
     /// <summary>Which files match, and in which order. The same rules as on the Mac, see FileSearchSpecs.md.</summary>
@@ -103,6 +105,13 @@ namespace AmysTab.Core
 
         /// <summary>Deep search: the best names, then the texts, then the other names.</summary>
         public static List<FoundItem> Merge(List<FoundItem> named, List<FoundItem> inside) => named.Take(BestNames).Concat(inside).Concat(named.Skip(BestNames)).ToList();
+
+        /// <summary>What was typed in full comes first. A command that may only look like it comes after the best names.</summary>
+        public static List<FoundItem> Merge(List<FoundItem> files, List<QuickAnswer> first, List<QuickAnswer> later)
+        {
+            IEnumerable<FoundItem> Items(List<QuickAnswer> answers) => answers.Select(a => new FoundItem { Name = a.Title, Kind = FoundKind.Other, Answer = a });
+            return Items(first).Concat(files.Take(BestNames)).Concat(Items(later)).Concat(files.Skip(BestNames)).ToList();
+        }
 
         public static string ShortFolder(string path, string home)
         {

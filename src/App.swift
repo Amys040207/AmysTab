@@ -548,6 +548,7 @@ class App: AppCenterApplication {
         // still waited on Screen Recording fetched their app icon at size zero, and got none
         Set(Windows.list.map { $0.application }).forEach { $0.fetchAppIcon() }
         Menubar.initialize()
+        PuppyCompanion.watchBreaks()
         if Pet.isCat { PetIcons.applyToRunningApp() }
         MainMenu.create()
         _ = TilesPanel()

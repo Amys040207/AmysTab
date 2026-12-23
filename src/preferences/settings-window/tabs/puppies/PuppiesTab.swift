@@ -10,6 +10,8 @@ enum PuppiesTab {
         table.addNewTable()
         table.addRow(leftText: texts.text("menubar"), rightViews: makeIconChoice())
         table.addRow(leftText: texts.text("holidays"), rightViews: LabelAndControl.makeSwitch("puppyHolidays", extraAction: { _ in wardrobe.refresh() }))
+        table.addRow(leftText: texts.text("nights"), rightViews: LabelAndControl.makeSwitch("puppyNights", extraAction: { _ in wardrobe.refresh() }))
+        table.addRow(leftText: texts.text("cares"), rightViews: LabelAndControl.makeSwitch("puppyCares"), subText: texts.text("caresAbout"))
         table.addRow(leftText: texts.text("tidies"), rightViews: LabelAndControl.makeSwitch("puppyTidies"), subText: texts.text("tidiesAbout"))
         return table
     }
@@ -47,6 +49,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private let sides = NSSegmentedControl(labels: ["left", "right"].map { Wardrobe.shared.text($0) }, trackingMode: .selectOne, target: nil, action: nil)
     private let pets = NSSegmentedControl(labels: ["🐶  " + Wardrobe.shared.text("dogs"), "🐱  " + Wardrobe.shared.text("cats")], trackingMode: .selectOne, target: nil, action: nil)
     private let bare = NSButton(title: Wardrobe.shared.text("bare"), target: nil, action: nil)
+    private let show = NSButton(title: "📸  " + Wardrobe.shared.text("show"), target: nil, action: nil)
     /// Shown while the puppy wears something that sits on one side.
     private let turners = [Wardrobe.Slot.toy, .back].map { ($0, NSButton(title: Wardrobe.shared.text("turn" + $0.rawValue), target: nil, action: nil)) }
     private let slots = NSSegmentedControl(labels: WardrobeView.shelves.map { Wardrobe.shared.text($0?.rawValue ?? "set") }, trackingMode: .selectOne, target: nil, action: nil)
@@ -133,7 +136,16 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         Self.shelves.indices.forEach { slots.setWidth(segment, forSegment: $0) }
         slots.sizeToFit()
         slots.setFrameOrigin(CGPoint(x: (Self.width - slots.frame.width) / 2, y: 216))
-        [sides, bare, slots].forEach { addSubview($0) }
+        show.bezelStyle = .rounded
+        show.onAction = { button in
+            let popover = NSPopover()
+            popover.behavior = .transient
+            popover.contentViewController = PetCardView()
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
+        }
+        show.sizeToFit()
+        show.setFrameOrigin(CGPoint(x: bare.frame.maxX + 8, y: 138))
+        [sides, bare, show, slots].forEach { addSubview($0) }
         for (slot, button) in turners {
             button.bezelStyle = .rounded
             button.onAction = { [weak self] _ in
@@ -227,7 +239,8 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         progress.maxValue = Double(specials.count)
         progress.doubleValue = Double(open.count)
         let soon = upcoming.map { texts.text("next", $0.name, $0.day) } ?? texts.text("all")
-        next.stringValue = PuppyCloset.holiday(onLeft: onLeft) == nil ? soon : soon + "\n" + texts.text("holidayNow")
+        let reason = PuppyCloset.holiday(onLeft: onLeft) != nil ? "holidayNow" : PuppyCloset.isInPajamas(onLeft: onLeft) ? "nightNow" : nil
+        next.stringValue = [soon, reason.map { texts.text($0) }].compactMap { $0 }.joined(separator: "\n")
         let fur = outfit.first { texts.item($0)?.slot == .fur }
         cells.forEach { $0.refresh(isWorn: $0.piece.items.allSatisfy(outfit.contains), fur: fur) }
         SettingsWindow.shared?.puppy.dress()

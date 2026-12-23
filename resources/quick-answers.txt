@@ -1,0 +1,56 @@
+# What the search box understands besides names, read by both apps (QuickAnswers.swift, QuickAnswers.cs). See FileSearchSpecs.md.
+# command <id> <icon> | tên | name | other ways to type it, without accents or hyphens
+# money <code> <decimals> | tên | name | other ways to type it
+# to <words that may stand before the second currency>
+# text <key> | chữ | words
+
+command wifiOff 📶 | Tắt Wi-Fi | Turn Wi-Fi off | tat wifi,wifi off,turn off wifi,turn wifi off
+command wifiOn 📶 | Bật Wi-Fi | Turn Wi-Fi on | bat wifi,mo wifi,wifi on,turn on wifi,turn wifi on
+command lock 🔒 | Khoá máy | Lock the screen | khoa may,khoa man hinh,lock,lock screen,lock the screen
+command sleep 🌙 | Cho máy ngủ | Put the computer to sleep | cho may ngu,ngu may,may ngu,sleep,go to sleep
+command screenOff 🖥 | Tắt màn hình | Turn the screen off | tat man hinh,screen off,turn off screen,turn the screen off
+command dark 🌚 | Bật nền tối | Dark mode | nen toi,bat nen toi,giao dien toi,che do toi,dark mode,dark
+command light 🌞 | Bật nền sáng | Light mode | nen sang,bat nen sang,giao dien sang,che do sang,light mode,light
+command mute 🔇 | Tắt tiếng | Mute | tat tieng,tat am,tat am thanh,mute
+command unmute 🔊 | Bật tiếng | Unmute | bat tieng,bat am,bat am thanh,mo tieng,unmute
+
+to sang qua ra to in into thanh bang = ->
+money VND 0 | Đồng Việt Nam | Vietnamese dong | vnd,d,₫,dong,vietnam dong
+money USD 2 | Đô la Mỹ | US dollar | usd,$,do,do la,do my,dola,dollar,dollars,us dollar,bucks
+money EUR 2 | Euro | Euro | eur,€,euro,euros
+money GBP 2 | Bảng Anh | British pound | gbp,£,bang anh,pound,pounds
+money JPY 0 | Yên Nhật | Japanese yen | jpy,¥,yen,yen nhat
+money KRW 0 | Won Hàn Quốc | Korean won | krw,₩,won,won han
+money CNY 2 | Nhân dân tệ | Chinese yuan | cny,rmb,te,nhan dan te,yuan
+money THB 2 | Bạt Thái | Thai baht | thb,฿,bat,bat thai,baht
+money SGD 2 | Đô la Singapore | Singapore dollar | sgd,do sing,do singapore
+money AUD 2 | Đô la Úc | Australian dollar | aud,do uc
+money CAD 2 | Đô la Canada | Canadian dollar | cad,do canada
+money HKD 2 | Đô la Hồng Kông | Hong Kong dollar | hkd,do hong kong,do hongkong
+money TWD 2 | Đô la Đài Loan | Taiwan dollar | twd,dai te,do dai loan
+money NZD 2 | Đô la New Zealand | New Zealand dollar | nzd
+money CHF 2 | Franc Thuỵ Sĩ | Swiss franc | chf,franc
+money MYR 2 | Ringgit Malaysia | Malaysian ringgit | myr,ringgit
+money IDR 0 | Rupiah Indonesia | Indonesian rupiah | idr,rupiah
+money PHP 2 | Peso Philippines | Philippine peso | php,peso
+money INR 2 | Rupee Ấn Độ | Indian rupee | inr,₹,rupee
+money LAK 0 | Kíp Lào | Lao kip | lak,kip
+money KHR 0 | Riel Campuchia | Cambodian riel | khr,riel
+money RUB 2 | Rúp Nga | Russian ruble | rub,rup,ruble
+money SEK 2 | Krona Thuỵ Điển | Swedish krona | sek
+money NOK 2 | Krone Na Uy | Norwegian krone | nok
+money DKK 2 | Krone Đan Mạch | Danish krone | dkk
+money PLN 2 | Zloty Ba Lan | Polish zloty | pln,zloty
+money BRL 2 | Real Brazil | Brazilian real | brl
+money MXN 2 | Peso Mexico | Mexican peso | mxn
+money AED 2 | Dirham UAE | UAE dirham | aed,dirham
+money SAR 2 | Riyal Ả Rập | Saudi riyal | sar
+money ZAR 2 | Rand Nam Phi | South African rand | zar
+
+text copy | Chép kết quả | Copy the result
+text run | Làm luôn | Do it
+text result | Kết quả | Result
+text rate | Tỷ giá | Rate
+text updated | Cập nhật | Updated
+text source | Nguồn | Source
+text command | Lệnh nhanh | Quick command

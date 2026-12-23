@@ -28,5 +28,16 @@ foreach ($cat in $false, $true) {
   }
 }
 $sheet.Save("$Out/40-icons.png")
+$isCat.SetValue($settings, $false)
+$chosen[0] = 'nightcap,pajama'; $chosen[1] = 'strawberry,strawberrysuit,balloons'
+$names = $closet.GetType().GetField('Names').GetValue($closet); $names[0] = 'Bong'; $names[1] = 'Mochi'
+$cards = $app.GetType('AmysTab.PetCard')
+$scenes = $app.GetType('AmysTab.Core.CardScenes').GetProperty('Shared').GetValue($null).Scenes
+for ($i = 0; $i -lt $scenes.Count; $i++) { $cards.GetMethod('Save', $any).Invoke($null, @($cards.GetMethod('Draw', $any).Invoke($null, @($closet, $scenes[$i])), [string]"$Out/41-card$i.png")) }
+$weak = [Activator]::CreateInstance($app.GetType('AmysTab.PuppyView'), @($false, $false))
+$weak.Wear([string[]]@(), $null, ''); $weak.Show([Enum]::Parse($app.GetType('AmysTab.Core.Mood'), 'Weak'))
+$weak.Measure((New-Object System.Windows.Size 150, 178)); $weak.Arrange((New-Object System.Windows.Rect 0, 0, 150, 178)); $weak.UpdateLayout()
+$picture = New-Object System.Windows.Media.Imaging.RenderTargetBitmap 450, 534, 288, 288, ([System.Windows.Media.PixelFormats]::Pbgra32)
+$picture.Render($weak); $cards.GetMethod('Save', $any).Invoke($null, @($picture.PSObject.BaseObject, [string]"$Out/42-weak.png"))
 "$seen"
 if ($seen -ne 10) { exit 1 }

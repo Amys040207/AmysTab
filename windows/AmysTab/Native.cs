@@ -91,6 +91,14 @@ namespace AmysTab
         [DllImport("kernel32.dll")] public static extern bool FindClose(IntPtr search);
         [StructLayout(LayoutKind.Sequential)] private struct Power { public byte Plugged, Battery, Percent, IsSaving; public int Left, Full; }
         [DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out Power power);
+        private static Guid displayState = new Guid("6FE69556-704A-47A0-8F24-C28D936FDA47");
+        [DllImport("user32.dll")] private static extern IntPtr RegisterPowerSettingNotification(IntPtr window, ref Guid setting, int flags);
+        public static void WatchDisplay(IntPtr window) => RegisterPowerSettingNotification(window, ref displayState, 0);
+        /// <summary>Null when the message is about something else. The setting's name comes first, then its size, then 0 for off, 1 for on, 2 for dimmed.</summary>
+        public static bool? DisplayIsOn(int message, IntPtr w, IntPtr l) =>
+            message == 0x218 && w.ToInt64() == 0x8013 && (Guid)Marshal.PtrToStructure(l, typeof(Guid)) == displayState ? Marshal.ReadInt32(l, 20) != 0 : (bool?)null;
+        /// <summary>Null without a battery.</summary>
+        public static (int percent, bool isCharging)? Battery => GetSystemPowerStatus(out var power) && (power.Battery & 128) == 0 && power.Percent <= 100 ? (power.Percent, power.Plugged == 1) : ((int, bool)?)null;
         public static bool SavesBattery => GetSystemPowerStatus(out var power) && power.IsSaving == 1;
 
         [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);

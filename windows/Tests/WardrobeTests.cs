@@ -6,7 +6,7 @@ public class WardrobeTests
 {
     private const string Plain = "2027-06-01", Noel = "2026-12-24";
     private readonly Wardrobe wardrobe = Wardrobe.Shared;
-    private readonly Closet closet = new Closet(Wardrobe.Shared);
+    private readonly Closet closet = new Closet(Wardrobe.Shared) { Clock = () => new System.DateTime(2026, 6, 1, 12, 0, 0) };
 
     [Fact]
     public void EveryItemIsNamedAndDrawn()
@@ -86,7 +86,7 @@ public class WardrobeTests
         using (var reader = new System.IO.StreamReader(typeof(Wardrobe).Assembly.GetManifestResourceStream("wardrobe.txt")!))
         {
             var own = new Wardrobe(reader.ReadToEnd()) { IsCat = true };
-            var cats = new Closet(own);
+            var cats = new Closet(own) { Clock = () => new System.DateTime(2026, 6, 1, 12, 0, 0) };
             Assert.All(own.Items, i => Assert.True(cats.IsUnlocked(i.Day)));
             cats.Toggle(0, new[] { "crown" }, Plain);
             cats.Toggle(0, new[] { "bone" }, Plain);
@@ -94,6 +94,24 @@ public class WardrobeTests
             own.IsCat = false;
             Assert.Equal(new[] { "bone" }, cats.Outfit(0, Plain));
         }
+    }
+
+    [Fact]
+    public void AtNightTheyWearPajamasUntilTheUserPicks()
+    {
+        closet.Toggle(0, new[] { "bone" }, Plain);
+        closet.Clock = () => new System.DateTime(2026, 6, 1, 23, 10, 0);
+        Assert.Equal(new[] { "nightcap", "pajama" }, closet.Outfit(0, Plain));
+        Assert.Contains("santa", closet.Outfit(0, Noel));
+        closet.Wear(0, "cap", Plain);
+        Assert.Equal(new[] { "pajama", "cap" }, closet.Outfit(0, Plain));
+        closet.Clock = () => new System.DateTime(2026, 6, 2, 4, 50, 0);
+        Assert.Contains("cap", closet.Outfit(0, Plain));
+        Assert.True(closet.IsInPajamas(1, Plain));
+        closet.Clock = () => new System.DateTime(2026, 6, 2, 23, 0, 0);
+        Assert.Contains("nightcap", closet.Outfit(0, Plain));
+        closet.Nights = false;
+        Assert.Contains("cap", closet.Outfit(0, Plain));
     }
 
     [Fact]

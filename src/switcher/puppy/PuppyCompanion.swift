@@ -1,4 +1,5 @@
 import Cocoa
+import IOKit.ps
 
 /// Shows the puppy next to the switcher and feeds it what the user does. See `PuppySpecs.md`.
 enum PuppyCompanion {
@@ -13,6 +14,10 @@ enum PuppyCompanion {
     private static var picker: CGRect?
     private static var idle = IdleWindows()
     private static var news: Wardrobe.Item?
+    private static var rest = RestClock(now: Date())
+    private static var batteryWatch = BatteryWatch()
+    private static var batteryNews: (news: BatteryWatch.News, percent: Int)?
+    private static var isWatchingBreaks = false
     private static var talk: DispatchWorkItem?
     private static let talkDelay: TimeInterval = 0.7
     private static var animated: Bool { !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
@@ -29,8 +34,10 @@ enum PuppyCompanion {
     private static func greet(_ session: SwitcherSession) {
         let now = ProcessInfo.processInfo.systemUptime
         let windowCount = Windows.list.filter { Windows.shouldDisplay($0) }.count
+        let battery = Preferences.puppyCares ? Self.battery : nil
+        if let news = batteryWatch.note(battery) { batteryNews = (news, battery!.percent) }
         restingMood = PuppyMoodResolver.onSummon(windowCount: windowCount, previousWindowCount: previousWindowCount,
-            sinceLastSummon: lastSummonAt.map { now - $0 }, hour: Calendar.current.component(.hour, from: Date()))
+            sinceLastSummon: lastSummonAt.map { now - $0 }, hour: Calendar.current.component(.hour, from: Date()), isBatteryLow: BatteryWatch.isWeak(battery))
         previousWindowCount = windowCount
         lastSummonAt = now
         lastIndex = session.selectedIndex
@@ -42,7 +49,7 @@ enum PuppyCompanion {
         sit()
         pack.forEach { $0.orderFront(nil) }
         if animated && restingMood == .happy { pack.forEach { $0.puppy.hop(0) } }
-        schedule(.sleeping, after: PuppyMoodResolver.fallAsleepDelay)
+        scheduleSleep()
         idle.note(windowsInUse(), now: Date())
         // someone who only passes through is left alone
         let work = DispatchWorkItem { speakUp() }
@@ -63,11 +70,55 @@ enum PuppyCompanion {
 
     private static func speakUp() {
         guard isOut, SwitcherSession.isActive, !TileDrag.isOn else { return }
+        if let (news, percent) = batteryNews { return tellBattery(news, percent) }
         if let item = news { return tellNews(item) }
+        if Preferences.puppyCares, rest.shouldAsk(now: Date()) { return suggestBreak() }
         guard Preferences.puppyTidies else { return }
         let shown = Windows.list.filter { Windows.shouldDisplay($0) && $0.canBeClosed() }.compactMap { $0.cgWindowId }
         guard let id = idle.pick(shown, now: Date()), let window = Windows.list.first(where: { $0.cgWindowId == id }) else { return }
         askToClose(window, id)
+    }
+
+    /// Starts with the app: the hours before the first switch count too.
+    static func watchBreaks() {
+        guard !isWatchingBreaks else { return }
+        isWatchingBreaks = true
+        let screens = NSWorkspace.shared.notificationCenter, locks = DistributedNotificationCenter.default()
+        for (center, name) in [(screens, NSWorkspace.screensDidSleepNotification), (locks, Notification.Name("com.apple.screenIsLocked"))] {
+            center.addObserver(forName: name, object: nil, queue: .main) { _ in rest.left(now: Date()) }
+        }
+        for (center, name) in [(screens, NSWorkspace.screensDidWakeNotification), (locks, Notification.Name("com.apple.screenIsUnlocked"))] {
+            center.addObserver(forName: name, object: nil, queue: .main) { _ in rest.cameBack(now: Date()) }
+        }
+    }
+
+    private static var battery: Battery? {
+        let info = IOPSCopyPowerSourcesInfo().takeRetainedValue()
+        guard let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return nil }
+        let facts = sources.compactMap { IOPSGetPowerSourceDescription(info, $0)?.takeUnretainedValue() as? [String: Any] }
+        guard let own = facts.first(where: { $0[kIOPSTypeKey] as? String == kIOPSInternalBatteryType }), let level = own[kIOPSCurrentCapacityKey] as? Int, let full = own[kIOPSMaxCapacityKey] as? Int, full > 0 else { return nil }
+        return Battery(percent: level * 100 / full, isCharging: own[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue)
+    }
+
+    private static func tellBattery(_ news: BatteryWatch.News, _ percent: Int) {
+        batteryNews = nil
+        guard news == .low else { return thank("charged") }
+        say(.weak, Wardrobe.shared.text("batteryLow", percent), [(Wardrobe.shared.text("okay"), { PuppyBubble.hide() })])
+    }
+
+    private static func suggestBreak() {
+        say(.curious, Wardrobe.shared.text(["restWater", "restEyes", "restStretch"].randomElement()!), [
+            (Wardrobe.shared.text("restNow"), { thank("restThanks") }),
+            (Wardrobe.shared.text("restLater"), {
+                rest.askLater(now: Date())
+                PuppyBubble.hide()
+            }),
+        ])
+    }
+
+    private static func thank(_ text: String) {
+        say(.love, Wardrobe.shared.text(text), [])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { PuppyBubble.hideThanks() }
     }
 
     private static func tellNews(_ item: Wardrobe.Item) {
@@ -89,8 +140,7 @@ enum PuppyCompanion {
         say(.curious, Wardrobe.shared.text("ask", title.count > 40 ? title.prefix(39) + "…" : title), [
             (Wardrobe.shared.text("close"), { [weak window] in
                 window?.close()
-                say(.love, Wardrobe.shared.text("thanks"), [])
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { PuppyBubble.hideThanks() }
+                thank("thanks")
             }),
             (Wardrobe.shared.text("keep"), {
                 idle.keep(id)
@@ -152,12 +202,17 @@ enum PuppyCompanion {
         schedule(restingMood, after: PuppyMoodResolver.playDuration)
     }
 
+    /// Out of power is worse than tired.
+    private static func scheduleSleep() {
+        if restingMood != .weak { schedule(.sleeping, after: PuppyMoodResolver.fallAsleepDelay) }
+    }
+
     private static func schedule(_ mood: PuppyMood, after delay: TimeInterval) {
         nextMood?.cancel()
         let work = DispatchWorkItem {
             guard SwitcherSession.isActive else { return }
             pack.forEach { $0.puppy.show(mood, animated: animated) }
-            if mood != .sleeping { schedule(.sleeping, after: PuppyMoodResolver.fallAsleepDelay) }
+            if mood != .sleeping { scheduleSleep() }
         }
         nextMood = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)

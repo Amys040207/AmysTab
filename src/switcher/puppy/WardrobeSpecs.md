@@ -29,6 +29,13 @@ Each puppy wears what the user picks in Settings > Pets: at most one hat, glasse
 - The day an item opens, the puppy says so once, and offers to try it on
 - The name of the puppy's age changes along the way
 
+## Night
+- From 11 in the evening to 5 in the morning they wear a nightcap and pajamas by themselves, and keep their fur color. A holiday goes first
+- Picking something else stays until the next night. The switch "Pajamas at night" turns this off
+
+## Showing off
+- A button makes a picture of both pets with their outfits and names, 1080 × 1350, on a background to choose from. `resources/puppy/cards.txt` holds the backgrounds, drawn for this app, and both apps read it. It can be copied, saved or shared. Nothing is sent by itself
+
 ## Holidays
 - On the dates in the file, the puppies dress up by themselves, even with items that aren't open yet. They keep their fur color
 - Picking something that day starts from the holiday outfit, and stays until the user changes it

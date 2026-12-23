@@ -6,6 +6,7 @@ enum FileResults {
     static let view = FileResultsView()
     static let windowsHeader = SearchGroupHeader()
     private(set) static var items = [FoundItem]()
+    private static var files = [FoundItem]()
     private(set) static var kind: FoundKind?
     private(set) static var state = SearchGroupsState(filesFirst: false)
     private static var pressed: FileResultsView.Target?
@@ -16,7 +17,8 @@ enum FileResults {
     private static var query: String { SwitcherSession.current?.searchQuery ?? "" }
 
     static func queryChanged() {
-        if Search.normalizedQuery(query).isEmpty { items = []; kind = nil }
+        if Search.normalizedQuery(query).isEmpty { files = []; kind = nil }
+        mixAnswers()
         state.filesFirst = Preferences.searchFilesFirst
         state.hasWindows = Windows.list.contains { Windows.shouldDisplay($0) }
         state.fileCount = items.count
@@ -25,20 +27,31 @@ enum FileResults {
         search()
     }
 
+    /// An answer needs no files, so it is there at once.
+    private static func mixAnswers() {
+        let (first, later) = isShown && kind == nil ? QuickActions.find(query) : ([], [])
+        items = FileSearchResolver.merged(files, first: first, later: later)
+    }
+
+    static func answersChanged() {
+        guard isShown else { return }
+        mixAnswers()
+        state.fileCount = items.count
+        state.settle()
+        refresh()
+    }
+
     private static func search() {
         guard isShown else { return FileSearch.cancel() }
         FileSearch.ask(query, kind, isDeep: Preferences.searchDeep) { found in
-            guard isShown else { return }
-            items = found
-            state.fileCount = found.count
-            state.settle()
-            refresh()
+            files = found
+            answersChanged()
         }
     }
 
     static func reset() {
         FileSearch.cancel()
-        items = []
+        (items, files) = ([], [])
         kind = nil
         pressed = nil
         state = SearchGroupsState(filesFirst: Preferences.searchFilesFirst)
@@ -94,8 +107,9 @@ enum FileResults {
 
     private static func open(_ index: Int, revealing: Bool) {
         guard items.indices.contains(index) else { return }
-        let url = URL(fileURLWithPath: items[index].path)
+        let item = items[index], url = URL(fileURLWithPath: item.path)
         App.hideUi()
+        if let answer = item.answer { return QuickActions.perform(answer.act) }
         if revealing { NSWorkspace.shared.activateFileViewerSelecting([url]) } else { NSWorkspace.shared.open(url) }
     }
 

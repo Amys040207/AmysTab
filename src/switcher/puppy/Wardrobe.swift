@@ -58,7 +58,7 @@ struct Wardrobe {
     static let shared = Bundle.main.url(forResource: "wardrobe", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map { Wardrobe($0) } ?? Wardrobe("")
     private(set) var items = [Item]()
     private(set) var holidays = [Holiday]()
-    private var sets = [(group: String, items: [String], names: [String])]()
+    private var sets = [(id: String, group: String, items: [String], names: [String])]()
     private var groups = [String]()
     private var levels = [(day: Int, names: [String])]()
     private var texts = [String: [String]]()
@@ -73,7 +73,7 @@ struct Wardrobe {
                 items.append(Item(id: words[2], slot: slot, day: day, group: words[4], names: names))
                 items[items.count - 1].turns = slot == .toy
             case "turns": items[items.count - 1].turns = true
-            case "set": sets.append((words[2], words[3].components(separatedBy: ","), names))
+            case "set": sets.append((words[1], words[2], words[3].components(separatedBy: ","), names))
             case "groups": groups = Array(words.dropFirst())
             case "level": levels.append((Int(words[1])!, names))
             case "text": texts[words[1]] = names
@@ -96,11 +96,14 @@ struct Wardrobe {
         return text.replacingOccurrences(of: "{pet}", with: pet).replacingOccurrences(of: "{Pet}", with: pet.prefix(1).uppercased() + pet.dropFirst())
     }
 
-    private static func localized(_ names: [String]) -> String { Bundle.main.preferredLocalizations.first == "vi" ? names[0] : names[1] }
+    static func localized(_ names: [String]) -> String { Bundle.main.preferredLocalizations.first == "vi" ? names[0] : names[1] }
 
     func item(_ id: String) -> Item? { items.first { $0.id == id } }
 
     func items(_ slot: Slot) -> [Item] { items.filter { $0.slot == slot }.sorted { $0.day < $1.day } }
+
+    /// What they put on at night, by themselves
+    var pajamas: [String] { sets.first { $0.id == "sleepy" }?.items ?? [] }
 
     var specials: [Item] { items.filter { $0.day > 0 } }
 
@@ -141,7 +144,7 @@ struct Wardrobe {
     }
 
     /// The part of SVG paths the file uses: absolute M, L, Q, C and Z.
-    private static func path(_ words: ArraySlice<String>, _ side: CGAffineTransform) -> CGPath {
+    static func path(_ words: ArraySlice<String>, _ side: CGAffineTransform) -> CGPath {
         let path = CGMutablePath()
         var command = Character("M"), points = [CGPoint]()
         for var word in words {

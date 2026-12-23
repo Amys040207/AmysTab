@@ -16,6 +16,16 @@ Typing in the switcher's search box shows two groups: the open windows that matc
 - Hidden folders, `~/Library`, build folders and the insides of packages are left out. So are files that are only in iCloud
 - Order: same name, then names that start with the query, then names with words that start with it, then the rest. Apps and recent files go up
 
+## Quick answers
+- Some questions are answered on the spot, as the first result. Return copies the answer, or does what was asked
+- A sum: + - × ÷ ^ %, brackets, and Vietnamese short ways (500k, 2tr, 1tr5, 3 tỷ). "200 + 10%" is 220. A number alone isn't a sum, and neither is a date like 2026-12-24, which file names are full of
+- "1.500" and "1,500" are read the way this computer writes numbers. Everything unclear is left to the file search
+- Money: "100 usd", "$100", "500k sang usd". Without a second currency it becomes Vietnamese dong (or the currency of this Mac when it doesn't speak Vietnamese), and that one becomes US dollars
+- The rates come from exchangerate-api.com, once a day and only when someone asks about money. The whole table is fetched, so the question never leaves this Mac. The last table also works offline, and its date is shown
+- Commands: Wi-Fi, sound, dark and light mode, lock, sleep, screen off. Typed in full they come first. The start of one (from 3 letters on) shows it after the best 4 files, so that looking for a file never runs one by accident
+- Nothing that loses work is offered: no restart, no shutdown, no emptying of the trash
+- `resources/quick-answers.txt` holds every command, currency and text. Both apps read it
+
 ## Constraints
 - The question is asked off the main thread, 70ms after the last keystroke, and only the latest one is answered
 - Texts are read in the background once the deep search is on, newest documents first, then pictures. The switch shows how far it is. It stops in Low Power Mode

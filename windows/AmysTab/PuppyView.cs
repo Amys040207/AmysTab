@@ -322,12 +322,12 @@ namespace AmysTab
             PoseEyes(mood);
             PoseMouth(mood);
             PoseBrows(mood);
-            var ear = Degree(Of(mood, (Mood.Excited, -0.35), (Mood.Playful, -0.15), (Mood.Sad, 0.22), (Mood.Sleeping, 0.12), (Mood.Sleepy, 0.1)));
+            var ear = Degree(Of(mood, (Mood.Excited, -0.35), (Mood.Playful, -0.15), (Mood.Sad, 0.22), (Mood.Weak, 0.26), (Mood.Sleeping, 0.12), (Mood.Sleepy, 0.1)));
             ears[0].Pose.Angle = ear;
             ears[1].Pose.Angle = -ear;
-            tail.Pose.Angle = Degree(Of(mood, (Mood.Sad, -0.95), (Mood.Sleeping, -0.7), (Mood.Sleepy, -0.4)));
-            head.Place.Y = Of(mood, (Mood.Sleeping, -7), (Mood.Sad, -3), (Mood.Sleepy, -2));
-            head.Pose.Angle = Degree(Of(mood, (Mood.Curious, 0.2), (Mood.Sleeping, 0.1)));
+            tail.Pose.Angle = Degree(Of(mood, (Mood.Sad, -0.95), (Mood.Weak, -0.95), (Mood.Sleeping, -0.7), (Mood.Sleepy, -0.4)));
+            head.Place.Y = Of(mood, (Mood.Sleeping, -7), (Mood.Weak, -6), (Mood.Sad, -3), (Mood.Sleepy, -2));
+            head.Pose.Angle = Degree(Of(mood, (Mood.Curious, 0.2), (Mood.Weak, 0.14), (Mood.Sleeping, 0.1)));
         }
 
         private void PoseEyes(Mood mood)
@@ -341,6 +341,7 @@ namespace AmysTab
                     case Mood.Playful: case Mood.Excited: Stroke(eyes[i], Arc(x, y, 7), ink, 3); break;
                     case Mood.Sleeping: Stroke(eyes[i], Arc(x, y, -6), ink, 2.6); break;
                     case Mood.Sleepy: Fill(eyes[i], Draw($"M{x - 5.5},{y} L{x + 5.5},{y} C{x + 5},{y - 7.5} {x - 5},{y - 7.5} {x - 5.5},{y}"), ink); break;
+                    case Mood.Weak: Stroke(eyes[i], Draw($"M{x - 4.6},{y - 4.6} L{x + 4.6},{y + 4.6} M{x - 4.6},{y + 4.6} L{x + 4.6},{y - 4.6}"), ink, 2.8); break;
                     case Mood.Love: Fill(eyes[i], Heart(x, y, 7.5), pink); break;
                     default:
                         Fill(eyes[i], Oval(x, y, 5, 6.5), ink);
@@ -361,6 +362,7 @@ namespace AmysTab
             switch (mood)
             {
                 case Mood.Sad: Stroke(mouth, Draw($"M69,43 Q75,50 81,43"), ink, 2.4); break;
+                case Mood.Weak: Stroke(mouth, Draw($"M66,46 Q69,50 72,46 Q75,42 78,46 Q81,46 84,46"), ink, 2.4); break;
                 case Mood.Sleepy: Fill(mouth, Oval(75, 45, 3.6, 4.2), ink); break;
                 case Mood.Curious: Fill(mouth, Oval(75, 45.5, 2.4, 2.4), ink); break;
                 default: Stroke(mouth, Draw($"M66,49 Q70.5,42 75,49.5 Q79.5,42 84,49"), ink, 2.4); break;
@@ -460,6 +462,10 @@ namespace AmysTab
                     MoveY(head, new[] { 0, -6.0, -6, 0, 0 }, new[] { 0, 0.45, 0.55, 0.65, 1 }, 2.6);
                     Grow(mouth, new[] { 0.6, 1.7, 1.7, 0.6, 0.6 }, new[] { 0, 0.3, 0.45, 0.6, 1 }, 2.6);
                     break;
+                case Mood.Weak:
+                    Breathe(3.6);
+                    Sway(head, 0.05, 3.6);
+                    break;
                 case Mood.Sleeping:
                     Breathe(3);
                     MoveY(head, new[] { 0, 1.6, 0 }, new[] { 0, 0.5, 1 }, 3);
@@ -482,6 +488,7 @@ namespace AmysTab
                     break;
                 case Mood.Excited: AddSparkles(); break;
                 case Mood.Sad: AddTear(); break;
+                case Mood.Weak: AddEmptyBattery(); break;
             }
         }
 
@@ -532,6 +539,20 @@ namespace AmysTab
                     star.Stretch.BeginAnimation(side, twinkle);
                 }
             }
+        }
+
+        private void AddEmptyBattery()
+        {
+            var shell = new Canvas();
+            var frame = Filled(Rounded(0, 0, 24, 14, 4), white);
+            frame.Stroke = ink;
+            frame.StrokeThickness = 2.2;
+            var rest = Filled(Rounded(2.6, 2.6, 5, 8.8, 1.6), Theme.Solid(Theme.Rgb(0xF24D59)));
+            foreach (var part in new[] { frame, Filled(Rounded(24.5, 4, 3, 6, 1.2), ink), rest }) shell.Children.Add(part);
+            var battery = AddFloating(shell, 112, 100, 0, 1, false);
+            if (!Animated) return;
+            MoveY(battery, new[] { 0, 4.0, 0 }, new[] { 0, 0.5, 1 }, 1.8);
+            rest.BeginAnimation(OpacityProperty, Frames(new[] { 1, 1, 0.15, 1 }, new[] { 0, 0.4, 0.7, 1 }, 1.2, true));
         }
 
         private void AddTear()

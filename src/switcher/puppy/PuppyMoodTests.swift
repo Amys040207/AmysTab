@@ -11,6 +11,10 @@ final class PuppyMoodTests: XCTestCase {
         XCTAssertEqual(summon(6, since: nil), .happy)
     }
 
+    func testAnEmptyBatteryComesFirst() {
+        XCTAssertEqual(PuppyMoodResolver.onSummon(windowCount: 0, previousWindowCount: nil, sinceLastSummon: nil, hour: 2, isBatteryLow: true), .weak)
+    }
+
     func testNoWindowIsCuriousEvenAfterClosingEverything() {
         XCTAssertEqual(summon(0, previous: 9), .curious)
     }

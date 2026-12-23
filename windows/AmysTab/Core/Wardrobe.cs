@@ -34,7 +34,7 @@ namespace AmysTab.Core
         /// <summary>Something to click in the wardrobe: one item, or a set worn together. `Day` is when the last of them opens.</summary>
         public sealed class Piece
         {
-            public string Name = "", Group = "";
+            public string Id = "", Name = "", Group = "";
             public string[] Items = new string[0];
             public int Day;
         }
@@ -75,7 +75,7 @@ namespace AmysTab.Core
                 {
                     case "item": Items.Add(new Item { Slot = (Slot)Enum.Parse(typeof(Slot), words[1], true), Id = words[2], Day = int.Parse(words[3]), Group = words[4], Name = name, Turns = words[1] == "toy" }); break;
                     case "turns": Items.Last().Turns = true; break;
-                    case "set": sets.Add(new Piece { Group = words[2], Items = words[3].Split(','), Name = name }); break;
+                    case "set": sets.Add(new Piece { Id = words[1], Group = words[2], Items = words[3].Split(','), Name = name }); break;
                     case "groups": groups = words.Skip(1).ToArray(); break;
                     case "level": levels.Add((int.Parse(words[1]), name)); break;
                     case "text": texts[words[1]] = name; break;
@@ -100,6 +100,8 @@ namespace AmysTab.Core
         }
 
         public Item? Find(string id) => Items.FirstOrDefault(i => i.Id == id);
+        /// <summary>What they put on at night, by themselves.</summary>
+        public string[] Pajamas => sets.First(s => s.Id == "sleepy").Items;
         public List<Item> Specials => Items.Where(i => i.Day > 0).OrderBy(i => i.Day).ToList();
 
         /// <summary>One shelf of the wardrobe, or the full sets for null, under the names of its groups. What opens later comes last.</summary>
@@ -137,8 +139,9 @@ namespace AmysTab.Core
     {
         public int Days;
         public string LastDay = "";
-        public bool Holidays = true, Tidies = true;
-        public readonly string[] Chosen = { "", "" }, Skipped = { "", "" }, Turned = { "", "" };
+        public bool Holidays = true, Tidies = true, Nights = true, Cares = true;
+        public Func<DateTime> Clock = () => DateTime.Now;
+        public readonly string[] Chosen = { "", "" }, Skipped = { "", "" }, Turned = { "", "" }, NightSkipped = { "", "" };
         /// <summary>The two dogs, then the two cats.</summary>
         public readonly string[] Names = { "", "", "", "" };
         public const int LongestName = 20;
@@ -164,10 +167,20 @@ namespace AmysTab.Core
         public Wardrobe.Holiday? Holiday(int puppy, string today) =>
             Holidays && wardrobe.HolidayOn(today) is Wardrobe.Holiday holiday && Skipped[puppy] != Mark(holiday, today) ? holiday : null;
 
+        /// <summary>From 11 in the evening to 5 in the morning. The night belongs to the day it started on.</summary>
+        private string? Night()
+        {
+            var now = Clock();
+            return now.Hour >= 23 || now.Hour < 5 ? now.AddHours(-6).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+        }
+
+        public bool IsInPajamas(int puppy, string today) => Nights && Holiday(puppy, today) == null && Night() is string night && NightSkipped[puppy] != night;
+
         public string[] Outfit(int puppy, string today)
         {
             var chosen = Chosen[puppy].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Where(c => wardrobe.Find(c) is Wardrobe.Item item && IsUnlocked(item.Day)).ToArray();
-            return Holiday(puppy, today) is Wardrobe.Holiday holiday ? holiday.Items.Concat(chosen.Where(c => wardrobe.Find(c)?.Slot == Slot.Fur)).ToArray() : chosen;
+            var own = Holiday(puppy, today)?.Items ?? (IsInPajamas(puppy, today) ? wardrobe.Pajamas : null);
+            return own != null ? own.Concat(chosen.Where(c => wardrobe.Find(c)?.Slot == Slot.Fur)).ToArray() : chosen;
         }
 
         public void Toggle(int puppy, string[] ids, string today) => Keep(puppy, wardrobe.Toggle(ids, Outfit(puppy, today)), today);
@@ -186,10 +199,11 @@ namespace AmysTab.Core
 
         public void TakeAllOff(int puppy, string today) => Keep(puppy, new string[0], today);
 
-        /// <summary>A choice made on a holiday is kept: that puppy no longer dresses up by itself until the next one.</summary>
+        /// <summary>A choice made on a holiday or at night is kept: that puppy no longer dresses up by itself until the next one.</summary>
         private void Keep(int puppy, string[] outfit, string today)
         {
             if (Holiday(puppy, today) is Wardrobe.Holiday holiday) Skipped[puppy] = Mark(holiday, today);
+            else if (IsInPajamas(puppy, today)) NightSkipped[puppy] = Night()!;
             Chosen[puppy] = string.Join(",", outfit);
         }
 

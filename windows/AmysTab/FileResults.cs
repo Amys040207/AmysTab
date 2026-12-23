@@ -21,7 +21,7 @@ namespace AmysTab
         private static readonly Typeface mono = new Typeface("Consolas");
         private readonly Settings settings;
         private readonly List<(Rect place, System.Action act)> buttons = new List<(Rect, System.Action)>();
-        private List<FoundItem> items = new List<FoundItem>();
+        private List<FoundItem> items = new List<FoundItem>(), found = new List<FoundItem>();
         private Theme theme = null!;
         private string query = "";
         private FoundKind? kind;
@@ -39,6 +39,7 @@ namespace AmysTab
         {
             this.settings = settings;
             Cursor = Cursors.Arrow;
+            QuickActions.Changed += Mix;
             RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
         }
 
@@ -53,7 +54,7 @@ namespace AmysTab
             this.theme = theme;
             FileIndex.Cancel();
             DeepIndex.Release();
-            items = new List<FoundItem>();
+            items = found = new List<FoundItem>();
             query = "";
             kind = null;
             glance = ("", null);
@@ -65,7 +66,8 @@ namespace AmysTab
         public void QueryChanged(string text, bool hasWindows)
         {
             query = text.Trim();
-            if (query.Length == 0) { items = new List<FoundItem>(); kind = null; }
+            if (query.Length == 0) { found = new List<FoundItem>(); kind = null; }
+            items = WithAnswers();
             State.FilesFirst = settings.SearchFilesFirst;
             State.HasWindows = hasWindows;
             State.FileCount = items.Count;
@@ -74,10 +76,27 @@ namespace AmysTab
             Ask();
         }
 
+        /// <summary>An answer needs no files, so it is there at once.</summary>
+        private List<FoundItem> WithAnswers()
+        {
+            if (query.Length == 0 || kind != null) return found;
+            var (first, later) = QuickActions.Find(query);
+            return FileQuery.Merge(found, first, later);
+        }
+
+        private void Mix()
+        {
+            if (query.Length == 0) return;
+            items = WithAnswers();
+            State.FileCount = items.Count;
+            State.Settle();
+            Show();
+        }
+
         private void Ask()
         {
             if (query.Length == 0) { FileIndex.Cancel(); return; }
-            FileIndex.Ask(query, kind, settings.SearchDeep, found => { items = found; State.FileCount = found.Count; State.Settle(); Show(); });
+            FileIndex.Ask(query, kind, settings.SearchDeep, answer => { found = answer; Mix(); });
         }
 
         private void Show()
@@ -115,6 +134,7 @@ namespace AmysTab
 
         public static void Start(FoundItem item, bool reveal)
         {
+            if (item.Answer != null) { QuickActions.Perform(item.Answer); return; }
             try
             {
                 if (item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) Process.Start("explorer.exe", item.Path);
@@ -268,27 +288,37 @@ namespace AmysTab
             var row = new Rect(8, Top + (index - first) * Row, ListWidth, Row);
             if (index == State.Selected)
                 Fill(to, Theme.Solid(Theme.Fade(theme.Accent, OwnsSelection ? 0.24 : 0.08)), Rect.Inflate(row, -1, -1), 11, OwnsSelection ? new Pen(Theme.Solid(theme.Accent), 1.8) : null);
-            Picture(to, item, 64, new Rect(row.X + 9, row.Y + 7, 28, 28));
+            if (item.Answer != null) DrawIcon(to, item.Answer.Icon, new Rect(row.X + 9, row.Y + 7, 28, 28)); else Picture(to, item, 64, new Rect(row.X + 9, row.Y + 7, 28, 28));
             double x = row.X + 46, width = row.Width - 58;
             to.DrawText(Write(item.Name, 13.5, theme.Text, width, true), new Point(x, row.Y + 3));
-            to.DrawText(item.Snippet != null ? Write(item.Snippet, 11, width, 1) : Write(Place(item), 11, theme.SecondaryText, width), new Point(x, row.Y + 22));
+            to.DrawText(item.Snippet != null ? Write(item.Snippet, 11, width, 1) : Write(item.Answer?.Subtitle ?? Place(item), 11, theme.SecondaryText, width), new Point(x, row.Y + 22));
         }
 
         private void DrawDetails(DrawingContext to, FoundItem item)
         {
-            const double factHeight = 22, buttonsHeight = 36;
+            const double buttonsHeight = 36;
             double x = ListWidth + 26, width = ActualWidth - x - 16, height = Row * Rows, snippetHeight = item.Snippet == null ? 0 : 40;
+            if (item.Answer != null) { DrawAnswer(to, item.Answer, new Rect(x, Top, width, height)); return; }
             var facts = new[]
             {
                 ("Loại", item.Kind == FoundKind.App || item.Kind == FoundKind.Folder ? Title(item.Kind) : TypeOf(item) + " · " + Size(item.Size)),
                 ("Sửa lúc", item.Modified is DateTime date ? date.ToLocalTime().ToString("HH:mm dd/MM/yyyy") : ""), ("Nằm ở", Place(item))
             }.Where(f => f.Item2.Length > 0).ToList();
-            var stage = new Rect(x, Top, width, Math.Max(40, height - 30 - factHeight * facts.Count - snippetHeight - buttonsHeight));
+            var stage = new Rect(x, Top, width, Math.Max(40, height - 30 - FactHeight * facts.Count - snippetHeight - buttonsHeight));
             if (Glance(item) is string start) DrawText(to, start, stage); else Picture(to, item, 512, stage);
             var y = stage.Bottom + 5;
             to.DrawText(Write(item.Name, 14.5, theme.Text, width, true), new Point(x, y));
             y += 25;
             if (item.Snippet != null) { to.DrawText(Write(item.Snippet, 12, width, 2), new Point(x, y)); y += snippetHeight; }
+            DrawFacts(to, facts, x, y, width);
+            var open = Pill(to, "Mở  Enter", x + width, Top + height - 14, true, () => Open(false));
+            if (!item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) Pill(to, "Hiện trong thư mục  Ctrl Enter", open.X - 8, Top + height - 14, false, () => Open(true));
+        }
+
+        private const double FactHeight = 22;
+
+        private void DrawFacts(DrawingContext to, IEnumerable<(string, string)> facts, double x, double y, double width)
+        {
             foreach (var (label, value) in facts)
             {
                 to.DrawRectangle(Theme.Solid(Theme.Fade(theme.Accent, 0.18)), null, new Rect(x, y, width, 1));
@@ -296,10 +326,30 @@ namespace AmysTab
                 to.DrawText(name, new Point(x, y + 3));
                 var left = Math.Ceiling(name.Width) + 14;
                 to.DrawText(Write(value, 12, theme.Text, width - left, false, TextAlignment.Right), new Point(x + left, y + 3));
-                y += factHeight;
+                y += FactHeight;
             }
-            var open = Pill(to, "Mở  Enter", x + width, Top + height - 14, true, () => Open(false));
-            if (!item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) Pill(to, "Hiện trong thư mục  Ctrl Enter", open.X - 8, Top + height - 14, false, () => Open(true));
+        }
+
+        private void DrawIcon(DrawingContext to, string icon, Rect place)
+        {
+            var text = Write(icon, place.Height * 0.78, Label, place.Width * 2);
+            to.DrawText(text, new Point(place.X + (place.Width - text.Width) / 2, place.Y + (place.Height - text.Height) / 2));
+        }
+
+        /// <summary>The answer as large as it fits, over what it was made from.</summary>
+        private void DrawAnswer(DrawingContext to, QuickAnswer answer, Rect area)
+        {
+            var stage = new Rect(area.X, area.Y, area.Width, Math.Max(40, area.Height - 42 - FactHeight * answer.Facts.Length));
+            Fill(to, theme.Card, stage, 10);
+            var room = stage.Width - 28;
+            var size = Math.Max(13, Math.Min(30, 30 * room / Write(answer.Title, 30, Label, 5000, true).Width));
+            // a low one has no room for the picture
+            double side = stage.Height < 130 ? 0 : Math.Min(44, stage.Height * 0.36), middle = stage.Y + stage.Height / 2 + side / 2;
+            if (side > 0) DrawIcon(to, answer.Icon, new Rect(stage.X + (stage.Width - side) / 2, middle - size * 0.7 - side - 6, side, side));
+            to.DrawText(Write(answer.Title, size, Label, room, true, TextAlignment.Center), new Point(stage.X + 14, middle - size * 0.7));
+            to.DrawText(Write(answer.Subtitle, 12.5, theme.SecondaryText, room, false, TextAlignment.Center), new Point(stage.X + 14, middle + size * 0.8));
+            DrawFacts(to, answer.Facts, area.X, stage.Bottom + 5, area.Width);
+            Pill(to, QuickAnswers.Shared.Text(answer.Command.Length > 0 ? "run" : "copy") + "  Enter", area.Right, area.Bottom - 14, true, () => Open(false));
         }
 
         private static string TypeOf(FoundItem item)

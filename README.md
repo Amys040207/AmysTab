@@ -11,6 +11,19 @@
 
 </div>
 
+**AmysTab** thay bảng chuyển cửa sổ có sẵn trên Mac và Windows. Bạn thấy rõ từng cửa sổ đang mở, gõ vài chữ là tìm ra file, làm được phép tính hay tắt wifi ngay tại chỗ. Trên bảng có hai bé cún hoặc mèo ngồi cùng bạn, khuya thì mặc đồ ngủ, bạn làm lâu thì nhắc nghỉ. App miễn phí.
+
+| | |
+|:--|:--|
+| 🪟 **[Chuyển cửa sổ](#keep)** | Xem trước từng cửa sổ, kéo để sắp xếp, kéo ra ngoài để đóng |
+| 🧩 **[Xếp màn hình](#split)** | Chia đôi, chia 3, chia 4, mở lại cả nhóm bằng một cú bấm |
+| 🔎 **[Tìm mọi thứ](#search)** | App, file, ảnh, cả chữ nằm bên trong tài liệu và ảnh |
+| ⚡ **[Gõ là làm](#quick)** | Tính toán, đổi tiền, tắt wifi, khoá máy ngay trong ô tìm kiếm |
+| 🐶 **[Hai bé biết quan tâm](#pets)** | Mặc đồ ngủ khi khuya, nhắc uống nước, xỉu khi pin yếu |
+| 👗 **[Tủ đồ và Khoe đồ](#wardrobe)** | Hơn 170 món, 12 phông nền để chụp ảnh gửi bạn bè |
+
+<a name="search"></a>
+
 ## 🔎 Một ô tìm được mọi thứ
 
 <img src="docs/images/search.svg" width="100%" alt="Mở bảng, bấm ô tìm kiếm rồi gõ. Cửa sổ đang mở và app, file, ảnh trong máy hiện thành hai nhóm, bấm vào là mở"/>
@@ -19,6 +32,22 @@ Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra.
 
 - **Ra đúng thứ cần:** gõ `abc` thì ra `abc.vim`, không lẫn những file có tên dài ngoằng tình cờ chứa mấy chữ đó.
 - **Xem trước ngay trong bảng:** ảnh thì hiện ảnh, file chữ và code thì hiện mấy dòng đầu, kèm loại file, dung lượng, ngày sửa, chỗ lưu.
+
+<a name="quick"></a>
+
+### ⚡ Gõ là làm luôn
+
+Ô tìm kiếm còn biết tính, đổi tiền và nghe lời:
+
+| Gõ | Được |
+|:--|:--|
+| `25*4`, `200+10%`, `1tr5*2` | Kết quả hiện ngay, bấm Enter để chép |
+| `100 usd`, `500k sang usd`, `20 bảng anh to yên` | Số tiền đã đổi theo tỷ giá trong ngày |
+| `tắt wifi`, `bật wifi`, `tắt tiếng`, `bật tiếng` | Làm luôn |
+| `chế độ tối`, `chế độ sáng` | Đổi giao diện cả máy |
+| `khoá máy`, `cho máy ngủ`, `tắt màn hình` | Làm luôn |
+
+Có dấu hay không dấu đều được. Tỷ giá lấy từ [exchangerate-api.com](https://www.exchangerate-api.com), mỗi ngày một lần. App tải cả bảng tỷ giá về rồi tự tính trên máy, thứ bạn gõ không gửi đi đâu.
 
 ### ✨ Tìm sâu: quên tên file vẫn tìm ra
 
@@ -44,11 +73,15 @@ Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
 Trên Mac, lần đầu tìm file máy sẽ hỏi cho AmysTab xem Màn hình nền, Tài liệu, Tải về. Bấm **Cho phép** thì mới tìm được file trong đó. Trên Windows, chữ trong ảnh đọc được nhưng có thể thiếu dấu tiếng Việt, nên gõ không dấu vẫn ra.
 </details>
 
+<a name="keep"></a>
+
 ## 📌 Muốn bảng ở lại?
 
 <img src="docs/images/keep.svg" width="100%" alt="Bấm khung nhỏ dưới các cửa sổ hoặc chỗ trống trong bảng để giữ bảng mở"/>
 
 Bấm một cửa sổ để vào, bấm **Esc** hoặc bấm ra ngoài để đóng.
+
+<a name="split"></a>
 
 ## 🪟 Chia đôi màn hình thì gom thành một nhóm
 
@@ -68,12 +101,21 @@ Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn 
 
 Kéo hẳn **ra ngoài bảng** rồi thả thì cửa sổ đó đóng lại. Đổi ý thì kéo vào trong, hoặc bấm **Esc**.
 
+<a name="pets"></a>
+
 ## 🐶 Hai bé biết buồn vui
 
 <img src="docs/images/moods.svg" width="100%" alt="Tám biểu cảm của cún"/>
 
+- **Khuya rồi:** từ 11 giờ đêm hai bé tự mặc đồ ngủ.
+- **Dùng máy cả tiếng chưa nghỉ:** bé nhắc uống nước, nhìn xa hoặc vươn vai. Bận thì bấm để bé nhắc lại sau.
+- **Pin còn 20%:** bé xỉu, cắm sạc là tỉnh lại.
 - Bảng cao sát mép màn hình thì hai bé tự nhảy sang đứng **hai bên bảng**.
-- Cửa sổ nào cả ngày không đụng tới, bé hỏi bạn có muốn **đóng bớt** không. Bạn bấm thì mới đóng. Không thích thì tắt trong Cài đặt.
+- Cửa sổ nào cả ngày không đụng tới, bé hỏi bạn có muốn **đóng bớt** không. Bạn bấm thì mới đóng.
+
+Không thích điều nào thì tắt điều đó trong **Cài đặt > Bé cưng**.
+
+<a name="wardrobe"></a>
 
 ## 👗 Tủ đồ cho hai bé
 
@@ -89,6 +131,12 @@ Vào **Cài đặt > Bé cưng** để mặc đồ cho từng bé:
 | 👒 **Icon cũng mặc đồ** | Icon trên thanh menu (Mac) hoặc cạnh đồng hồ (Windows) mặc giống bé bạn chọn |
 | 🎁 **Món đặc biệt** | Cún mở thêm món mới theo số ngày ở bên bạn, mèo thì mở sẵn hết |
 | 🎄 **Ngày lễ** | Tết, Trung thu, Noel hai bé tự thay đồ |
+
+### 📸 Khoe đồ
+
+<img src="docs/images/cards.webp" width="100%" alt="Tám tấm thẻ Khoe đồ: cầu vồng, hoa anh đào, biển, đêm trăng, tuyết, tiệc tùng, vũ trụ, ngày Tết"/>
+
+Bấm **Khoe đồ** trong **Cài đặt > Bé cưng**, chọn một trong 12 phông nền là có tấm ảnh hai bé kèm tên. Chép hoặc lưu lại rồi gửi bạn bè.
 
 ## 🎨 Đổi màu theo ý bạn
 

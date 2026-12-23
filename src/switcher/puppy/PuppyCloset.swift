@@ -24,10 +24,21 @@ enum PuppyCloset {
         return string("puppyHolidaySkipped" + side(onLeft)) == skipMark(holiday) ? nil : holiday
     }
 
+    /// From 11 in the evening to 5 in the morning. The night belongs to the day it started on.
+    static func night(_ date: Date = Date()) -> String? {
+        let hour = Calendar.current.component(.hour, from: date)
+        return hour >= 23 ? day(date) : hour < 5 ? day(date.addingTimeInterval(-6 * 3600)) : nil
+    }
+
+    static func isInPajamas(onLeft: Bool) -> Bool {
+        guard string("puppyNights") == "true", holiday(onLeft: onLeft) == nil, let night = night() else { return false }
+        return string("puppyNightSkipped" + side(onLeft)) != night
+    }
+
     static func outfit(onLeft: Bool) -> [String] {
         let chosen = string("puppyOutfit" + side(onLeft)).split(separator: ",").map(String.init).filter { id in Wardrobe.shared.item(id).map { isUnlocked($0.day) } ?? false }
-        guard let holiday = holiday(onLeft: onLeft) else { return chosen }
-        return holiday.items + chosen.filter { Wardrobe.shared.item($0)?.slot == .fur }
+        guard let items = holiday(onLeft: onLeft)?.items ?? (isInPajamas(onLeft: onLeft) ? Wardrobe.shared.pajamas : nil) else { return chosen }
+        return items + chosen.filter { Wardrobe.shared.item($0)?.slot == .fur }
     }
 
     /// Puts it on, or takes it off when it was on.
@@ -55,9 +66,10 @@ enum PuppyCloset {
 
     static func takeAllOff(onLeft: Bool) { save([], onLeft: onLeft) }
 
-    /// A choice made on a holiday is kept: that puppy no longer dresses up by itself until the next one.
+    /// A choice made on a holiday or at night is kept: that puppy no longer dresses up by itself until the next one.
     private static func save(_ outfit: [String], onLeft: Bool) {
         if let holiday = holiday(onLeft: onLeft) { Preferences.set("puppyHolidaySkipped" + side(onLeft), skipMark(holiday)) }
+        else if isInPajamas(onLeft: onLeft) { Preferences.set("puppyNightSkipped" + side(onLeft), night()!) }
         Preferences.set("puppyOutfit" + side(onLeft), outfit.joined(separator: ","))
     }
 

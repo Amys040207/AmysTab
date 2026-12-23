@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using AmysTab.Core;
@@ -389,8 +390,9 @@ namespace AmysTab
             pets.Margin = new Thickness(0, 0, 0, 12);
             page.Children.Add(pets);
             Card(PuppyStory(outfit), Items(outfit));
-            Card(Row(texts.Text("tray"), Choice(new[] { texts.Text("left"), texts.Text("right"), texts.Text("plain") }, settings.TrayPet == 1 ? 0 : settings.TrayPet == 0 ? 1 : 2, i => settings.TrayPet = i == 2 ? -1 : 1 - i)), Row(texts.Text("holidays"), Toggle(closet.Holidays, on => { closet.Holidays = on; DressPuppy(); })), Row(texts.Text("tidies"), Toggle(closet.Tidies, on => closet.Tidies = on)));
-            page.Children.Add(new TextBlock { Text = texts.Text("tidiesAbout"), FontSize = 13, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 0) });
+            Card(Row(texts.Text("tray"), Choice(new[] { texts.Text("left"), texts.Text("right"), texts.Text("plain") }, settings.TrayPet == 1 ? 0 : settings.TrayPet == 0 ? 1 : 2, i => settings.TrayPet = i == 2 ? -1 : 1 - i)), Row(texts.Text("holidays"), Toggle(closet.Holidays, on => { closet.Holidays = on; DressPuppy(); })),
+                Row(texts.Text("nights"), Toggle(closet.Nights, on => { closet.Nights = on; DressPuppy(); })), Row(texts.Text("cares"), Toggle(closet.Cares, on => closet.Cares = on)), Row(texts.Text("tidies"), Toggle(closet.Tidies, on => closet.Tidies = on)));
+            page.Children.Add(new TextBlock { Text = texts.Text("caresAbout") + " " + texts.Text("tidiesAbout"), FontSize = 13, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 0) });
         }
 
         private void Dress(System.Action change) { Change(() => { change(); DressPuppy(); }); model.Hop(0); }
@@ -437,9 +439,11 @@ namespace AmysTab
             named.Child = new Grid { Children = { hint, name } };
             var about = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { named, Line(texts.Level(today) + " · " + texts.Text("days", today, $"{open}/{specials.Count}")), bar, Line(next == null ? texts.Text("all") : texts.Text("next", next.Name, next.Day)) } };
             if (closet.Holiday(side, Closet.Today) != null) about.Children.Add(Line(texts.Text("holidayNow")));
+            else if (closet.IsInPajamas(side, Closet.Today)) about.Children.Add(Line(texts.Text("nightNow")));
             var bare = Button(texts.Text("bare"), () => Dress(() => closet.TakeAllOff(side, Closet.Today)));
-            bare.Margin = new Thickness(10, 0, 0, 0);
-            about.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { Choice(new[] { texts.Text("left"), texts.Text("right") }, 1 - side, i => side = 1 - i), bare } });
+            var show = Button(texts.Text("show"), ShowCard);
+            bare.Margin = show.Margin = new Thickness(8, 0, 0, 0);
+            about.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { Choice(new[] { texts.Text("left"), texts.Text("right") }, 1 - side, i => side = 1 - i), bare, show } });
             var turners = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
             foreach (var slot in new[] { Slot.Toy, Slot.Back }.Where(s => outfit.Any(o => texts.Find(o) is Wardrobe.Item item && item.Slot == s && item.Turns)))
             {
@@ -450,6 +454,42 @@ namespace AmysTab
             about.Children.Add(turners);
             row.Children.Add(about);
             return row;
+        }
+
+        /// <summary>The card with both pets, and what can be done with it.</summary>
+        private void ShowCard()
+        {
+            var texts = Wardrobe.Shared;
+            var scenes = CardScenes.Shared.Scenes;
+            BitmapSource card = null!;
+            var picture = new Image { Width = 340 };
+            var choices = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Margin = new Thickness(-3, 9, -3, 0), Width = 346 };
+            void Choose(int index)
+            {
+                picture.Source = card = PetCard.Draw(settings.Closet, scenes[index]);
+                for (var i = 0; i < choices.Children.Count; i++) ((Border)choices.Children[i]).BorderBrush = i == index ? accent : Brushes.Transparent;
+            }
+            for (var i = 0; i < scenes.Count; i++)
+            {
+                var index = i;
+                var choice = new Border { Height = 50, Margin = new Thickness(2), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(3), Cursor = Cursors.Hand, ToolTip = scenes[i].Name, Background = new ImageBrush(PetCard.Thumbnail(scenes[i], 108)) { Stretch = Stretch.UniformToFill } };
+                choice.MouseLeftButtonUp += (s, e) => Choose(index);
+                choices.Children.Add(choice);
+            }
+            Choose(settings.Closet.Days % scenes.Count);
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            var dialog = new Window { Title = texts.Text("show"), Owner = this, Icon = Icon, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Brushes.White, FontFamily = FontFamily };
+            var copy = Button(texts.Text("cardCopy"), () => { try { Clipboard.SetImage(card); dialog.Close(); } catch (System.Runtime.InteropServices.COMException) { System.Media.SystemSounds.Beep.Play(); } });
+            var save = Button(texts.Text("cardSave"), () =>
+            {
+                var ask = new Microsoft.Win32.SaveFileDialog { FileName = PetCard.FileName(settings.Closet), Filter = "PNG|*.png" };
+                if (ask.ShowDialog(dialog) != true) return;
+                try { PetCard.Save(card, ask.FileName); dialog.Close(); } catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException) { MessageBox.Show(dialog, e.Message, "AmysTab"); }
+            });
+            save.Margin = new Thickness(8, 0, 0, 0);
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0), Children = { copy, save } };
+            dialog.Content = new StackPanel { Margin = new Thickness(16), Children = { picture, choices, buttons } };
+            dialog.ShowDialog();
         }
 
         private UIElement Items(string[] outfit)

@@ -31,6 +31,10 @@ class Preferences {
             "pet": "dog",
             "puppyTidies": "true",
             "puppyHolidays": "true",
+            "puppyNights": "true",
+            "puppyNightSkippedRight": "",
+            "puppyNightSkippedLeft": "",
+            "puppyCares": "true",
             "puppyDays": "0",
             "puppyLastDay": "",
             "puppyOutfitRight": "",
@@ -137,6 +141,7 @@ class Preferences {
     static var hideSpaceNumberLabels: Bool { CachedUserDefaults.bool("hideSpaceNumberLabels") }
     static var hideStatusIcons: Bool { CachedUserDefaults.bool("hideStatusIcons") }
     static var puppyShown: Bool { CachedUserDefaults.bool("puppyShown") }
+    static var puppyCares: Bool { CachedUserDefaults.bool("puppyCares") }
     static var puppyTidies: Bool { CachedUserDefaults.bool("puppyTidies") }
     static var searchDeep: Bool { CachedUserDefaults.bool("searchDeep") }
     static var searchFilesFirst: Bool { CachedUserDefaults.bool("searchFilesFirst") }

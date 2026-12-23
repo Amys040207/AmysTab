@@ -11,6 +11,7 @@ They live in their own click-through windows, so they cover no tile and never ta
 - When the switcher is too narrow for both, only the right one shows
 
 ## Mood when the switcher opens (first match wins)
+- On battery with 20% or less: weak. Crossed eyes and an empty battery over the head, until it is plugged in
 - No window to show: curious
 - At least 3 fewer windows than last time: love, for tidying up
 - 15 windows or more: sad
@@ -23,11 +24,14 @@ They live in their own click-through windows, so they cover no tile and never ta
 - 5 moves within 1.5s: excited
 - A click between the tiles, which keeps the switcher open: playful, with one hop
 - 1.2s after the last move: back to the mood it had when the switcher opened
-- 5s without any move: asleep, until the next move
+- 5s without any move: asleep, until the next move. A weak puppy stays weak
 
 ## Speech bubble
 - It appears beside the right puppy, or over its head when it stands beside the switcher, 0.7s after the switcher opens, so a quick switch never sees it
-- News about the wardrobe comes first (see `WardrobeSpecs.md`)
+- First comes the battery: once at 20%, once more at 10%, and once when it is plugged in after that
+- Then news about the wardrobe (see `WardrobeSpecs.md`)
+- Then a break: after an hour without one it suggests water, looking far away or stretching. "Later" asks again after 15 minutes. Only a screen that was dark or locked for 5 minutes counts as a break: someone who writes for an hour without switching needs it most. Nothing watches the keyboard or the mouse
+- One switch in Settings turns off the battery and the breaks
 - Otherwise the puppy may ask about one window that nobody used for 24 hours: "Close it" closes it like its close button would, so an app with unsaved work still asks. "Keep it" is remembered for as long as that window exists
 - It asks at most once every 4 hours, and never closes anything by itself. A switch in Settings turns it off
 - What was used when is only known since the app started

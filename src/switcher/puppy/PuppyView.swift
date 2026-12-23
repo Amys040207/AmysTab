@@ -11,6 +11,7 @@ class PuppyView: NSView {
     private static let pink = NSColor(red: 1, green: 0.5, blue: 0.6, alpha: 1).cgColor
     private static let blush = NSColor(red: 1, green: 0.62, blue: 0.69, alpha: 0.75).cgColor
     private static let tearColor = NSColor(red: 0.45, green: 0.75, blue: 1, alpha: 1).cgColor
+    private static let red = NSColor(red: 0.95, green: 0.3, blue: 0.35, alpha: 1).cgColor
     private static let gold = NSColor(red: 1, green: 0.8, blue: 0.25, alpha: 1).cgColor
     private static let eyeCenters = [CGPoint(x: 60, y: 66), CGPoint(x: 90, y: 66)]
     private let dog = PuppyView.group(CGPoint(x: 75, y: edgeY))
@@ -395,13 +396,13 @@ class PuppyView: NSView {
         poseEyes(mood)
         poseMouth(mood)
         poseBrows(mood)
-        let earAngle: CGFloat = [.excited: -0.35, .playful: -0.15, .sad: 0.22, .sleeping: 0.12, .sleepy: 0.1][mood] ?? 0
+        let earAngle: CGFloat = [.excited: -0.35, .playful: -0.15, .sad: 0.22, .weak: 0.26, .sleeping: 0.12, .sleepy: 0.1][mood] ?? 0
         ears[0].transform = CATransform3DMakeRotation(earAngle, 0, 0, 1)
         ears[1].transform = CATransform3DMakeRotation(-earAngle, 0, 0, 1)
-        let tailAngle: CGFloat = [.sad: -0.95, .sleeping: -0.7, .sleepy: -0.4][mood] ?? 0
+        let tailAngle: CGFloat = [.sad: -0.95, .weak: -0.95, .sleeping: -0.7, .sleepy: -0.4][mood] ?? 0
         tail.transform = CATransform3DMakeRotation(tailAngle, 0, 0, 1)
-        let drop: CGFloat = [.sleeping: -7, .sad: -3, .sleepy: -2][mood] ?? 0
-        let tilt: CGFloat = [.curious: 0.2, .sleeping: 0.1][mood] ?? 0
+        let drop: CGFloat = [.sleeping: -7, .weak: -6, .sad: -3, .sleepy: -2][mood] ?? 0
+        let tilt: CGFloat = [.curious: 0.2, .weak: 0.14, .sleeping: 0.1][mood] ?? 0
         head.transform = CATransform3DRotate(CATransform3DMakeTranslation(0, drop, 0), tilt, 0, 0, 1)
     }
 
@@ -420,6 +421,9 @@ class PuppyView: NSView {
             case .sleeping:
                 eyes[i].path = arc(c, up: false)
                 stroke(eyes[i], Self.ink, 2.6)
+            case .weak:
+                eyes[i].path = cross(c)
+                stroke(eyes[i], Self.ink, 2.8)
             case .sleepy:
                 eyes[i].path = halfEye(c)
                 fill(eyes[i], Self.ink)
@@ -458,6 +462,15 @@ class PuppyView: NSView {
         }
     }
 
+    private func cross(_ c: CGPoint) -> CGPath {
+        Self.path {
+            for up in [CGFloat(4.6), -4.6] {
+                $0.move(to: CGPoint(x: c.x - 4.6, y: c.y - up))
+                $0.addLine(to: CGPoint(x: c.x + 4.6, y: c.y + up))
+            }
+        }
+    }
+
     private func heart(_ c: CGPoint, _ r: CGFloat) -> CGPath {
         Self.path {
             $0.move(to: CGPoint(x: c.x, y: c.y - r))
@@ -474,6 +487,11 @@ class PuppyView: NSView {
             mouth.path = Self.path {
                 $0.move(to: CGPoint(x: 69, y: 43))
                 $0.addQuadCurve(to: CGPoint(x: 81, y: 43), control: CGPoint(x: 75, y: 50))
+            }
+        case .weak:
+            mouth.path = Self.path {
+                $0.move(to: CGPoint(x: 66, y: 46))
+                for (x, y) in [(CGFloat(72), CGFloat(50)), (78, 42), (84, 46)] { $0.addQuadCurve(to: CGPoint(x: x, y: 46), control: CGPoint(x: x - 3, y: y)) }
             }
         case .sleepy:
             mouth.path = Self.oval(75, 45, 3.6, 4.2)
@@ -580,6 +598,9 @@ class PuppyView: NSView {
         case .sleepy:
             loop(head, "transform.translation.y", [0, -6, -6, 0, 0], [0, 0.45, 0.55, 0.65, 1], 2.6)
             loop(mouth, "transform.scale", [0.6, 1.7, 1.7, 0.6, 0.6], [0, 0.3, 0.45, 0.6, 1], 2.6)
+        case .weak:
+            breathe(3.6)
+            sway(head, 0.05, 3.6)
         case .sleeping:
             breathe(3)
             loop(head, "transform.translation.y", [0, 1.6, 0], [0, 0.5, 1], 3)
@@ -612,6 +633,7 @@ class PuppyView: NSView {
         case .love: addRising([heart(.zero, 6), heart(.zero, 4.5), heart(.zero, 5.5)], Self.pink, [30, 118, 106], animated)
         case .excited: addSparkles(animated)
         case .sad: addTear(animated)
+        case .weak: addEmptyBattery(animated)
         case .happy, .playful, .sleepy: break
         }
     }
@@ -679,6 +701,20 @@ class PuppyView: NSView {
                 $0.addQuadCurve(to: point, control: .zero)
             }
         }
+    }
+
+    private func addEmptyBattery(_ animated: Bool) {
+        let battery = CALayer()
+        let shell = CAShapeLayer(), knob = Self.filled(Self.rounded(CGRect(x: 24.5, y: 4, width: 3, height: 6), 1.2), Self.ink), rest = Self.filled(Self.rounded(CGRect(x: 2.6, y: 2.6, width: 5, height: 8.8), 1.6), Self.red)
+        shell.path = Self.rounded(CGRect(x: 0, y: 0, width: 24, height: 14), 4)
+        stroke(shell, Self.ink, 2.2)
+        shell.fillColor = NSColor.white.cgColor
+        [shell, knob, rest].forEach { battery.addSublayer($0) }
+        battery.position = CGPoint(x: 112, y: 100)
+        effects.addSublayer(battery)
+        guard animated else { return }
+        loop(battery, "transform.translation.y", [0, 4, 0], [0, 0.5, 1], 1.8)
+        loop(rest, "opacity", [0, 0, -0.85, 0], [0, 0.4, 0.7, 1], 1.2)
     }
 
     private func addTear(_ animated: Bool) {

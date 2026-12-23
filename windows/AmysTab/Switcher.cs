@@ -859,6 +859,11 @@ namespace AmysTab
         private readonly Settings settings;
         private readonly PuppyBubble bubble;
         private readonly IdleWindows idle = new IdleWindows();
+        private readonly RestClock rest = new RestClock(Minutes);
+        private readonly BatteryWatch batteryWatch = new BatteryWatch();
+        private readonly Random random = new Random();
+        private (BatteryNews news, int percent) batteryNews;
+        private static double Minutes => DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerMinute;
         private readonly DispatcherTimer talk = new DispatcherTimer(), thanks = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
         private Wardrobe.Item? news;
         private List<AppWindow> shown = new List<AppWindow>();
@@ -879,8 +884,28 @@ namespace AmysTab
             thanks.Tick += (s, e) => { thanks.Stop(); if (!bubble.HasAnswers) bubble.Dismiss(); };
             right = new PuppyWindow(above, false);
             left = new PuppyWindow(above, true);
-            mood.Tick += (s, e) => { mood.Stop(); Show(next); if (next != Mood.Sleeping) Schedule(Mood.Sleeping, Moods.FallAsleepDelay); };
+            mood.Tick += (s, e) => { mood.Stop(); Show(next); if (next != Mood.Sleeping) ScheduleSleep(); };
+            var handle = new System.Windows.Interop.WindowInteropHelper(above).EnsureHandle();
+            Native.WatchDisplay(handle);
+            System.Windows.Interop.HwndSource.FromHwnd(handle)!.AddHook((IntPtr window, int message, IntPtr w, IntPtr l, ref bool isDone) =>
+            {
+                if (Native.DisplayIsOn(message, w, l) is bool isOn) { if (isOn) rest.CameBack(Minutes); else rest.Left(Minutes); }
+                return IntPtr.Zero;
+            });
+            // these come on a thread of their own
+            void Break(bool isAway) => above.Dispatcher.BeginInvoke(new System.Action(() => { if (isAway) rest.Left(Minutes); else rest.CameBack(Minutes); }));
+            Microsoft.Win32.SystemEvents.SessionSwitch += (s, e) =>
+            {
+                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) Break(true); else if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) Break(false);
+            };
+            Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) =>
+            {
+                if (e.Mode == Microsoft.Win32.PowerModes.Suspend) Break(true); else if (e.Mode == Microsoft.Win32.PowerModes.Resume) Break(false);
+            };
         }
+
+        /// <summary>Out of power is worse than tired.</summary>
+        private void ScheduleSleep() { if (resting != Mood.Weak) Schedule(Mood.Sleeping, Moods.FallAsleepDelay); }
 
         private void Dress()
         {
@@ -891,17 +916,31 @@ namespace AmysTab
         private void SpeakUp()
         {
             if (!isOut || System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed) return;
+            if (batteryNews.news != BatteryNews.None) { TellBattery(); return; }
             if (news is Wardrobe.Item item) { news = null; TellNews(item); return; }
+            if (settings.Closet.Cares && rest.ShouldAsk(Minutes)) { SuggestBreak(); return; }
             if (!settings.Closet.Tidies || !(idle.Pick(shown.Select(w => w.Handle.ToInt64()), Hours) is long id)) return;
             AskToClose(shown.First(w => w.Handle.ToInt64() == id));
         }
+
+        private void TellBattery()
+        {
+            var (what, percent) = batteryNews;
+            batteryNews = (BatteryNews.None, 0);
+            if (what == BatteryNews.Low) Say(Mood.Weak, Wardrobe.Shared.Text("batteryLow", percent), (Wardrobe.Shared.Text("okay"), bubble.Dismiss)); else Thank("charged");
+        }
+
+        private void SuggestBreak() => Say(Mood.Curious, Wardrobe.Shared.Text(new[] { "restWater", "restEyes", "restStretch" }[random.Next(3)]),
+            (Wardrobe.Shared.Text("restNow"), () => Thank("restThanks")), (Wardrobe.Shared.Text("restLater"), () => { rest.AskLater(Minutes); bubble.Dismiss(); }));
+
+        private void Thank(string text) { Say(Mood.Love, Wardrobe.Shared.Text(text)); thanks.Start(); }
 
         private void TellNews(Wardrobe.Item item) => Say(Mood.Love, Wardrobe.Shared.Text("news", item.Name),
             (Wardrobe.Shared.Text("try"), () => { settings.Closet.Wear(0, item.Id, Closet.Today); settings.Save(false); Dress(); bubble.Dismiss(); Cheer(Mood.Excited); }),
             (Wardrobe.Shared.Text("later"), bubble.Dismiss));
 
         private void AskToClose(AppWindow window) => Say(Mood.Curious, Wardrobe.Shared.Text("ask", window.Title.Length > 40 ? window.Title.Substring(0, 39) + "…" : window.Title),
-            (Wardrobe.Shared.Text("close"), () => { WindowList.Close(window); Say(Mood.Love, Wardrobe.Shared.Text("thanks")); thanks.Start(); }),
+            (Wardrobe.Shared.Text("close"), () => { WindowList.Close(window); Thank("thanks"); }),
             (Wardrobe.Shared.Text("keep"), () => { idle.Keep(window.Handle.ToInt64()); bubble.Dismiss(); }));
 
         private void Say(Mood feeling, string text, params (string, System.Action)[] answers)
@@ -921,7 +960,10 @@ namespace AmysTab
             talk.Start();
             var windows = open.Count;
             var now = Now;
-            resting = Moods.OnSummon(windows, previousWindows, lastSummon is double last ? now - last : (double?)null, DateTime.Now.Hour);
+            var battery = settings.Closet.Cares ? Native.Battery : null;
+            var told = batteryWatch.Note(battery);
+            if (told != BatteryNews.None) batteryNews = (told, battery!.Value.percent);
+            resting = Moods.OnSummon(windows, previousWindows, lastSummon is double last ? now - last : (double?)null, DateTime.Now.Hour, BatteryWatch.IsWeak(battery));
             previousWindows = windows;
             lastSummon = now;
             moves.Clear();
@@ -929,7 +971,7 @@ namespace AmysTab
             Show(resting);
             Follow(switcher, screen, null);
             if (resting == Mood.Happy) { right.Puppy.Hop(0); left.Puppy.Hop(0); }
-            Schedule(Mood.Sleeping, Moods.FallAsleepDelay);
+            ScheduleSleep();
         }
 
         public void Follow(Box switcher, Screen screen, Box? picker)

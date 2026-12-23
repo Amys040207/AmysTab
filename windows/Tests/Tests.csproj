@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../AmysTab/Core/*.cs" LinkBase="Core" />
+    <EmbeddedResource Include="../../resources/puppy/cards.txt" LogicalName="cards.txt" />
+    <EmbeddedResource Include="../../resources/quick-answers.txt" LogicalName="quick-answers.txt" />
     <EmbeddedResource Include="../../resources/puppy/wardrobe.txt" LogicalName="wardrobe.txt" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.*" />

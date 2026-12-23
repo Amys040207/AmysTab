@@ -203,12 +203,13 @@ final class FileResultsView: NSView {
             box.fill()
             if isFocused { ink.accent.setStroke(); box.lineWidth = 1.8; box.stroke() }
         }
-        icon(item).draw(in: CGRect(x: row.minX + 9, y: row.midY - 14, width: 28, height: 28), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        if let answer = item.answer { drawEmoji(answer.icon, CGRect(x: row.minX + 9, y: row.midY - 14, width: 28, height: 28)) }
+        else { icon(item).draw(in: CGRect(x: row.minX + 9, y: row.midY - 14, width: 28, height: 28), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil) }
         let x = row.minX + 46, width = row.width - 58
         (item.name as NSString).draw(in: CGRect(x: x, y: row.minY + 5, width: width, height: 18), withAttributes: ink.line(13.5, .medium, ink.text, .byTruncatingMiddle))
         let under = CGRect(x: x, y: row.minY + 22, width: width, height: 15)
         if let snippet = item.snippet { return ink.text(snippet, 11, .byTruncatingTail).draw(in: under) }
-        (FileSearchResolver.shortFolder(item.path, home: Self.home) as NSString).draw(in: under, withAttributes: ink.line(11, .regular, ink.soft, .byTruncatingMiddle))
+        ((item.answer?.subtitle ?? FileSearchResolver.shortFolder(item.path, home: Self.home)) as NSString).draw(in: under, withAttributes: ink.line(11, .regular, ink.soft, .byTruncatingMiddle))
     }
 
     private func drawScroller(_ ink: Ink) {
@@ -222,12 +223,13 @@ final class FileResultsView: NSView {
 
     private func drawDetails(_ item: FoundItem, _ ink: Ink) {
         let area = CGRect(x: list.maxX + 18, y: list.minY, width: bounds.width - list.maxX - 34, height: list.height)
+        if let answer = item.answer { return drawAnswer(answer, area, ink) }
         let size = item.kind == .app || item.kind == .folder ? nil : item.size.map { Self.sizes.string(fromByteCount: $0) }
         let facts = [(NSLocalizedString("Kind", comment: "What sort of file it is, before e.g. PDF document"), [item.typeName, size].compactMap { $0 }.joined(separator: " · ")),
             (NSLocalizedString("Modified", comment: "Before the date a file was last changed"), item.modifiedAt.map { Self.dates.string(from: $0) } ?? ""),
             (NSLocalizedString("Where", comment: "Before the folder a file is in"), FileSearchResolver.shortFolder(item.path, home: Self.home))].filter { !$0.1.isEmpty }
-        let factHeight = CGFloat(22), buttonsHeight = CGFloat(36), snippetHeight = item.snippet == nil ? CGFloat(0) : 40
-        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, area.height - 30 - factHeight * CGFloat(facts.count) - snippetHeight - buttonsHeight))
+        let buttonsHeight = CGFloat(36), snippetHeight = item.snippet == nil ? CGFloat(0) : 40
+        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, area.height - 30 - Self.factHeight * CGFloat(facts.count) - snippetHeight - buttonsHeight))
         drawStage(item, stage, ink)
         askForPicture(item, CGSize(width: stage.width, height: 200))
         var y = stage.maxY + 6
@@ -237,19 +239,50 @@ final class FileResultsView: NSView {
             ink.text(snippet, 12, .byWordWrapping).draw(with: CGRect(x: area.minX, y: y, width: area.width, height: 34), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
             y += snippetHeight
         }
+        drawFacts(facts, area, y, ink)
+        let midY = area.maxY - 14
+        let open = ink.button(NSLocalizedString("Open", comment: "Opens the selected file") + "  ↩", right: area.maxX, midY: midY, filled: true)
+        let reveal = ink.button(NSLocalizedString("Show in Finder", comment: "") + "  ⌘↩", right: open.minX - 8, midY: midY, filled: false)
+        targets.append((open, .open))
+        targets.append((reveal, .reveal))
+    }
+
+    private static let factHeight = CGFloat(22)
+
+    private func drawFacts(_ facts: [(String, String)], _ area: CGRect, _ top: CGFloat, _ ink: Ink) {
+        var y = top
         for (label, value) in facts {
             ink.text.withAlphaComponent(0.1).setFill()
             CGRect(x: area.minX, y: y, width: area.width, height: 1).fill()
             let style = ink.line(12, .regular, ink.soft), width = ceil((label as NSString).size(withAttributes: style).width) + 14
             (label as NSString).draw(at: CGPoint(x: area.minX, y: y + 4), withAttributes: style)
             (value as NSString).draw(in: CGRect(x: area.minX + width, y: y + 4, width: area.width - width, height: 16), withAttributes: ink.line(12, .medium, ink.text, .byTruncatingMiddle, .right))
-            y += factHeight
+            y += Self.factHeight
         }
-        let midY = area.maxY - 14
-        let open = ink.button(NSLocalizedString("Open", comment: "Opens the selected file") + "  ↩", right: area.maxX, midY: midY, filled: true)
-        let reveal = ink.button(NSLocalizedString("Show in Finder", comment: "") + "  ⌘↩", right: open.minX - 8, midY: midY, filled: false)
-        targets.append((open, .open))
-        targets.append((reveal, .reveal))
+    }
+
+    private func drawEmoji(_ emoji: String, _ place: CGRect) {
+        let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: place.height * 0.78)], size = (emoji as NSString).size(withAttributes: style)
+        (emoji as NSString).draw(at: CGPoint(x: place.midX - size.width / 2, y: place.midY - size.height / 2), withAttributes: style)
+    }
+
+    /// The answer as large as it fits, over what it was made from.
+    private func drawAnswer(_ answer: QuickAnswer, _ area: CGRect, _ ink: Ink) {
+        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, area.height - 42 - Self.factHeight * CGFloat(answer.facts.count)))
+        ink.card.setFill()
+        NSBezierPath(roundedRect: stage, xRadius: 10, yRadius: 10).fill()
+        let text = answer.title as NSString, room = stage.width - 28
+        let wide = text.size(withAttributes: ink.line(30, .bold, ink.text)).width
+        let size = max(13, min(30, 30 * room / wide))
+        // a low one has no room for the picture
+        let side = stage.height < 130 ? 0 : min(44, stage.height * 0.36), middle = stage.midY + side / 2
+        if side > 0 { drawEmoji(answer.icon, CGRect(x: stage.midX - side / 2, y: middle - size * 0.7 - side - 6, width: side, height: side)) }
+        text.draw(in: CGRect(x: stage.minX + 14, y: middle - size * 0.65, width: room, height: size * 1.4), withAttributes: ink.line(size, .bold, ink.label, .byTruncatingTail, .center))
+        (answer.subtitle as NSString).draw(in: CGRect(x: stage.minX + 14, y: middle + size * 0.8, width: room, height: 18), withAttributes: ink.line(12.5, .medium, ink.soft, .byTruncatingMiddle, .center))
+        drawFacts(answer.facts.map { ($0.label, $0.value) }, area, stage.maxY + 6, ink)
+        var title = "run"
+        if case .copy = answer.act { title = "copy" }
+        targets.append((ink.button(QuickActions.answers.text(title) + "  ↩", right: area.maxX, midY: area.maxY - 14, filled: true), .open))
     }
 
     /// How the file starts when it is text, else its picture, else its icon.

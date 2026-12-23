@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [use, update]
+        part: [use, looks, update]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -28,6 +28,10 @@ jobs:
         name: Try it on screen
         shell: powershell
         run: windows/Tests/screen.ps1 -Exe out/AmysTab.exe -Out shots
+      - if: matrix.part == 'looks'
+        name: Try the looks and uninstall
+        shell: powershell
+        run: windows/Tests/screen.ps1 -Exe out/AmysTab.exe -Out shots -Second
       - if: matrix.part == 'update'
         name: Update an old version to the one on GitHub
         shell: powershell

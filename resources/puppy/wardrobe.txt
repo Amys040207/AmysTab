@@ -618,6 +618,15 @@ fill FFFFFF M43,78 L107,78 C112,78 112,56 104,55 L86,55 Q75,64 64,55 L46,55 C38,
 fill FF8A5C M46,75 L104,75 C108,75 108,59 102,58 L87,58 Q75,67 63,58 L48,58 C42,59 42,75 46,75 Z
 fill FFD75EAA M46,75 L74,75 L62,58 L48,58 C42,59 42,75 46,75 Z
 
+item hat nightcap 0 cute | Mũ ngủ ngôi sao | Starry nightcap
+fill 7FA0F0 M48,92 C50,112 62,124 80,125 C98,126 113,118 121,100 C122,96 117,95 114,98 C109,104 104,104 102,92 Z
+line 6384D8 1.6 M84,121 C97,119 107,111 112,102
+fill FFE08A M67,113 L69,108 L74,108 L70,105 L72,100 L67,103 L62,100 L64,105 L60,108 L65,108 Z
+oval FFE08A 88 111 2.4 2.4
+oval FFE08A 84 102 1.8 1.8
+fill FFFFFF M48,85 C40,85 40,97 48,97 C65,101 85,101 102,97 C110,97 110,85 102,85 C85,89 65,89 48,85 Z
+oval FFF3C4 119 97 7 7
+
 item glasses sleepmask 0 play | Bịt mắt ngủ | Sleep mask
 line 7F6BD6 4 M36,69 Q75,74 114,69
 fill A594F2 M44,76 C56,81 94,81 106,76 C111,64 104,54 92,54 C83,54 80,60 75,60 C70,60 67,54 58,54 C46,54 39,64 44,76 Z
@@ -1220,7 +1229,7 @@ set bees animals antennae,bee,beewings | Bé ong | Bee
 set dinos animals dinohood,dino | Bé khủng long | Dinosaur
 set student everyday cap,nerd,sweater,school,books | Đi học | School day
 set winter everyday beanie,bluescarf,sweater,coffee | Mùa đông | Winter
-set sleepy cute sleepmask,pajama | Đi ngủ | Bedtime
+set sleepy cute nightcap,pajama | Đi ngủ | Bedtime
 set princess cute tiara,dress,pearls,flower | Công chúa nhỏ | Little princess
 set summer play bucket,sun,lei,surf,watermelon | Đi biển | Beach day
 set skier play beanie,ski,bluescarf,hoodie | Trượt tuyết | Ski trip
@@ -1290,6 +1299,24 @@ text tray | Icon cạnh đồng hồ mặc giống | Icon by the clock dressed l
 text plain | Để như cũ | Plain
 text holidays | Tự mặc đồ vào ngày lễ | Dress up on holidays
 text holidayNow | Hôm nay bé tự mặc đồ lễ. Chọn món khác là đổi được ngay. | Dressed up for the holiday. Pick anything to change it.
+text nights | Khuya tự mặc đồ ngủ (23 giờ đến 5 giờ) | Pajamas at night (11 pm to 5 am)
+text nightNow | Khuya rồi nên bé mặc đồ ngủ. Chọn món khác là đổi được ngay. | It’s late, so it’s in pajamas. Pick anything to change that.
+text cares | Nhắc nghỉ mắt và sạc pin | Remind me to rest and to charge
+text caresAbout | Dùng máy liền một tiếng thì bé rủ nghỉ chút. Pin còn 20% thì bé xỉu. | After an hour without a break the {pet} suggests one. At 20% battery it faints.
+text restWater | Ngồi cả tiếng rồi đó, uống miếng nước nha? | You’ve been at it for an hour. How about some water?
+text restEyes | Nhìn ra xa 20 giây cho mắt nghỉ xíu nha? | Look at something far away for 20 seconds?
+text restStretch | Đứng dậy vươn vai với tớ hông? | Want to get up and stretch with me?
+text restNow | Đi liền | Good idea
+text restLater | Lát nữa | Later
+text restThanks | Giỏi quá trời luôn! | That’s the spirit!
+text batteryLow | Pin còn có {0}% à... cắm sạc giúp tớ với! | Only {0}% left... plug me in, please!
+text okay | Oki | Okay
+text charged | Có điện rồi, sống lại rồi nè! | Power! I’m alive again!
+text show | Khoe đồ | Show off
+text cardDays | Ngày thứ {0} bên nhau | Day {0} together
+text cardCopy | Chép ảnh | Copy
+text cardSave | Lưu ảnh | Save
+text cardShare | Chia sẻ | Share
 text tidies | Nhắc đóng cửa sổ lâu không dùng | Ask about windows left unused
 text tidiesAbout | Cửa sổ nào cả ngày chưa đụng tới thì bé {pet} hỏi. Bé không tự đóng. | The {pet} asks about a window unused for a whole day. It never closes one by itself.
 text ask | “{0}” cả ngày chưa dùng tới. Tớ đóng giúp nha? | “{0}” hasn’t been used all day. Shall I close it?

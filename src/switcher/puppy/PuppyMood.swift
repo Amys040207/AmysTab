@@ -9,6 +9,8 @@ enum PuppyMood: CaseIterable {
     case sad
     case sleepy
     case sleeping
+    /// The battery is nearly empty
+    case weak
 }
 
 /// Decides what the puppy feels. See `PuppySpecs.md`.
@@ -21,7 +23,8 @@ enum PuppyMoodResolver {
     static let playDuration: TimeInterval = 1.2
     static let fallAsleepDelay: TimeInterval = 5
 
-    static func onSummon(windowCount: Int, previousWindowCount: Int?, sinceLastSummon: TimeInterval?, hour: Int) -> PuppyMood {
+    static func onSummon(windowCount: Int, previousWindowCount: Int?, sinceLastSummon: TimeInterval?, hour: Int, isBatteryLow: Bool = false) -> PuppyMood {
+        if isBatteryLow { return .weak }
         if windowCount == 0 { return .curious }
         if let previousWindowCount, previousWindowCount - windowCount >= tidiedWindowCount { return .love }
         if windowCount >= crowdedWindowCount { return .sad }

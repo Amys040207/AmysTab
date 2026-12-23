@@ -61,10 +61,12 @@ namespace AmysTab
             settings.IsCat = Word("pet") == "cat";
             closet.Holidays = Flag("holidays", true);
             closet.Tidies = Flag("tidies", true);
+            closet.Nights = Flag("nights", true);
+            closet.Cares = Flag("cares", true);
             if (int.TryParse(Word("trayPet"), out var trayPet)) settings.TrayPet = trayPet;
             closet.LastDay = Word("lastDay");
             int.TryParse(Word("days"), out closet.Days);
-            for (var i = 0; i < 2; i++) { closet.Chosen[i] = Word("outfit" + i); closet.Skipped[i] = Word("holidaySkipped" + i); closet.Turned[i] = Word("turned" + i); }
+            for (var i = 0; i < 2; i++) { closet.Chosen[i] = Word("outfit" + i); closet.Skipped[i] = Word("holidaySkipped" + i); closet.Turned[i] = Word("turned" + i); closet.NightSkipped[i] = Word("nightSkipped" + i); }
             for (var i = 0; i < 4; i++) closet.Names[i] = Word("name" + i);
             if (values.TryGetValue("hiddenApps", out var hidden)) settings.HiddenApps = hidden;
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction)))
@@ -80,7 +82,7 @@ namespace AmysTab
             {
                 "style=" + Style, "size=" + Size, "appearance=" + Appearance, "colors=" + Colors, "afterRelease=" + AfterRelease,
                 "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "searchFilesFirst=" + Flag(SearchFilesFirst), "searchDeep=" + Flag(SearchDeep), "hiddenApps=" + string.Join(", ", HiddenAppList), "keys=2",
-                "holidays=" + Flag(Closet.Holidays), "tidies=" + Flag(Closet.Tidies), "pet=" + (IsCat ? "cat" : "dog"), "trayPet=" + TrayPet, "days=" + Closet.Days, "lastDay=" + Closet.LastDay,
+                "holidays=" + Flag(Closet.Holidays), "tidies=" + Flag(Closet.Tidies), "nights=" + Flag(Closet.Nights), "cares=" + Flag(Closet.Cares), "nightSkipped0=" + Closet.NightSkipped[0], "nightSkipped1=" + Closet.NightSkipped[1], "pet=" + (IsCat ? "cat" : "dog"), "trayPet=" + TrayPet, "days=" + Closet.Days, "lastDay=" + Closet.LastDay,
                 "outfit0=" + Closet.Chosen[0], "outfit1=" + Closet.Chosen[1], "holidaySkipped0=" + Closet.Skipped[0], "holidaySkipped1=" + Closet.Skipped[1], "turned0=" + Closet.Turned[0], "turned1=" + Closet.Turned[1]
             };
             lines.AddRange(Closet.Names.Select((name, i) => $"name{i}={name}"));

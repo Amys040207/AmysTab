@@ -1,5 +1,5 @@
-# Drives the real app with real keys and clicks, and takes a picture of each step. Fails when a window isn't where it should be.
-param([string]$Exe, [string]$Out, [string]$Old)
+# Drives the real app with real keys and clicks, and takes a picture of each step. -Second runs the second half, on a machine of its own. Fails when a window isn't where it should be.
+param([string]$Exe, [string]$Out, [string]$Old, [switch]$Second)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -TypeDefinition @'
@@ -46,6 +46,9 @@ function Tap($k) { Down $k; Up $k }
 function Click($x, $y) { [void][W]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120; [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 350 }
 $win = 0x5B; $tab = 9; $esc = 27; $enter = 13; $right = 0x27
 
+function Letters($text) { foreach ($c in $text.ToUpper().ToCharArray()) { $sign = '*+,-'.IndexOf($c); Tap $(if ($sign -ge 0) { 0x6A + $sign } else { [byte][char]$c }) } }
+function OpenSearch($text) { Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x46; Start-Sleep -Milliseconds 300; Up $win; Start-Sleep -Milliseconds 300; Letters $text }
+
 # scratch windows, each its own process
 $scratch = Join-Path $env:TEMP 'scratch.exe'
 Add-Type -OutputType WindowsApplication -OutputAssembly $scratch -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
@@ -89,6 +92,8 @@ if ($Old) {
 
 Start-Process $Exe; Start-Sleep -Seconds 6
 $app = @(Get-Process AmysTab)[0]
+$file = "$env:APPDATA\AmysTab\settings.txt"
+if (-not $Second) {
 $s = [W]::Of($app.Id, 'AmysTab'); At 100 291; Shot '01b-updates'; At 750 172; Start-Sleep -Seconds 3; Shot '01c-checked'; At 100 168
 Check 'the download installs itself' ($app.Path -eq $installed) $app.Path
 Check 'it starts with Windows' ((Get-ItemProperty $run).AmysTab -like "*$installed*--hidden") (Get-ItemProperty $run).AmysTab
@@ -96,7 +101,6 @@ Check 'it is in the Start menu and among the installed apps' ((Test-Path $link) 
 Shot '01-settings'
 Check 'settings open on the first start' ([W]::Of($app.Id, $null) -ne $null) ''
 # every control of the settings window, by mouse: each click must reach the settings file
-$file = "$env:APPDATA\AmysTab\settings.txt"
 $s = [W]::Of($app.Id, 'AmysTab')
 function At($x, $y) { if (-not $s) { if (Test-Path $log) { Get-Content $log -Raw | Out-Host }; throw 'no settings window' }; Click ($s[0] + $x) ($s[1] + $y) }
 function Press($x, $y, $line) { At $x $y; $now = if (Test-Path $file) { @(Get-Content $file) } else { @() }; Check "click sets $line" ($now -contains $line) ($now -join ' ') }
@@ -223,13 +227,21 @@ $zip = [IO.Compression.ZipFile]::Open((Join-Path $school 'letter.docx'), 'Create
 $w.Write('<w:document><w:p><w:r><w:t>My viol</w:t></w:r><w:r><w:t>et umbrella &amp; me</w:t></w:r></w:p></w:document>'); $w.Dispose(); $zip.Dispose()
 [IO.File]::WriteAllBytes((Join-Path $school 'paper.pdf'), [Convert]::FromBase64String('JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNjEyIDc5Ml0vQ29udGVudHMgNCAwIFIvUmVzb3VyY2VzPDwvRm9udDw8L0YxIDUgMCBSPj4+Pj4+ZW5kb2JqCjQgMCBvYmo8PC9MZW5ndGggNzY+PnN0cmVhbQpCVCAvRjEgMjQgVGYgNzIgNzAwIFRkIChSZW50YWwgY29udHJhY3Qgc2lnbmVkIGJ5IEFteXMgUHVwcHkgaW4gSGFub2kpIFRqIEVUCmVuZHN0cmVhbWVuZG9iago1IDAgb2JqPDwvVHlwZS9Gb250L1N1YnR5cGUvVHlwZTEvQmFzZUZvbnQvSGVsdmV0aWNhPj5lbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTIgMDAwMDAgbiAKMDAwMDAwMDEwMSAwMDAwMCBuIAowMDAwMDAwMjExIDAwMDAwIG4gCjAwMDAwMDAzMzIgMDAwMDAgbiAKdHJhaWxlcjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjM5MwolJUVPRgo='))
 $i = New-Object Drawing.Bitmap 1200, 500; $g = [Drawing.Graphics]::FromImage($i); $g.Clear('White'); $g.DrawString("COFFEE RECEIPT`nviolet umbrella", (New-Object Drawing.Font 'Arial', 60), [Drawing.Brushes]::Black, 40, 80); $i.Save((Join-Path $school 'IMG_1.png')); $g.Dispose(); $i.Dispose()
-function Letters($text) { foreach ($c in $text.ToUpper().ToCharArray()) { Tap ([byte][char]$c) } }
-function OpenSearch($text) { Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x46; Start-Sleep -Milliseconds 300; Up $win; Start-Sleep -Milliseconds 300; Letters $text }
 $clock.Restart(); Down $win; Tap $tab; while (-not [W]::Of($app.Id, 'AmysTab') -and $clock.ElapsedMilliseconds -lt 4000) { Start-Sleep -Milliseconds 5 }; "      a later opening took $($clock.ElapsedMilliseconds) ms"; Tap $esc; Up $win; Start-Sleep -Milliseconds 300
 OpenSearch 'zebra'; Start-Sleep -Seconds 6; Shot '20-files'
 Tap $enter; Start-Sleep -Seconds 3; Shot '21-opened'
 Check 'Enter opens the file that was found' ([W]::Front() -like 'zebra*') ([W]::Front())
 OpenSearch 'bra'; Start-Sleep -Milliseconds 1200; Shot '20b-middle-of-a-word'; Tap $esc; Start-Sleep -Milliseconds 400
+# answers on the spot
+OpenSearch '25*4+10'; Start-Sleep -Milliseconds 900; Shot '21a-sum'; Tap $enter; Start-Sleep -Milliseconds 700
+Check 'Enter copies the answer of a sum' ((Get-Clipboard) -eq '110') (Get-Clipboard)
+OpenSearch '100 usd'; Start-Sleep -Milliseconds 5000; Shot '21b-money'; Tap $enter; Start-Sleep -Milliseconds 700
+Check 'and of money' ([double](Get-Clipboard) -gt 1000000) (Get-Clipboard)
+$look = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+OpenSearch 'dark mode'; Start-Sleep -Milliseconds 900; Shot '21c-command'; Tap $enter; Start-Sleep -Milliseconds 1500
+Check 'a command runs' ((Get-ItemProperty $look).AppsUseLightTheme -eq 0) ''
+OpenSearch 'light mode'; Start-Sleep -Milliseconds 900; Tap $enter; Start-Sleep -Milliseconds 1500
+Check 'and the other way' ((Get-ItemProperty $look).AppsUseLightTheme -eq 1) ''
 OpenSearch 'letter'; Start-Sleep -Milliseconds 1500; Down 0xA2; Tap $enter; Up 0xA2; Start-Sleep -Seconds 4; Shot '22-in-folder'
 Check 'Ctrl+Enter shows it in its folder' ([W]::Front() -like '*School*') ([W]::Front())
 OpenSearch 'ba'; Start-Sleep -Milliseconds 1200; Shot '23-both'
@@ -256,6 +268,13 @@ Tap $esc; Start-Sleep -Milliseconds 300
 Get-Process notepad, msedge, wordpad, mspaint, Photos -ErrorAction SilentlyContinue | Stop-Process -Force
 (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }
 Start-Sleep -Seconds 1
+
+$app.Refresh()
+Check 'the app is still running after all that' (-not $app.HasExited) ''
+Check 'and logged nothing' (-not (Test-Path $log)) $(if (Test-Path $log) { Get-Content $log -Raw })
+$forms + $app | Stop-Process -Force -ErrorAction SilentlyContinue
+exit $failed
+}
 
 # other looks and other keys, set the way the settings window saves them
 New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
