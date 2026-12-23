@@ -40,8 +40,7 @@ Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** đ�
 
 ## 💜 Máy Mac
 
-[![Tải cho Mac](https://img.shields.io/badge/Tải_cho_Mac-8B7CF8?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Mac.dmg)
-![macOS 12 trở lên](https://img.shields.io/badge/macOS-12_trở_lên-FFB3CF?style=for-the-badge)
+<a href="https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Mac.dmg"><img src="docs/images/get-mac.svg" width="100%" alt="Tải cho Mac, macOS 12 trở lên"/></a>
 
 1. Mở file `.dmg` vừa tải, kéo **AmysTab** vào thư mục **Ứng dụng**.
 2. Mở app. Nếu máy chặn, vào **Cài đặt > Quyền riêng tư & Bảo mật**, bấm **Vẫn mở**.
@@ -53,8 +52,7 @@ Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** đ�
 
 ## 💙 Máy Windows
 
-[![Tải cho Windows](https://img.shields.io/badge/Tải_cho_Windows-4AA3F0?style=for-the-badge&logo=&logoColor=white)](https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Windows.exe)
-![Windows 10 và 11](https://img.shields.io/badge/Windows-10_và_11-9ADBC5?style=for-the-badge)
+<a href="https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Windows.exe"><img src="docs/images/get-windows.svg" width="100%" alt="Tải cho Windows 10 và 11"/></a>
 
 1. Mở file `.exe` vừa tải, app tự cài và tự chạy cùng Windows.
 2. Nếu Windows hiện bảng xanh, bấm **Thông tin thêm** (More info) rồi **Vẫn chạy** (Run anyway).
