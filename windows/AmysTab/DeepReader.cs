@@ -43,6 +43,20 @@ namespace AmysTab
             catch (Exception) { return ""; }
         }
 
+        /// <summary>How a text file starts, for the closer look. Those with a layout of their own have a better picture.</summary>
+        public static string? Glance(string path)
+        {
+            try
+            {
+                if (new[] { ".rtf", ".html", ".htm", ".lnk", ".url" }.Contains(Path.GetExtension(path).ToLowerInvariant())) return null;
+                // only in the cloud: opening it would download it
+                if (((int)File.GetAttributes(path) & (0x1000 | 0x40000 | 0x400000)) != 0) return null;
+                var data = new byte[6000];
+                using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) return DeepText.Glance(data, file.Read(data, 0, data.Length));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException) { return null; }
+        }
+
         private static string Plain(string path)
         {
             using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))

@@ -98,7 +98,7 @@ namespace AmysTab
         {
             for (var i = 0; own == null && i < 200; i++) Thread.Sleep(50);
             var words = FileQuery.Words(query);
-            var matches = (own ?? new List<Entry>()).Concat(others).Where(e => (kind == null || e.Kind == kind) && FileQuery.Matches(e.Folded, words)).Take(MostMatches).Select(Item);
+            var matches = (own ?? new List<Entry>()).Concat(others).Where(e => (kind == null || e.Kind == kind) && FileQuery.Matches(e.Folded, words) && FileQuery.IsMeant(e.Name, words)).Take(MostMatches).Select(Item);
             var named = FileQuery.Rank(matches, query, DateTime.UtcNow);
             return isDeep ? FileQuery.Merge(named, DeepIndex.Find(query, kind, new HashSet<string>(named.Select(n => n.Path)))) : named;
         }

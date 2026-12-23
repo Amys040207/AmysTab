@@ -6,8 +6,11 @@ enum MenubarIconPreference: CaseIterable, MacroPreference {
     case legacyOutlined
     case legacyFilled
     case legacyColored
+    // drawn, dressed like the pets of the switcher
+    case leftPet
+    case rightPet
 
-    var isTemplate: Bool { self != .colored && self != .legacyColored }
+    var isTemplate: Bool { ![.colored, .legacyColored, .leftPet, .rightPet].contains(self) }
 
     var localizedString: LocalizedString {
         switch self {
@@ -18,6 +21,8 @@ enum MenubarIconPreference: CaseIterable, MacroPreference {
             case .legacyOutlined: return "  "
             case .legacyFilled: return "  "
             case .legacyColored: return "  "
+            case .leftPet: return "   "
+            case .rightPet: return "    "
         }
     }
 }
@@ -385,7 +390,7 @@ enum ColorThemePreference: CaseIterable, MacroPreference {
     var localizedString: LocalizedString {
         switch self {
             case .standard: return NSLocalizedString("Default colors", comment: "")
-            case .puppy: return NSLocalizedString("Puppy purple", comment: "")
+            case .puppy: return Pet.isCat ? Wardrobe.shared.text("purple") : NSLocalizedString("Puppy purple", comment: "")
             case .pastel: return NSLocalizedString("Pastel", comment: "")
             case .midnight: return NSLocalizedString("Midnight", comment: "")
             case .flowing: return NSLocalizedString("Flowing pastel", comment: "")

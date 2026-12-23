@@ -1,0 +1,1327 @@
+# What the puppies can wear, read by both apps (Wardrobe.swift, Wardrobe.cs). See src/switcher/puppy/WardrobeSpecs.md.
+# item <slot> <id> <day it unlocks, 0 for from the start> <group, a text key> | tên | name     then what it is drawn with, on the puppy's canvas (y up):
+#   fill <color> <path>     line <color> <width> <path>     oval <color> <x> <y> <rx> <ry>     a * after the word draws it mirrored too
+#   turns: it sits on one side, and can go to the other one. Every toy can
+#   fur items: coat <fur> <patch> <ears>
+# set <id> <group> <items> | tên | name     worn together with one click
+# groups <in the order they show>
+# level <day> | tên | name     text <key> | chữ | words     {0} and {1} are filled in, {pet} and {Pet} are the text dog or cat
+# holiday <id> <from> <to> <items>     dates are month-day, or year-month-day for the lunar ones
+
+item hat beanie 0 everyday | Mũ len | Beanie
+fill F58FB0 M47,90 C46,117 60,124 75,124 C90,124 104,117 103,90 Z
+line E06D95 2 M61,95 C61,108 64,116 68,121
+line E06D95 2 M75,95 L75,122
+line E06D95 2 M89,95 C89,108 86,116 82,121
+fill FFD9E5 M48,86 L102,86 C108,86 108,97 102,97 L48,97 C42,97 42,86 48,86 Z
+oval FFFFFF 75 127 8 8
+oval FFE8F0 73 129 4 4
+
+item hat bow 0 cute | Nơ hồng | Pink bow
+fill* FF7FA3 M75,99 C64,113 50,113 51,99 C50,86 64,86 75,99 Z
+fill* E8557F M73,99 C66,104 61,104 58,99 C61,95 66,95 73,99 Z
+oval FF9DB9 75 99 6 7
+
+item hat cap 0 everyday | Mũ lưỡi trai | Cap
+fill 4C8DFF M48,90 C48,113 60,119 75,119 C90,119 102,113 102,90 Z
+line 2F6FE0 1.6 M75,119 L75,92
+line 2F6FE0 1.6 M61,92 C61,106 66,115 75,119
+fill 2F6FE0 M72,94 C94,98 120,97 128,88 C120,84 94,86 70,88 Z
+oval FFFFFF 75 119 3.5 2.5
+
+item hat nonla 0 viet | Nón lá | Conical hat
+line* F58FB0 2.4 M44,90 C38,66 42,37 75,33
+fill F2D79B M26,90 Q75,80 124,90 L79,126 Q75,130 71,126 Z
+line D9B36A 1.4 M36,97 Q75,88 114,97
+line D9B36A 1.4 M46,105 Q75,98 104,105
+line D9B36A 1.4 M57,113 Q75,109 93,113
+line D9B36A 1.2 M75,127 L75,86
+line D9B36A 1.2 M73,126 L50,89
+line D9B36A 1.2 M77,126 L100,89
+
+item hat strawberry 0 fruit | Mũ dâu tây | Strawberry
+fill FF5C6C M44,89 C42,114 60,127 75,127 C90,127 108,114 106,89 Q75,82 44,89 Z
+oval FFE27A 58 100 1.6 2.6
+oval FFE27A 68 94 1.6 2.6
+oval FFE27A 82 94 1.6 2.6
+oval FFE27A 92 100 1.6 2.6
+oval FFE27A 65 108 1.6 2.6
+oval FFE27A 85 108 1.6 2.6
+oval FFE27A 75 103 1.6 2.6
+fill 5DBB63 M75,130 L61,130 L64,122 L55,117 L67,116 L75,109 L83,116 L95,117 L86,122 L89,130 Z
+line 3F9B4A 4 M75,125 C75,132 77,135 81,137
+
+item hat headphones 0 everyday | Tai nghe | Headphones
+line 4A3F78 6 M35,75 C32,116 118,116 115,75
+line 8E7BE8 2 M37,82 C38,111 112,111 113,82
+fill* 8E7BE8 M29,60 C22,60 22,87 29,87 L38,87 C43,87 43,60 38,60 Z
+fill* 4A3F78 M36,62 C41,62 41,85 36,85 Z
+
+item hat bunny 0 animals | Tai thỏ | Bunny ears
+fill* FFFFFF M59,92 C47,108 45,138 56,140 C67,141 71,112 69,92 Z
+fill* FFB6C8 M60,97 C53,110 51,132 57,133 C63,133 66,112 65,97 Z
+line FF9DB9 5 M48,93 C58,100 92,100 102,93
+
+item hat party 0 party | Nón sinh nhật | Party hat
+fill 7AD3F5 M53,91 Q75,84 97,91 L77,132 Q75,135 73,132 Z
+line FF7FA3 4 M57,99 Q75,93 93,99
+line FFD75E 4 M64,112 Q75,108 86,112
+oval FFD75E 75 134 6 6
+oval FF7FA3 68 104 2 2
+oval FFFFFF 82 104 2 2
+oval FFFFFF 75 121 2 2
+
+item hat chef 0 jobs | Mũ đầu bếp | Chef
+fill FFFFFF M55,96 C38,102 40,122 56,121 C60,134 90,134 94,121 C110,122 112,102 95,96 Z
+line E2E2EC 2 M65,98 L64,110
+line E2E2EC 2 M75,98 L75,113
+line E2E2EC 2 M85,98 L86,110
+fill F1F1F7 M54,87 Q75,82 96,87 L96,99 Q75,95 54,99 Z
+
+item hat flowers 0 cute | Vòng hoa | Flower crown
+line 6FBF73 4 M42,88 C55,103 95,103 108,88
+fill* 8ED192 M56,98 Q60,108 67,102 Q62,96 56,98 Z
+oval* FF9DB9 48 97 4 4
+oval* FF9DB9 55 97 4 4
+oval* FF9DB9 49 90 4 4
+oval* FF9DB9 55 91 4 4
+oval* FFD75E 52 94 3 3
+oval FFFFFF 70 104 5 5
+oval FFFFFF 80 104 5 5
+oval FFFFFF 70 96 5 5
+oval FFFFFF 80 96 5 5
+oval FFFFFF 75 107 5 5
+oval FFC93C 75 100 4 4
+
+item hat frog 0 animals | Mũ ếch | Frog hat
+oval* 7CC96B 57 116 10 10
+fill 7CC96B M44,89 C42,112 58,119 75,119 C92,119 108,112 106,89 Q75,83 44,89 Z
+oval* FFFFFF 57 117 6.5 6.5
+oval* 3B2963 58 117 3.4 4
+oval* FFA9BC 54 98 4 2.6
+line 3F8F3A 2 M66,101 Q75,94 84,101
+
+item hat grad 0 jobs | Mũ tốt nghiệp | Graduation cap
+fill 3C3666 M52,90 Q75,84 98,90 L98,107 L52,107 Z
+fill 57508C M75,98 L118,111 L75,124 L32,111 Z
+line FFD75E 2.2 M75,111 L108,107 L108,93
+fill FFD75E M105,95 L111,95 L112,84 L104,84 Z
+oval FFD75E 75 111 3 2
+
+item hat cowboy 0 story | Mũ cao bồi | Cowboy hat
+fill B9774A M53,92 C53,121 60,127 68,122 Q75,117 82,122 C90,127 97,121 97,92 Z
+fill 7A4526 M53,92 L97,92 L97,99 Q75,94 53,99 Z
+fill C98A5B M24,99 C30,82 52,84 75,84 C98,84 120,82 126,99 C112,91 95,93 75,93 C55,93 38,91 24,99 Z
+fill FFD75E M75,102 L77,98 L81,98 L78,95 L79,91 L75,94 L71,91 L72,95 L69,98 L73,98 Z
+
+item hat halo 23 story | Vòng thiên thần | Halo
+line FFE9A3 9 M51,116 C51,107 99,107 99,116 C99,125 51,125 51,116 Z
+line FFC93C 4.5 M51,116 C51,107 99,107 99,116 C99,125 51,125 51,116 Z
+
+item hat wizard 7 story | Mũ phù thuỷ | Wizard hat
+fill 6B52C8 M53,92 C60,112 64,126 86,138 C84,129 92,110 97,92 Z
+fill 8268DE M27,91 C40,81 110,81 123,91 C110,99 40,99 27,91 Z
+fill FFD75E M54,94 Q75,89 96,94 L94,101 Q75,96 56,101 Z
+fill FFE27A M76,121 L78,116 L83,116 L79,112 L80,107 L76,110 L72,107 L73,112 L69,116 L74,116 Z
+oval FFE27A 66 107 1.6 1.6
+oval FFE27A 88 105 1.6 1.6
+
+item hat crown 30 story | Vương miện | Crown
+fill FFC93C M50,90 L46,117 L61,106 L75,124 L89,106 L104,117 L100,90 Q75,84 50,90 Z
+fill F2A91E M50,90 Q75,84 100,90 L99,96 Q75,90 51,96 Z
+oval FF5C7A 75 104 4 5
+oval* 6BC5F5 59 100 3 3.6
+oval* FFF1B8 46 118 3.4 3.4
+oval FFF1B8 75 126 3.8 3.8
+
+item hat astronaut 100 story | Mũ phi hành gia | Astronaut
+fill BFE6FF55 M75,122 C35,122 18,98 20,66 C22,38 45,27 75,27 C105,27 128,38 130,66 C132,98 115,122 75,122 Z
+line F4F6FC 6 M75,122 C35,122 18,98 20,66 C22,38 45,27 75,27 C105,27 128,38 130,66 C132,98 115,122 75,122 Z
+line FFFFFFCC 4 M33,88 C38,103 48,111 59,114
+oval* 8FA3C8 20 66 5 10
+line 8FA3C8 3 M112,107 L122,125
+oval FF5C6C 123 128 4 4
+
+item hat santa 0 party | Mũ Noel | Santa hat
+fill E5484D M49,92 C54,117 70,131 90,124 C104,120 112,110 114,100 C105,107 101,103 101,92 Z
+line C2343A 1.8 M88,121 C97,116 101,108 100,98
+fill FFFFFF M47,85 C38,85 38,98 47,98 C65,102 85,102 103,98 C112,98 112,85 103,85 C85,89 65,89 47,85 Z
+oval FFFFFF 115 97 7.5 7.5
+
+item hat antlers 0 party | Sừng tuần lộc | Antlers
+line* 9A6440 5 M61,94 C57,108 50,116 44,128
+line* 9A6440 4.4 M54,112 C48,112 41,113 36,119
+line* 9A6440 4.4 M51,117 C54,122 56,126 57,131
+line 5DBB63 5 M49,92 C60,99 90,99 101,92
+oval E5484D 75 98 4.5 4.5
+
+item hat man 0 viet | Khăn đóng | Khan dong
+fill E5383B M43,86 C38,104 52,116 75,116 C98,116 112,104 107,86 Q75,79 43,86 Z
+fill FFFFFF33 M43,86 Q75,79 107,86 L108,91 Q75,84 42,91 Z
+line B8262B 1.8 M43,95 Q75,88 107,95
+line B8262B 1.8 M47,103 Q75,97 103,103
+line B8262B 1.8 M56,110 Q75,106 94,110
+fill FFD75E M75,111 L77.4,104.5 L84,104.5 L78.8,100.4 L80.6,94 L75,97.8 L69.4,94 L71.2,100.4 L66,104.5 L72.6,104.5 Z
+
+item hat pumpkin 0 party | Mũ bí ngô | Pumpkin
+oval F08A24 58 103 15 16
+oval F08A24 92 103 15 16
+oval FFA23E 75 103 16 18
+fill 5B8F3A M71,118 L79,118 L82,131 L75,130 Z
+fill* 5A2A0C M61,104 L69,104 L65,111 Z
+fill 5A2A0C M61,99 Q75,90 89,99 L84,99 L81,95 L77,98 L73,98 L69,95 L66,99 Z
+
+item glasses round 0 everyday | Kính tròn | Round glasses
+fill* CFEBFF55 M49,66 C49,81 71,81 71,66 C71,51 49,51 49,66 Z
+line* 4A3F78 2.4 M49,66 C49,81 71,81 71,66 C71,51 49,51 49,66 Z
+line 4A3F78 2.4 M71,68 Q75,71 79,68
+line* 4A3F78 2.4 M49,68 L41,71
+
+item glasses sun 0 everyday | Kính râm | Sunglasses
+fill* 2B2540 M47,74 L72,74 C73,60 68,56 60,56 C51,56 47,62 47,74 Z
+fill* FFFFFF44 M51,71 L58,71 L53,61 C51,64 51,67 51,71 Z
+line 2B2540 4 M42,73 L108,73
+
+item glasses heart 0 fun | Kính trái tim | Heart glasses
+fill* FF4F7B M60,53 C41,66 46,79 55,78 Q59,77 60,73 Q61,77 65,78 C74,79 79,66 60,53 Z
+fill* FFFFFF66 M52,73 C49,71 50,66 53,64 Q53,69 55,73 Z
+line FF4F7B 3 M72,71 L78,71
+line* FF4F7B 3 M48,72 L41,74
+
+item glasses nerd 0 everyday | Kính mọt sách | Bookworm glasses
+fill* FFFFFF66 M49,75 L71,75 L70,57 L50,57 Z
+line* 2B2540 3.6 M49,75 L71,75 L70,57 L50,57 Z
+line 2B2540 3.4 M71,69 L79,69
+line* 2B2540 3 M49,71 L41,73
+
+item glasses star 2 fun | Kính ngôi sao | Star glasses
+fill* FFC93C M60,82 L64.4,72 L75,71 L67,63.6 L69.4,53 L60,58.6 L50.6,53 L53,63.6 L45,71 L55.6,72 Z
+fill* 6B4A1255 M60,75 L62,69.6 L68,69 L63.6,65 L65,59 L60,62.4 L55,59 L56.4,65 L52,69 L58,69.6 Z
+
+item glasses cinema 0 fun | Kính 3D | 3D glasses
+fill FFFFFF M42,77 L108,77 L107,57 L82,55 L75,62 L68,55 L43,57 Z
+fill FF4F5EDD M47,73 L70,73 L68,60 L48,61 Z
+fill 2FB7F5DD M80,73 L103,73 L102,61 L82,60 Z
+
+item glasses swim 0 play | Kính bơi | Swim goggles
+line 1F8FD6 5 M39,74 Q75,79 111,74
+fill* 8FE1FFAA M47,67 C47,80 72,79 72,67 C72,55 47,54 47,67 Z
+line* 1F8FD6 3 M47,67 C47,80 72,79 72,67 C72,55 47,54 47,67 Z
+line* FFFFFF 2 M52,70 Q54,74 58,75
+
+item glasses monocle 20 story | Kính một mắt | Monocle
+fill FFF3C455 M78,66 C78,82 102,82 102,66 C102,50 78,50 78,66 Z
+line F2A91E 3 M78,66 C78,82 102,82 102,66 C102,50 78,50 78,66 Z
+line F2A91E 1.6 M100,59 C108,50 105,42 101,34
+
+item neck redscarf 0 everyday | Khăn đỏ | Red scarf
+fill D93A46 M86,33 L99,31 L103,11 L90,10 Z
+line FFFFFF 2 M90,16 L102,17
+fill F0525E M50,38 C46,38 46,28 50,28 C66,24 84,24 100,28 C104,28 104,38 100,38 C84,33 66,33 50,38 Z
+line FFFFFF 2 M61,34 L60,27
+line FFFFFF 2 M75,32 L75,25
+oval D93A46 91 32 6 6
+
+item neck bell 0 cute | Lục lạc | Bell collar
+line 5AA9F0 6 M53,35 Q75,27 97,35
+oval FFC93C 75 27 6.5 6.5
+line D9911A 1.8 M69,27 L81,27
+oval 8A5A10 75 24 1.6 1.8
+
+item neck bowtie 0 cute | Nơ cổ | Bow tie
+fill* 4C6FE0 M75,31 L58,39 C55,36 55,26 58,23 Z
+fill* 3452B8 M75,31 L63,35 L63,27 Z
+oval 7C97F2 75 31 4 5
+
+item neck bandana 0 everyday | Khăn quàng | Bandana
+fill FF9A3D M50,37 Q75,28 100,37 Q90,24 75,11 Q60,24 50,37 Z
+oval FFFFFF 65 28 2 2
+oval FFFFFF 85 28 2 2
+oval FFFFFF 75 25 2 2
+oval FFFFFF 75 17 1.8 1.8
+
+item neck pearls 0 cute | Vòng ngọc trai | Pearls
+line D3BFE6 1.4 M50,36 Q75,22 100,36
+oval* D3BFE6 53 35 4.6 4.6
+oval* D3BFE6 61 31 4.6 4.6
+oval* D3BFE6 68 28.6 4.6 4.6
+oval D3BFE6 75 27.6 5.4 5.4
+oval* FFFFFF 52.4 35.6 3.2 3.2
+oval* FFFFFF 60.4 31.6 3.2 3.2
+oval* FFFFFF 67.4 29.2 3.2 3.2
+oval FFFFFF 74.4 28.3 3.9 3.9
+
+item neck tie 0 jobs | Cà vạt | Tie
+line FFFFFF 6 M54,36 Q75,28 96,36
+fill 5A4FCF M71,33 L79,33 L78,28 L82,14 L75,8 L68,14 L72,28 Z
+line B8B0FF 2 M71,22 L79,26
+line B8B0FF 2 M70,15 L80,20
+
+item neck lei 0 play | Vòng hoa Hawaii | Lei
+oval* FF7FA3 52 35 5 5
+oval* FFD75E 59 31 5 5
+oval* 7AD3F5 67 28 5 5
+oval FF9A3D 75 27 5.4 5.4
+oval* FFFFFF 52 35 1.7 1.7
+oval* FFFFFF 59 31 1.7 1.7
+oval* FFFFFF 67 28 1.7 1.7
+oval FFFFFF 75 27 1.8 1.8
+
+item neck starscarf 0 viet | Khăn cờ đỏ sao vàng | Vietnam scarf
+fill E5262B M48,38 C46,38 46,29 50,28 L66,24 L75,10 L84,24 L100,28 C104,29 104,38 102,38 C84,33 66,33 48,38 Z
+fill FFDD33 M75,31 L76.9,25.6 L82.6,25.5 L78,22 L79.7,16.6 L75,19.8 L70.3,16.6 L72,22 L67.4,25.5 L73.1,25.6 Z
+
+item neck medal 35 story | Huy chương vàng | Gold medal
+line 3F7BEF 5 M56,36 L73,22
+line 3F7BEF 5 M94,36 L77,22
+oval F2A91E 75 18 9.5 9.5
+oval FFD75E 75 18 7 7
+fill F2A91E M75,23.5 L76.6,19.8 L80.4,19.6 L77.4,17 L78.4,13.2 L75,15.4 L71.6,13.2 L72.6,17 L69.6,19.6 L73.4,19.8 Z
+
+item outfit stripes 0 everyday | Áo kẻ sọc | Striped shirt
+fill FFFFFF M48,15 L102,15 L102,38 C102,46 95,49 87,49 L63,49 C55,49 48,46 48,38 Z
+line 4C6FE0 4 M48,32 L102,32
+line 4C6FE0 4 M48,24 L102,24
+line 4C6FE0 4 M50,16.5 L100,16.5
+
+item outfit hoodie 0 everyday | Áo hoodie | Hoodie
+fill FFC247 M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill F0A92A M66,15 L84,15 L82,24 L68,24 Z
+line FFFFFF 1.8 M70,34 L69,26
+line FFFFFF 1.8 M80,34 L81,26
+
+item outfit overalls 0 everyday | Quần yếm | Overalls
+fill FFE3EC M48,15 L102,15 L102,38 C102,46 95,49 87,49 L63,49 C55,49 48,46 48,38 Z
+fill 5B8DD6 M48,15 L102,15 L102,21 L87,23 L87,30 L63,30 L63,23 L48,21 Z
+line* 5B8DD6 5 M66,29 L61,40
+oval* FFD75E 66 28 2 2
+line 3F6FB5 1.6 M69,25 L81,25 L80,18 L70,18 Z
+
+item outfit raincoat 0 everyday | Áo mưa | Raincoat
+fill FFD93B M42,14 C46,26 46,38 52,48 L98,48 C104,38 104,26 108,14 Z
+line E0B51D 2 M75,46 L75,14
+oval FFFFFF 79 28 1.9 1.9
+oval FFFFFF 79 20 1.9 1.9
+
+item outfit jersey 0 viet | Áo tuyển Việt Nam | Vietnam jersey
+fill E5262B M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill FFDD33 M75,32 L77.4,26 L83.6,25.8 L78.8,21.8 L80.4,15.8 L75,19.2 L69.6,15.8 L71.2,21.8 L66.4,25.8 L72.6,26 Z
+
+item outfit tux 0 jobs | Vest lịch lãm | Tuxedo
+fill 332D52 M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill FFFFFF M64,40 L86,40 L75,15 Z
+line* 57508C 2 M63,40 L75,15
+oval 332D52 75 27 1.4 1.4
+oval 332D52 75 21 1.4 1.4
+
+item outfit hero 14 story | Siêu nhân | Superhero
+fill 2F6FE0 M47,15 L103,15 L102,38 C102,46 95,49 87,49 L63,49 C55,49 48,46 48,38 Z
+fill FFD75E M66,32 L84,32 L86,27 L75,16 L64,27 Z
+fill E5484D M77,30 L69,24 L74,24 L72,18.6 L81,25.6 L76,25.6 Z
+
+item outfit aodai 0 viet | Áo dài đỏ | Red ao dai
+fill E5383B M44,12 C47,24 47,38 52,48 L98,48 C103,38 103,24 106,12 Z
+line FFD75E 2.4 M66,34 Q75,30 84,34
+line FFD75E 1.6 M84,33 C87,28 88,22 88,14
+oval FFD75E 75 23 3.4 3.4
+oval E5383B 75 23 1.4 1.4
+oval FFD75E 69 18 1.6 1.6
+oval FFD75E 81 18 1.6 1.6
+
+item outfit santacoat 0 party | Áo Noel | Santa coat
+fill E5484D M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+line FFFFFF 6 M75,40 L75,15
+fill 3A2A33 M46,19 L104,19 L104,25 L46,25 Z
+line FFC93C 2.2 M70,26 L80,26 L80,18 L70,18 Z
+
+item back cape 0 everyday | Áo choàng | Cape
+fill D93A46 M54,46 C40,40 28,22 24,8 C40,14 60,10 75,10 C90,10 110,14 126,8 C122,22 110,40 96,46 Z
+line B8262B 2 M44,36 C38,28 35,20 34,12
+line B8262B 2 M106,36 C112,28 115,20 116,12
+
+item back backpack 0 everyday | Ba lô | Backpack
+fill 5DBB8A M38,14 L112,14 C117,14 117,52 108,54 L42,54 C33,52 33,14 38,14 Z
+fill* 3F9B6C M36,16 L44,16 L44,34 L36,34 Z
+line* FFD75E 2 M36,34 L44,34
+
+item back angel 17 story | Cánh thiên thần | Angel wings
+fill* FFFFFF M54,36 C40,58 18,62 5,54 C8,47 12,45 16,44 C10,43 9,38 11,35 C16,35 19,35 22,36 C18,33 18,28 20,26 C32,22 46,26 54,36 Z
+line* DDE4F5 2 M16,44 C26,46 36,42 44,37
+line* DDE4F5 2 M22,36 C30,36 38,34 44,32
+
+item back butterfly 0 animals | Cánh bướm | Butterfly wings
+fill* B08CFF M54,36 C44,62 14,72 6,58 C0,44 26,36 54,34 Z
+fill* FF9DCB M54,34 C34,36 14,30 18,18 C24,6 46,16 54,30 Z
+oval* FFFFFF99 20 54 6 6
+oval* FFFFFF99 34 50 4 4
+oval* FFFFFF99 28 23 4 4
+
+item back bat 0 animals | Cánh dơi | Bat wings
+fill* 5A4A8C M54,34 C44,48 34,58 14,64 C16,56 12,50 4,48 C12,44 14,38 12,30 C20,34 26,32 28,24 C36,30 46,26 54,28 Z
+line* 7D6BB5 1.8 M50,34 C38,46 28,54 14,62
+line* 7D6BB5 1.8 M48,32 C34,40 20,44 8,47
+
+item back rocket 80 story | Ba lô phản lực | Jetpack
+fill* FF8A2B M30,15 C28,6 32,2 36,-6 C40,2 44,6 42,15 Z
+fill* FFE27A M33,14 C32,9 35,6 36,1 C38,6 40,9 39,14 Z
+fill* E3E8F4 M27,16 L45,16 L45,48 C45,60 27,60 27,48 Z
+fill* FF5C6C M27,46 C27,61 45,61 45,46 Z
+line* A9B6D3 2 M27,24 L45,24
+
+item toy bone 0 pet | Cục xương | Bone
+line FFFFFF 7 M18,17 L37,21
+oval FFFFFF 15 20 4.8 4.8
+oval FFFFFF 17 12 4.8 4.8
+oval FFFFFF 38 26 4.8 4.8
+oval FFFFFF 40 18 4.8 4.8
+line E6D9CF 1.6 M22,16 L34,18.4
+
+item toy ball 0 pet | Bóng tennis | Tennis ball
+oval C9E84B 29 20 11 11
+line FFFFFF 2.2 M21,27 C28,24 28,15 21,12
+line FFFFFF 2.2 M38,26 C32,23 32,16 38,13
+
+item toy coffee 0 food | Cà phê sữa đá | Iced coffee
+line FF7FA3 3 M31,34 L36,50
+fill D9A273 M19,37 L41,37 L38,10 L22,10 Z
+fill 8A5434 M19.6,31 L40.4,31 L38,10 L22,10 Z
+fill F5E3CF M21.2,18 L38.8,18 L38,10 L22,10 Z
+fill FFFFFFAA M25,29 L31,29 L31,23 L25,23 Z
+fill FFFFFFAA M32,26 L37,25 L36,20 L31,21 Z
+fill FFFFFF M17,36 L43,36 L42,40 L18,40 Z
+
+item toy boba 0 food | Trà sữa | Bubble tea
+line 8E7BE8 4 M31,36 L34,55
+fill F3CFA6 M17,38 L43,38 L39,10 L21,10 Z
+oval 4A2C1A 25 14 2.6 2.6
+oval 4A2C1A 31 13.4 2.6 2.6
+oval 4A2C1A 36 15 2.6 2.6
+oval 4A2C1A 28 19 2.6 2.6
+oval 4A2C1A 34 20 2.6 2.6
+fill FFB6C8 M15,37 C15,46 45,46 45,37 Z
+
+item toy flower 0 hobby | Bông hoa | Flower
+line 5DBB63 3 M29,11 L29,34
+fill 7CCF80 M29,16 C20,16 17,22 17,26 C24,26 29,22 29,16 Z
+oval FF9DB9 22 42 6 6
+oval FF9DB9 36 42 6 6
+oval FF9DB9 24 34 6 6
+oval FF9DB9 34 34 6 6
+oval FF9DB9 29 47 6 6
+oval FFD75E 29 40 5 5
+
+item toy donut 0 food | Bánh donut | Donut
+oval E2A867 28 23 14 14
+oval FF8FB3 28 24 12.6 12.4
+oval FFF7F0 28 23.6 4.6 4.6
+line FFFFFF 2 M20,29 L22,31
+line FFE27A 2 M28,33 L31,33
+line 7AD3F5 2 M36,27 L37,24
+line FFE27A 2 M19,20 L19,23
+line FFFFFF 2 M25,14.6 L28,14
+line 7AD3F5 2 M34,17 L36,19
+
+item toy balloon 0 party | Bong bóng | Balloon
+line B9B3CC 1.6 M38,16 C28,34 34,48 25,72
+fill FF6F91 M25,70 L21,65 L29,65 Z
+oval FF6F91 25 86 15 18
+oval FFFFFF88 19 93 3.4 5
+
+item toy books 0 hobby | Chồng sách | Books
+fill F58FB0 M12,10 L46,10 L46,18 L12,18 Z
+fill 6BC5F5 M15,18 L43,18 L43,26 L15,26 Z
+fill FFC93C M13,26 L40,26 L40,33 L13,33 Z
+line FFFFFF 1.8 M18,14 L40,14
+line FFFFFF 1.8 M20,22 L38,22
+line FFFFFF 1.8 M18,29.5 L35,29.5
+
+item toy controller 0 hobby | Tay cầm chơi game | Game controller
+fill 5A4FCF M17,31 C6,31 6,10 13,10 C18,10 19,17 23,17 L34,17 C38,17 39,10 44,10 C51,10 51,31 40,31 Z
+line FFFFFF 2.6 M14,24 L22,24
+line FFFFFF 2.6 M18,28 L18,20
+oval FF7FA3 40 26 2 2
+oval FFD75E 36 23 2 2
+
+item toy cake 0 party | Bánh kem | Cake
+fill FFE3C4 M13,10 L45,10 L45,27 L13,27 Z
+line FF8FB3 2.6 M13,18 L45,18
+fill FFFFFF M12,29 C12,33 46,33 46,29 L46,25 C43,21 40,21 38,25 C35,21 32,21 29,25 C26,21 23,21 20,25 C18,21 15,21 12,25 Z
+line 7AD3F5 3 M29,32 L29,41
+oval FFB02E 29 45 2.6 4
+
+item toy trophy 40 story | Cúp vô địch | Trophy
+line F2A91E 3 M19,38 C8,38 12,24 23,26
+line F2A91E 3 M39,38 C50,38 46,24 35,26
+fill FFC93C M17,42 L41,42 C41,28 36,22 29,22 C22,22 17,28 17,42 Z
+fill F2A91E M26,23 L32,23 L33,15 L25,15 Z
+fill 7A4526 M19,9 L39,9 L39,15 L19,15 Z
+fill FFF1B8 M21,39 L25,39 C24,33 25,29 27,26 C22,28 21,33 21,39 Z
+
+item toy gift 0 party | Hộp quà | Gift
+fill 3FAE6A M14,10 L44,10 L44,30 L14,30 Z
+fill 56C883 M12,28 L46,28 L46,35 L12,35 Z
+fill E5484D M26,10 L32,10 L32,35 L26,35 Z
+line E5484D 3.4 M29,36 C18,48 14,38 29,36 C44,38 40,48 29,36
+
+item toy chungcake 0 viet | Bánh chưng | Banh chung
+fill 3F8F4A M12,10 L46,10 C48,10 48,12 48,14 L48,38 C48,40 46,42 44,42 L14,42 C11,42 10,40 10,38 L10,14 C10,11 11,10 12,10 Z
+fill 5DB868 M12,28 L27,28 L27,40 L12,40 Z
+fill 5DB868 M31,12 L46,12 L46,24 L31,24 Z
+line F2E2B8 3 M29,10 L29,42
+line F2E2B8 3 M10,26 L48,26
+line F2E2B8 2 M29,42 C22,50 18,45 29,42 C40,45 36,50 29,42
+
+item toy lantern 0 viet | Đèn ông sao | Star lantern
+line A9743F 2.4 M42,12 L29,48
+fill FF4F5E M27,68 L33,53 L48,52 L36,42 L40,27 L27,36 L14,27 L18,42 L6,52 L21,53 Z
+fill FFD75E M27,58 L30.4,50 L38.6,49.4 L32.4,44 L34.4,35.6 L27,40.4 L19.6,35.6 L21.6,44 L15.4,49.4 L23.6,50 Z
+
+item hat beret 0 everyday | Mũ nồi | Beret
+line B23A5E 4 M78,118 L81,126
+fill D9567C M45,92 C32,110 58,122 82,120 C112,118 120,102 105,92 Q75,84 45,92 Z
+fill FFFFFF33 M52,104 C54,112 64,116 74,116 C64,112 58,108 56,102 Z
+
+item hat bucket 0 everyday | Mũ tai bèo | Bucket hat
+fill 8FCBB0 M54,94 L60,119 Q75,124 90,119 L96,94 Z
+fill 74B396 M34,85 L54,99 Q75,93 96,99 L116,85 Q75,75 34,85 Z
+line FFFFFF 1.6 M46,88 Q75,80 104,88
+
+item hat starclip 0 cute | Kẹp tóc ngôi sao | Star clips
+fill FFD75E M98,100 L100.6,93.4 L107.6,93 L102.2,88.6 L104,81.8 L98,85.6 L92,81.8 L93.8,88.6 L88.4,93 L95.4,93.4 Z
+fill FF9DB9 M111,88 L112.8,83.6 L117.4,83.4 L113.8,80.4 L115,76 L111,78.6 L107,76 L108.2,80.4 L104.6,83.4 L109.2,83.6 Z
+
+item hat tiara 0 cute | Vương miện nhỏ | Tiara
+line E6B8F5 4 M50,93 Q75,103 100,93
+fill F3D6FB M58,97 L62,108 L68,102 L75,116 L82,102 L88,108 L92,97 Q75,104 58,97 Z
+oval FF7FC0 75 106 3 3.6
+oval* 8FD6FF 63 101 2 2
+
+item hat bear 0 animals | Tai gấu | Bear ears
+oval* B9774A 48 109 13 13
+oval* FFCFAE 48 108 7 7
+line 8E5530 5 M46,94 C58,102 92,102 104,94
+
+item hat chick 0 animals | Mũ gà con | Chick hat
+line FFB02E 3.4 M75,122 C73,130 68,132 65,131
+line FFB02E 3.4 M75,122 C77,130 81,133 85,131
+fill FFDD55 M44,89 C42,113 58,124 75,124 C92,124 108,113 106,89 Q75,83 44,89 Z
+oval* 3B2963 61 108 2.6 3.2
+oval* FFA9BC 54 101 4 2.6
+fill FF9A3D M68,104 Q75,109 82,104 Q75,96 68,104 Z
+
+item hat shark 0 animals | Mũ cá mập | Shark hat
+fill 5F8DB5 M68,116 C70,128 78,137 90,138 C84,130 85,122 86,114 Z
+fill 7FAED4 M43,88 C40,113 58,122 75,122 C92,122 110,113 107,88 Q75,81 43,88 Z
+oval* 2B2540 59 108 2.6 3
+fill FFFFFF M46,99 L51,91 L56,98 L61,90 L66,97 L71,89 L75,96 L79,89 L84,97 L89,90 L94,98 L99,91 L104,99 Q75,92 46,99 Z
+
+item hat panda 0 animals | Mũ gấu trúc | Panda hat
+oval* 3A3550 50 115 10 10
+fill FFFFFF M44,89 C42,113 58,122 75,122 C92,122 108,113 106,89 Q75,83 44,89 Z
+oval* 3A3550 61 106 6 7
+oval* FFFFFF 62 107 2.2 2.6
+oval 3A3550 75 99 3.4 2.4
+
+item hat mushroom 0 food | Mũ nấm | Mushroom hat
+fill E5484D M32,89 C30,116 54,129 75,129 C96,129 120,116 118,89 Q75,79 32,89 Z
+oval FFFFFF 75 113 8 7
+oval* FFFFFF 50 104 6.4 6.4
+oval* FFFFFF 61 121 3.6 3
+oval* FFFFFF 40 93 3 3
+
+item hat orange 0 fruit | Mũ quả cam | Orange hat
+fill FF9F33 M42,89 C39,114 58,124 75,124 C92,124 111,114 108,89 Q75,81 42,89 Z
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+line 7A5A2A 3 M75,122 L75,130
+fill 5DBB63 M76,127 C84,137 96,136 101,130 C94,123 84,122 76,127 Z
+
+item hat egg 0 food | Trứng ốp la | Fried egg
+fill FFFFFF M36,93 C36,105 50,106 56,113 C66,122 84,121 92,113 C100,108 116,106 113,94 C108,86 94,92 84,88 C70,84 44,82 36,93 Z
+oval FFC02E 76 106 15 11
+oval FFE28A 71 110 4.4 2.8
+
+item hat captain 0 jobs | Mũ thuyền trưởng | Captain
+fill FFFFFF M42,104 C38,122 58,126 75,126 C92,126 112,122 108,104 Q75,97 42,104 Z
+fill 2F3F7A M48,90 Q75,83 102,90 L104,105 Q75,98 46,105 Z
+fill 1E2A55 M50,91 Q75,72 100,91 Q75,85 50,91 Z
+fill FFD75E M75,107 L77,101.4 L83,101.2 L78.2,97.6 L80,92 L75,95.2 L70,92 L71.8,97.6 L67,101.2 L73,101.4 Z
+
+item hat builder 0 jobs | Mũ bảo hộ | Hard hat
+fill FFC93C M46,92 C46,115 60,123 75,123 C90,123 104,115 104,92 Q75,85 46,92 Z
+fill F2A91E M70,91 L70,125 Q75,127 80,125 L80,91 Z
+fill FFB61F M36,88 C46,95 60,97 75,97 C90,97 104,95 114,88 C104,83 90,84 75,84 C60,84 46,83 36,88 Z
+
+item hat detective 0 jobs | Mũ thám tử | Detective
+fill B08A5E M46,92 C46,114 60,122 75,122 C90,122 104,114 104,92 Q75,86 46,92 Z
+line 8A673F 1.6 M61,92 C61,107 66,117 75,122
+line 8A673F 1.6 M89,92 C89,107 84,117 75,122
+line 8A673F 1.6 M48,104 Q75,98 102,104
+fill 8A673F M34,86 C44,99 60,96 75,96 C90,96 106,99 116,86 C104,86 92,88 75,88 C58,88 46,86 34,86 Z
+oval 6E4F2C 75 122 3.4 2.4
+
+item hat pirate 0 story | Mũ cướp biển | Pirate hat
+fill 2F2A44 M24,92 C36,96 38,122 75,126 C112,122 114,96 126,92 C108,84 92,88 75,88 C58,88 42,84 24,92 Z
+line FFD75E 2.4 M27,92 C42,87 58,91 75,91 C92,91 108,87 123,92
+oval FFFFFF 75 110 7.4 6.4
+fill FFFFFF M70,106 L80,106 L79,100 L71,100 Z
+oval* 2F2A44 72 109 1.9 2.1
+
+item hat viking 45 story | Mũ Viking | Viking helmet
+fill* FFF3DC M50,102 C38,102 28,110 30,130 C38,122 46,118 56,115 Z
+fill A9B4C9 M46,92 C46,114 60,122 75,122 C90,122 104,114 104,92 Q75,86 46,92 Z
+fill 8390AB M70,91 L70,123 L80,123 L80,91 Z
+fill C98A3B M43,88 Q75,80 107,88 L106,97 Q75,90 44,97 Z
+oval* FFE9A3 55 92 2 2
+oval FFE9A3 75 89 2 2
+
+item hat unicorn 50 story | Bờm kỳ lân | Unicorn
+fill FFD75E M69,100 L75,137 L82,100 Z
+line F2A91E 2 M70.6,108 L80,111
+line F2A91E 2 M72,117 L78,120
+fill* FFFFFF M50,94 C46,106 46,116 52,122 C58,116 62,106 61,97 Z
+fill* FFB6D5 M52,98 C50,106 50,112 53,116 C56,111 58,104 57,98 Z
+oval FF9DCB 62 101 7 6
+oval B99CFF 71 103 7 6
+oval 8FD6FF 81 103 7 6
+oval 9BE3BE 90 100 6.4 5.6
+
+item hat lotus 0 viet | Lá sen | Lotus leaf
+fill 5DB26A M28,90 C34,104 54,114 76,115 C98,114 116,104 122,91 C112,96 106,88 98,91 C90,95 84,86 75,89 C66,92 60,86 52,91 C44,95 38,86 28,90 Z
+line 3F8F4C 1.6 M76,115 L75,91
+line 3F8F4C 1.6 M76,115 C64,110 52,102 47,94
+line 3F8F4C 1.6 M76,115 C90,110 100,102 105,93
+line 5DB26A 4 M76,113 C76,122 80,127 86,129
+
+item glasses cateye 0 everyday | Kính mắt mèo | Cat-eye glasses
+fill* FFE1EC88 M50,68 C50,57 71,56 71,68 L70,74 L46,76 Z
+line* E8557F 3.2 M50,68 C50,57 71,56 71,68 L70,74 L42,78 Z
+line E8557F 3 M71,71 L79,71
+
+item glasses flowerspecs 0 fun | Kính bông hoa | Flower glasses
+oval* FF9DCB 60 76 6 6
+oval* FF9DCB 51 69 6 6
+oval* FF9DCB 69 69 6 6
+oval* FF9DCB 54.4 59 6 6
+oval* FF9DCB 65.6 59 6 6
+oval* 6B4A8A 60 66.6 7 7
+oval* FFFFFF77 57.6 69 2 2.4
+line FF9DCB 3 M73,67 L77,67
+
+item glasses pixel 0 fun | Kính pixel | Pixel shades
+fill 1F1B2E M40,76 L110,76 L110,70 L105,70 L105,64 L100,64 L100,58 L85,58 L85,64 L80,64 L80,70 L70,70 L70,64 L65,64 L65,58 L50,58 L50,64 L45,64 L45,70 L40,70 Z
+fill* FFFFFF M50,70 L55,70 L55,65 L50,65 Z
+fill* FFFFFF M55,65 L60,65 L60,60 L55,60 Z
+
+item glasses ski 0 play | Kính trượt tuyết | Ski goggles
+line 3A3550 7 M37,69 Q75,75 113,69
+fill FFFFFF M43,78 L107,78 C112,78 112,56 104,55 L86,55 Q75,64 64,55 L46,55 C38,56 38,78 43,78 Z
+fill FF8A5C M46,75 L104,75 C108,75 108,59 102,58 L87,58 Q75,67 63,58 L48,58 C42,59 42,75 46,75 Z
+fill FFD75EAA M46,75 L74,75 L62,58 L48,58 C42,59 42,75 46,75 Z
+
+item glasses sleepmask 0 play | Bịt mắt ngủ | Sleep mask
+line 7F6BD6 4 M36,69 Q75,74 114,69
+fill A594F2 M44,76 C56,81 94,81 106,76 C111,64 104,54 92,54 C83,54 80,60 75,60 C70,60 67,54 58,54 C46,54 39,64 44,76 Z
+line* FFFFFF 2.4 M53,67 Q60,61 67,67
+
+item glasses eyepatch 0 story | Bịt một mắt | Eye patch
+line 2F2A44 3 M38,83 L112,59
+fill 2F2A44 M79,76 L101,69 C103,56 92,52 86,55 C79,58 77,66 79,76 Z
+
+item neck bluescarf 0 everyday | Khăn len xanh | Blue scarf
+fill 4F8FD9 M52,33 L66,31 L64,8 L50,9 Z
+line FFFFFF 2 M51,15 L64,14
+fill 6FAEF0 M48,40 C43,39 43,27 48,27 C66,22 84,22 102,27 C107,27 107,39 102,40 C84,34 66,34 48,40 Z
+line FFFFFF 2 M62,35 L61,25
+line FFFFFF 2 M75,34 L75,24
+line FFFFFF 2 M88,35 L89,25
+
+item neck ribbon 0 cute | Nơ lụa hồng | Silk ribbon
+fill* FF9DCB M75,30 L62,8 L70,10 L74,6 Z
+fill* FFB6D9 M75,31 C62,46 48,42 52,30 C52,18 66,20 75,31 Z
+oval FF7FB8 75 31 5 5
+
+item neck heartcollar 0 cute | Vòng cổ trái tim | Heart collar
+line FF7FA3 6 M53,35 Q75,27 97,35
+fill FF4F7B M75,14 C62,22 64,31 70,30 Q74,29 75,26 Q76,29 80,30 C86,31 88,22 75,14 Z
+oval FFFFFF99 70.4 26 1.6 2
+
+item neck camera 0 play | Máy ảnh | Camera
+line 6E4F2C 3 M54,37 L63,26
+line 6E4F2C 3 M96,37 L87,26
+fill 4A4560 M60,27 L68,27 L70,30 L80,30 L82,27 L90,27 L90,10 L60,10 Z
+fill C9CEDD M60,24 L90,24 L90,20 L60,20 Z
+oval FFFFFF 75 18 7.4 7.4
+oval 5AA9F0 75 18 5 5
+oval FFFFFFAA 73 20 1.6 1.6
+
+item neck badge 0 jobs | Thẻ tên | Name badge
+line 5A8DF0 3 M55,37 L74,23
+line 5A8DF0 3 M95,37 L76,23
+fill FFFFFF M63,23 L87,23 L87,7 L63,7 Z
+fill 5A8DF0 M63,23 L87,23 L87,19 L63,19 Z
+oval FFC9A3 69 13 3 3
+line B9B3CC 1.8 M75,15 L84,15
+line B9B3CC 1.8 M75,11 L82,11
+
+item neck stetho 0 jobs | Ống nghe | Stethoscope
+line 4A5A8A 3 M56,37 C58,20 72,18 75,22
+line 4A5A8A 3 M94,37 C92,20 78,18 75,22
+line 4A5A8A 3 M75,22 C75,12 84,8 88,14
+oval C9CEDD 89 16 5.4 5.4
+oval 7F8AAE 89 16 2.8 2.8
+
+item outfit sweater 0 everyday | Áo len trái tim | Heart sweater
+fill FFF1E0 M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+line F0D6B8 3 M47,17 L103,17
+fill F0525E M75,16 C60,25 63,34 69,33 Q74,32 75,29 Q76,32 81,33 C87,34 90,25 75,16 Z
+
+item outfit varsity 0 everyday | Áo khoác bóng chày | Varsity jacket
+fill FFFFFF M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill 3452B8 M56,15 L94,15 L92,48 L58,48 Z
+line FFFFFF 2 M75,46 L75,15
+line FFC93C 3 M57,17 L93,17
+oval* FFFFFF 71 26 1.5 1.5
+fill FFC93C M81,33 L88,33 L88,26 L81,26 Z
+
+item outfit dress 0 cute | Váy chấm bi | Polka dot dress
+fill FF8FB3 M58,48 L92,48 L97,30 L110,12 L40,12 L53,30 Z
+line FFFFFF 3 M42,13.5 L108,13.5
+oval* FFFFFF 63 34 2 2
+oval* FFFFFF 57 23 2 2
+oval* FFFFFF 68 22 2 2
+oval FFFFFF 75 29 2 2
+
+item outfit pajama 0 cute | Đồ ngủ đám mây | Cloud pajamas
+fill BFD9FF M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+line FFFFFF 1.8 M75,46 L75,15
+oval* FFFFFF 58 26 4 3
+oval* FFFFFF 62 28 4 4
+oval* FFFFFF 66 26 3.6 3
+fill* FFFFFF M75,36 L64,40 L68,31 Z
+
+item outfit sailor 0 cute | Đồ thuỷ thủ | Sailor suit
+fill FFFFFF M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill* 3452B8 M75,26 L50,42 L47,30 L62,24 Z
+line* FFFFFF 1.4 M73,28.6 L51,37
+fill* E5484D M75,27 L66,32 L66,20 Z
+oval E5484D 75 26.6 3 3
+
+item outfit bee 0 animals | Đồ ong vàng | Bee suit
+fill FFD03B M46,15 L104,15 L104,38 C104,46 95,49 87,49 L63,49 C55,49 46,46 46,38 Z
+line 3A3550 5 M47,33 L103,33
+line 3A3550 5 M46,23 L104,23
+
+item outfit dino 0 animals | Đồ khủng long | Dinosaur suit
+fill* 3F9B6C M48,46 L35,44 L46,37 L33,32 L46,27 L34,20 L48,16 Z
+fill 6CC98F M46,15 L104,15 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill D9F5C9 M63,15 L87,15 C90,26 87,36 75,38 C63,36 60,26 63,15 Z
+line A9D99A 1.8 M63,28 L87,28
+line A9D99A 1.8 M62,21 L88,21
+
+item outfit doctor 0 jobs | Áo bác sĩ | Doctor's coat
+fill FFFFFF M44,14 L106,14 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill 8FD3E8 M65,42 L85,42 L75,20 Z
+line* C9D3E6 2 M64,41 L75,19
+line C9D3E6 2 M75,19 L75,14
+line C9D3E6 1.8 M84,24 L95,24
+line E5484D 2 M89.5,24 L89.5,30
+
+item outfit apron 0 jobs | Tạp dề | Apron
+line* FFB46B 3 M62,38 L55,48
+fill FFC98A M60,38 L90,38 L92,27 L103,24 L105,13 L45,13 L47,24 L58,27 Z
+fill FF9A3D M64,24 L86,24 C86,15 64,15 64,24 Z
+oval FFFFFF 75 32 2.6 2.6
+
+item outfit basketball 0 play | Áo bóng rổ | Basketball jersey
+fill FF8A2B M50,15 L100,15 L100,34 C94,38 92,44 92,49 L58,49 C58,44 56,38 50,34 Z
+line* FFFFFF 2.4 M51,34 C57,38 59,43 59,48
+line FFFFFF 3 M71,32 L79,32 L73,19
+
+item outfit yem 0 viet | Yếm đào | Red yem
+line* C2343A 2.4 M66,40 L58,48
+fill E5383B M75,42 L99,24 L92,13 L58,13 L51,24 Z
+line FFD75E 1.8 M66,38 Q75,32 84,38
+oval FFD75E 75 23 3 3
+oval* FF9DB9 70 23 2.6 2
+oval FF9DB9 75 27.6 2 2.6
+oval FF9DB9 75 18.4 2 2.6
+
+item outfit baba 0 viet | Áo bà ba | Ba ba shirt
+fill 9A6FD0 M45,14 L105,14 L103,38 C103,46 95,49 87,49 L63,49 C55,49 47,46 47,38 Z
+fill FFF1E0 M67,48 L83,48 L75,36 Z
+line 7A4FB3 1.8 M75,36 L75,14
+oval FFFFFF 78 30 1.4 1.4
+oval FFFFFF 78 23 1.4 1.4
+line* 7A4FB3 1.8 M52,22 L66,22
+
+item outfit royal 55 story | Áo hoàng gia | Royal robe
+fill A8283A M40,10 C44,24 46,38 52,48 L98,48 C104,38 106,24 110,10 Z
+fill FFFFFF M50,46 C60,34 90,34 100,46 L98,49 L52,49 Z
+fill FFFFFF M69,38 L81,38 L84,10 L66,10 Z
+oval 3A3550 75 32 1.2 2
+oval 3A3550 72 24 1.2 2
+oval 3A3550 78 18 1.2 2
+oval* 3A3550 60 43 1.2 1.8
+line FFD75E 3 M41,11 L66,11
+line FFD75E 3 M84,11 L109,11
+
+item back school 0 everyday | Cặp sách đỏ | School bag
+fill E5484D M36,14 L114,14 C119,14 119,54 110,56 L40,56 C31,54 31,14 36,14 Z
+fill* C2343A M32,36 L42,36 L42,46 L33,46 Z
+fill* FFD75E M35,38 L40,38 L40,31 L35,31 Z
+
+item back guitar 0 play | Đàn guitar | Guitar
+turns
+line 6E4F2C 6 M114,24 L26,112
+fill 4A3424 M31,113 L23,121 L16,116 L24,106 Z
+oval D98C3F 118 20 17 16
+oval D98C3F 105 33 12 12
+oval 5A2A0C 113 26 5 5
+line F3D9A8 1.4 M120,18 L26,112
+
+item back surf 0 play | Ván lướt sóng | Surfboard
+turns
+fill 4FC3E8 M121,4 C104,30 104,102 122,132 C140,102 140,30 121,4 Z
+fill FFFFFF M109,56 C108,64 108,72 109,80 L134,80 C135,72 135,64 134,56 Z
+fill FF7FA3 M108.6,64 L108.6,72 L134.6,72 L134.6,64 Z
+line FFFFFF 1.6 M121,10 L122,126
+
+item back shell 0 animals | Mai rùa | Turtle shell
+oval 3F8F4C 75 34 50 30
+oval 6CC26E 75 35 45 25
+line* 3F8F4C 2.4 M32,44 L44,36
+line* 3F8F4C 2.4 M44,36 L36,22
+
+item back beewings 0 animals | Cánh ong | Bee wings
+fill* CFEFFFCC M54,36 C40,62 12,72 8,56 C6,44 30,34 54,34 Z
+fill* E6F8FFCC M54,32 C38,36 18,30 20,20 C24,10 44,18 54,28 Z
+line* 9FD3EE 1.6 M50,36 C36,48 24,54 14,56
+line* 9FD3EE 1.6 M48,31 C38,29 30,26 25,22
+
+item back balloons 0 party | Chùm bóng bay | Balloon bunch
+turns
+line B9B3CC 1.4 M104,34 L112,118
+line B9B3CC 1.4 M104,34 L128,106
+line B9B3CC 1.4 M104,34 L134,132
+oval 7AD3F5 136 142 10 12
+oval FF7FA3 116 130 11 13
+oval FFD75E 132 116 11 13
+oval FFFFFF88 112 135 2.4 3.6
+oval FFFFFF88 128 121 2.4 3.6
+
+item back flag 0 viet | Lá cờ Việt Nam | Vietnam flag
+turns
+line A9743F 3 M112,8 L116,136
+fill E5262B M116,136 C124,140 132,132 146,136 L145,112 C132,108 124,116 115,112 Z
+fill FFDD33 M130.5,132 L132.5,126.4 L138.4,126.2 L133.8,122.6 L135.4,117 L130.5,120.2 L125.6,117 L127.2,122.6 L122.6,126.2 L128.5,126.4 Z
+
+item back dragon 90 story | Cánh rồng | Dragon wings
+fill* D9434F M54,36 C44,56 34,72 8,80 C12,68 8,60 0,56 C10,52 12,44 8,34 C18,38 24,34 26,24 C36,32 46,28 54,30 Z
+fill* FFB05C M50,36 C42,52 32,64 16,72 C19,62 17,56 10,53 C20,50 21,44 19,39 C28,40 30,36 32,31 C38,35 44,33 50,33 Z
+line* A82C3A 2 M50,36 C40,54 28,68 10,78
+line* A82C3A 2 M48,33 C34,44 20,52 6,56
+
+item toy yarn 0 pet | Cuộn len | Ball of yarn
+line FF7FA3 2.4 M38,14 C46,8 50,14 46,18
+oval FF7FA3 27 22 13 13
+line FFC1D4 2 M17,28 C24,30 34,24 37,15
+line FFC1D4 2 M16,21 C22,24 30,18 32,11
+line E8557F 2 M21,33 C26,28 36,28 39,25
+
+item toy fish 0 pet | Cá con | Fish
+fill 5AA9F0 M36,22 L48,32 L46,22 L48,12 Z
+fill 7CC4FA M10,22 C16,36 32,34 40,22 C32,10 16,8 10,22 Z
+oval 2B2540 18 24 1.9 2.2
+line FFFFFF 1.8 M26,29 C29,24 29,20 26,15
+line FFFFFF 1.8 M32,26 C34,23 34,21 32,18
+
+item toy mouse 0 pet | Chuột bông | Toy mouse
+line C99BB0 2.4 M40,15 C50,12 46,28 52,30
+fill B9B3CC M9,14 C10,28 22,32 32,28 C42,26 44,12 40,11 L14,11 Z
+oval FFB6C8 26 30 6 6
+oval D9D3E6 26 30 3.6 3.6
+oval 2B2540 16 20 1.6 1.9
+oval FF7FA3 9 15 2 2
+
+item toy bowl 0 pet | Bát hạt | Food bowl
+oval A8693A 22 25 4 4
+oval B9774A 29 28 5 5
+oval A8693A 36 25 4 4
+fill FF7F6B M10,25 L48,25 L44,10 L14,10 Z
+line FFFFFF 2 M10.6,24 L47.4,24
+fill FFFFFF M29,13 C23,17 24,21 27,20.6 Q28.8,20 29,18.6 Q29.2,20 31,20.6 C34,21 35,17 29,13 Z
+
+item toy icecream 0 food | Kem ốc quế | Ice cream
+fill E2A867 M18,30 L40,30 L29,8 Z
+line C98A3B 1.4 M22,24 L33,16
+line C98A3B 1.4 M36,24 L25,16
+oval FFB6D5 23 36 8 8
+oval 9BE3BE 35 36 8 8
+oval FFF1C9 29 44 8.4 8.4
+oval E5484D 29 53 3 3
+
+item toy pizza 0 food | Pizza | Pizza
+fill FFD75E M10,34 L48,34 L29,8 Z
+line D98C3F 5 M10,35 Q29,42 48,35
+oval E5484D 23 28 3.6 3.6
+oval E5484D 36 28 3.6 3.6
+oval E5484D 29 18 3.2 3.2
+line 5DBB63 2 M28,30 L31,28
+
+item toy watermelon 0 food | Dưa hấu | Watermelon
+fill 3F9B4A M8,30 C10,4 48,4 50,30 Z
+fill E9F7D6 M11,30 C13,8 45,8 47,30 Z
+fill FF5C6C M14,30 C16,12 42,12 44,30 Z
+oval 3A2A33 23 24 1.4 2
+oval 3A2A33 29 20 1.4 2
+oval 3A2A33 35 24 1.4 2
+
+item toy sushi 0 food | Sushi | Sushi
+fill FFFFFF M10,11 L48,11 C52,11 52,24 46,25 L12,25 C6,24 6,11 10,11 Z
+fill FF8A5C M7,24 C8,36 48,36 51,24 C46,20 12,20 7,24 Z
+line FFC9AE 2 M17,30 L21,23
+line FFC9AE 2 M27,32 L31,23
+fill 2F3A33 M25,10 L33,10 L33,34 L25,34 Z
+
+item toy palette 0 hobby | Bảng màu | Paint palette
+fill E2B07A M29,8 C10,8 4,24 14,34 C26,44 50,38 50,24 C50,16 42,18 38,18 C32,17 38,8 29,8 Z
+oval FF5C6C 17 24 3.4 3.4
+oval FFD03B 22 32 3.4 3.4
+oval 5DBB63 32 34 3.4 3.4
+oval 5AA9F0 42 29 3.4 3.4
+oval 8E7BE8 20 15 3.2 3.2
+
+item toy mic 0 hobby | Micro | Microphone
+line 4A4560 6 M36,12 L26,34
+line FFD75E 6.4 M28.6,28.4 L27.4,31
+oval C9CEDD 23 40 9 9
+line 8F98B3 1.4 M16,36 L28,46
+line 8F98B3 1.4 M17,44 L29,35
+
+item toy laptop 0 hobby | Laptop | Laptop
+fill 5F6785 M13,14 L45,14 L45,37 L13,37 Z
+fill BFE6FF M16,17 L42,17 L42,34 L16,34 Z
+fill C9CEDD M7,10 L51,10 L47,15 L11,15 Z
+fill FF7FA3 M29,20 C23,24 24,29 27,28.4 Q28.8,28 29,26.4 Q29.2,28 31,28.4 C34,29 35,24 29,20 Z
+
+item toy football 0 hobby | Quả bóng đá | Football
+oval FFFFFF 29 22 13 13
+line B9B3CC 1.2 M16,22 C16,39 42,39 42,22 C42,5 16,5 16,22 Z
+fill 2B2540 M29,28 L34.4,24 L32.4,17.6 L25.6,17.6 L23.6,24 Z
+line 2B2540 1.6 M29,28 L29,34
+line 2B2540 1.6 M34.4,24 L41,26
+line 2B2540 1.6 M23.6,24 L17,26
+line 2B2540 1.6 M32.4,17.6 L36,12
+line 2B2540 1.6 M25.6,17.6 L22,12
+
+item toy skateboard 0 hobby | Ván trượt | Skateboard
+oval 4A4560 17 11 4 4
+oval 4A4560 41 11 4 4
+fill 5DC9B5 M4,22 C8,15 12,15 16,15 L42,15 C46,15 50,15 54,22 C56,25 52,26 50,23 C48,20 46,20 42,20 L16,20 C12,20 10,20 8,23 C6,26 2,25 4,22 Z
+
+item toy plant 0 hobby | Chậu cây | Potted plant
+fill 5DBB63 M29,25 C14,28 12,40 14,44 C24,42 30,36 29,25 Z
+fill 74CC7A M29,25 C44,28 46,40 44,44 C34,42 28,36 29,25 Z
+fill 8EDB92 M29,24 C22,36 25,48 29,52 C33,48 36,36 29,24 Z
+fill E08A5C M17,26 L41,26 L38,10 L20,10 Z
+fill C9724A M15,28 L43,28 L43,23 L15,23 Z
+
+item toy banhmi 0 viet | Bánh mì | Banh mi
+fill 7CC96B M8,20 C16,30 42,32 50,24 L48,18 L10,15 Z
+fill E5484D M12,21 L46,25 L46,20 L12,16 Z
+fill E2A85A M6,17 C8,8 46,8 52,20 C46,23 14,20 6,17 Z
+fill F0BC70 M7,22 C8,36 46,42 52,26 C44,30 16,28 7,22 Z
+line C98A3B 1.8 M18,31 L22,27
+line C98A3B 1.8 M28,34 L32,29
+line C98A3B 1.8 M38,34 L42,30
+
+item toy pho 0 viet | Tô phở | Bowl of pho
+line D9D3E6 2.4 M22,36 C19,41 25,44 22,49
+line D9D3E6 2.4 M34,36 C31,41 37,44 34,49
+oval F3CFA6 29 28 21 5.4
+line FFFFFF 2 M16,28 Q22,31 28,28
+line FFFFFF 2 M24,26 Q32,30 40,27
+oval B5654A 37 29.4 4 2
+oval 5DBB63 26 30.4 2.4 1.4
+fill FFFFFF M8,28 C14,22 44,22 50,28 C48,14 40,9 29,9 C18,9 10,14 8,28 Z
+line 4C6FE0 2 M11,20 Q29,14 47,20
+
+item toy wand 12 story | Đũa phép | Magic wand
+line 8E7BE8 4 M40,10 L27,34
+fill FFD75E M24,56 L28,45.6 L39,45 L30.4,38 L33.4,27.4 L24,33.6 L14.6,27.4 L17.6,38 L9,45 L20,45.6 Z
+oval FFFFFF 42 46 1.8 1.8
+oval FF9DCB 10 26 1.8 1.8
+oval 8FD6FF 38 58 1.8 1.8
+
+item toy treasure 26 story | Rương kho báu | Treasure chest
+fill 7A4526 M10,28 C10,44 48,44 48,28 Z
+oval FFD03B 20 29 4 4
+oval FFE27A 28 31 4.6 4.6
+oval FFD03B 37 29 4 4
+fill 9A5B32 M10,10 L48,10 L48,28 L10,28 Z
+fill FFC93C M14,10 L18,10 L18,28 L14,28 Z
+fill FFC93C M39,10 L43,10 L43,28 L39,28 Z
+fill FFC93C M25,27 L33,27 L33,18 L25,18 Z
+oval 5A2A0C 29 23 1.8 2.2
+
+item hat watermelon2 0 fruit | Mũ dưa hấu | Watermelon hat
+fill 4FAE5C M42,89 C39,114 58,125 75,125 C92,125 111,114 108,89 Q75,81 42,89 Z
+line* 2F7F40 4 M50,91 C49,104 55,114 63,120
+line* 2F7F40 4 M63,87 C62,102 65,115 70,123
+line 2F7F40 4 M75,86 L75,123
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+line 7A9A3A 3 M75,123 C75,130 79,132 83,131
+
+item hat pineapple 0 fruit | Mũ thơm | Pineapple hat
+fill 3F9B4A M75,118 L58,134 L66,132 L62,146 L71,137 L75,152 L79,137 L88,146 L84,132 L92,134 Z
+fill 6CC26E M75,118 L68,132 L75,144 L82,132 Z
+fill FFCB3D M42,89 C39,114 58,125 75,125 C92,125 111,114 108,89 Q75,81 42,89 Z
+line* E09A1C 1.8 M47,96 L70,123
+line* E09A1C 1.8 M56,87 L88,121
+line* E09A1C 1.8 M72,85 L98,112
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+
+item hat avocado 0 fruit | Mũ bơ | Avocado hat
+fill 5C9A45 M42,89 C40,108 56,116 64,125 C70,133 80,133 86,125 C94,116 110,108 108,89 Q75,81 42,89 Z
+fill FFFFFF33 M50,99 C53,108 60,112 66,119 C61,117 53,110 50,99 Z
+line 7A5A2A 3.4 M75,129 L75,136
+
+item hat grape 0 fruit | Mũ nho | Grape hat
+fill 5DBB63 M76,125 C84,136 96,135 101,129 C94,122 84,120 76,125 Z
+line 7A5A2A 3 M75,122 L74,131
+oval 7B52C4 50 96 8 8
+oval 7B52C4 62 94 8 8
+oval 7B52C4 75 93 8 8
+oval 7B52C4 88 94 8 8
+oval 7B52C4 100 96 8 8
+oval 9169DB 56 107 8 8
+oval 9169DB 69 106 8 8
+oval 9169DB 82 106 8 8
+oval 9169DB 94 107 8 8
+oval A783EC 64 117 7.6 7.6
+oval A783EC 75 118 7.6 7.6
+oval A783EC 86 117 7.6 7.6
+oval FFFFFF77 48 99 1.8 1.8
+oval FFFFFF77 54 110 1.8 1.8
+oval FFFFFF77 67 109 1.8 1.8
+oval FFFFFF77 62 120 1.8 1.8
+oval FFFFFF77 73 121 1.8 1.8
+
+item hat banana 0 fruit | Mũ chuối | Banana hat
+fill FFE066 M42,89 C40,112 60,118 68,132 L82,134 C82,120 111,112 108,89 Q75,81 42,89 Z
+fill 7A5A2A M67,130 L83,132 L81,139 L70,138 Z
+line F0BC35 2.2 M62,88 C62,104 68,116 73,129
+line F0BC35 2.2 M88,88 C89,104 82,116 78,130
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+
+item hat peach2 0 fruit | Mũ đào | Peach hat
+fill FFA58E M42,89 C39,114 58,125 75,125 C92,125 111,114 108,89 Q75,81 42,89 Z
+fill FF7F86 M75,125 C92,125 111,114 108,89 Q98,86 88,85 C96,104 90,118 75,125 Z
+line F0707A 2 M75,125 C66,114 66,98 72,85
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+fill 5DBB63 M76,125 C84,136 96,135 101,129 C94,122 84,120 76,125 Z
+line 7A5A2A 3 M75,122 L74,131
+
+item hat dragonfruit 0 fruit | Mũ thanh long | Dragon fruit hat
+fill* 7CCB5E M66,117 L58,138 L73,123 Z
+fill 7CCB5E M69,120 L75,144 L81,120 Z
+fill F0498C M42,89 C39,114 58,125 75,125 C92,125 111,114 108,89 Q75,81 42,89 Z
+fill* 9BDB6A M44,100 L34,112 L50,110 Z
+fill* 9BDB6A M58,96 L52,111 L66,104 Z
+fill 9BDB6A M69,106 L75,120 L81,106 Z
+fill* FF86B5 M47,98 L42,106 L50,106 Z
+fill FFFFFF44 M50,100 C52,111 60,117 68,118 C60,113 56,107 55,99 Z
+
+item hat durian 0 fruit | Mũ sầu riêng | Durian hat
+line 7A5A2A 5 M75,120 L75,136
+fill A9A83A M40,89 L32,97 L43,101 L37,112 L49,111 L48,122 L59,117 L63,128 L71,120 L75,130 L79,120 L87,128 L91,117 L102,122 L101,111 L113,112 L107,101 L118,97 L110,89 Q75,81 40,89 Z
+fill D6D35C M50,93 L54,101 L58,93 Z
+fill D6D35C M64,91 L68,99 L72,91 Z
+fill D6D35C M78,91 L82,99 L86,91 Z
+fill D6D35C M92,93 L96,101 L100,93 Z
+fill D6D35C M57,103 L61,111 L65,103 Z
+fill D6D35C M71,103 L75,111 L79,103 Z
+fill D6D35C M85,103 L89,111 L93,103 Z
+fill D6D35C M71,112 L75,120 L79,112 Z
+
+item hat antennae 0 animals | Râu ong | Bee antennae
+line* 3A3550 3 M66,94 C64,108 58,116 52,122
+oval* FFD03B 51 124 5.4 5.4
+line 3A3550 5 M48,93 C58,100 92,100 102,93
+
+item hat dinohood 0 animals | Mũ khủng long | Dinosaur hood
+fill 3F9B6C M58,118 L56,132 L67,123 L75,139 L83,123 L94,132 L92,118 Z
+fill 6CC98F M42,89 C39,114 58,125 75,125 C92,125 111,114 108,89 Q75,81 42,89 Z
+oval* FFFFFF 61 108 4 4.6
+oval* 2B2540 62 108 2 2.6
+oval* 3F9B6C 71 98 1.4 1.4
+fill FFFFFF M54,88 L58,94 L62,87 L66,93 L70,86 L75,92 L80,86 L84,93 L88,87 L92,94 L96,88 Q75,83 54,88 Z
+
+item outfit strawberrysuit 0 fruit | Bộ áo dâu tây | Strawberry suit
+fill FF5C6C M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill FFFFFF44 M39,30 C38,22 42,17 48,16 C44,20 43,25 44,31 Z
+oval FFE27A 48 24 1.6 2.4
+oval FFE27A 57 18 1.6 2.4
+oval FFE27A 66 22 1.6 2.4
+oval FFE27A 75 17 1.6 2.4
+oval FFE27A 84 22 1.6 2.4
+oval FFE27A 93 18 1.6 2.4
+oval FFE27A 102 24 1.6 2.4
+fill 5DBB63 M44,40 L50,27 L58,33 L66,25 L75,32 L84,25 L92,33 L100,27 L106,40 Z
+
+item outfit orangesuit 0 fruit | Bộ áo cam | Orange suit
+fill FF9F33 M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill FFFFFF44 M39,30 C38,22 42,17 48,16 C44,20 43,25 44,31 Z
+oval F08418 48 24 1.2 1.2
+oval F08418 57 18 1.2 1.2
+oval F08418 66 22 1.2 1.2
+oval F08418 75 17 1.2 1.2
+oval F08418 84 22 1.2 1.2
+oval F08418 93 18 1.2 1.2
+oval F08418 102 24 1.2 1.2
+fill 5DBB63 M44,40 L50,27 L58,33 L66,25 L75,32 L84,25 L92,33 L100,27 L106,40 Z
+
+item outfit watermelonsuit 0 fruit | Bộ áo dưa hấu | Watermelon suit
+fill 3F9B4A M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill E9F7D6 M53,16 C39,18 38,38 54,46 L96,46 C112,38 111,18 97,16 Z
+fill FF5C6C M55,19 C44,21 43,36 56,44 L94,44 C107,36 106,21 95,19 Z
+oval 3A2A33 54 27 1.6 2.4
+oval 3A2A33 64 23 1.6 2.4
+oval 3A2A33 75 27 1.6 2.4
+oval 3A2A33 86 23 1.6 2.4
+oval 3A2A33 96 27 1.6 2.4
+
+item outfit pineapplesuit 0 fruit | Bộ áo thơm | Pineapple suit
+fill FFCB3D M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+line* E09A1C 1.8 M37,28 L52,14
+line* E09A1C 1.8 M42,40 L70,14
+line* E09A1C 1.8 M58,42 L88,14
+line* E09A1C 1.8 M76,42 L104,15
+fill 5DBB63 M44,40 L50,27 L58,33 L66,25 L75,32 L84,25 L92,33 L100,27 L106,40 Z
+
+item outfit avocadosuit 0 fruit | Bộ áo bơ | Avocado suit
+fill 5C9A45 M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill DFF0A6 M54,16 C41,18 40,38 55,46 L95,46 C110,38 109,18 96,16 Z
+oval 9A5B32 75 23 10 9
+oval FFFFFF66 72 26 2.6 2
+
+item outfit grapesuit 0 fruit | Bộ áo nho | Grape suit
+oval 7B52C4 42 36 9 9
+oval 7B52C4 54 38 9 9
+oval 7B52C4 66 38 9 9
+oval 7B52C4 84 38 9 9
+oval 7B52C4 96 38 9 9
+oval 7B52C4 108 36 9 9
+oval 9169DB 45 25 8.4 8.4
+oval 9169DB 57 26 8.4 8.4
+oval 9169DB 69 27 8.4 8.4
+oval 9169DB 81 27 8.4 8.4
+oval 9169DB 93 26 8.4 8.4
+oval 9169DB 105 25 8.4 8.4
+oval A783EC 52 17 7.6 6.6
+oval A783EC 64 17 7.6 6.6
+oval A783EC 75 17 7.6 6.6
+oval A783EC 86 17 7.6 6.6
+oval A783EC 98 17 7.6 6.6
+oval FFFFFF77 43 28 1.8 1.8
+oval FFFFFF77 55 29 1.8 1.8
+oval FFFFFF77 67 30 1.8 1.8
+oval FFFFFF77 50 19 1.8 1.8
+oval FFFFFF77 73 19 1.8 1.8
+
+item outfit bananasuit 0 fruit | Bộ áo chuối | Banana suit
+fill FFF6D0 M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill* FFE066 M52,49 C30,40 30,16 34,10 C42,16 50,22 58,30 Z
+fill FFE066 M62,38 L88,38 L75,9 Z
+line F0BC35 2 M75,36 L75,14
+line* F0BC35 2 M46,38 C40,30 37,22 36,15
+
+item outfit peachsuit 0 fruit | Bộ áo đào | Peach suit
+fill FFA58E M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill FF7F86 M98,49 C120,40 117,14 100,13 L88,13 C100,20 102,36 92,49 Z
+line F0707A 2 M75,34 C70,28 70,20 75,13
+fill FFFFFF44 M39,30 C38,22 42,17 48,16 C44,20 43,25 44,31 Z
+fill 5DBB63 M44,40 L50,27 L58,33 L66,25 L75,32 L84,25 L92,33 L100,27 L106,40 Z
+
+item outfit dragonfruitsuit 0 fruit | Bộ áo thanh long | Dragon fruit suit
+fill* 7CCB5E M40,40 L22,46 L36,28 Z
+fill* 7CCB5E M38,26 L22,24 L40,15 Z
+fill F0498C M50,13 C33,14 30,40 52,49 L98,49 C120,40 117,14 100,13 Z
+fill FFFFFF M55,17 C44,20 43,36 56,44 L94,44 C107,36 106,20 95,17 Z
+oval 2B2540 53 27 1.3 1.5
+oval 2B2540 60 21 1.3 1.5
+oval 2B2540 66 27 1.3 1.5
+oval 2B2540 72 21 1.3 1.5
+oval 2B2540 78 27 1.3 1.5
+oval 2B2540 84 21 1.3 1.5
+oval 2B2540 90 27 1.3 1.5
+oval 2B2540 97 23 1.3 1.5
+
+item outfit duriansuit 0 fruit | Bộ áo sầu riêng | Durian suit
+fill A9A83A M50,12 L44,7 L41,15 L31,14 L35,23 L26,27 L35,32 L29,40 L40,41 L52,49 L98,49 L110,41 L121,40 L115,32 L124,27 L115,23 L119,14 L109,15 L106,7 L100,12 Z
+fill D6D35C M42,17 L46,25 L50,17 Z
+fill D6D35C M54,15 L58,23 L62,15 Z
+fill D6D35C M66,15 L70,23 L74,15 Z
+fill D6D35C M78,15 L82,23 L86,15 Z
+fill D6D35C M90,15 L94,23 L98,15 Z
+fill D6D35C M100,17 L104,25 L108,17 Z
+fill D6D35C M39,28 L43,36 L47,28 Z
+fill D6D35C M48,25 L52,33 L56,25 Z
+fill D6D35C M60,25 L64,33 L68,25 Z
+fill D6D35C M82,25 L86,33 L90,25 Z
+fill D6D35C M94,25 L98,33 L102,25 Z
+fill D6D35C M103,28 L107,36 L111,28 Z
+fill D6D35C M71,24 L75,32 L79,24 Z
+
+item fur cream 0 natural | Kem sữa | Cream
+coat FFF7F0 F7CFA3 E69E61
+item fur snow 0 natural | Trắng tuyết | Snow
+coat FFFFFF E9EDF7 C6D0E6
+item fur gray 0 natural | Xám khói | Smoky gray
+coat BDB4AF DAD3CE 857A75
+item fur butter 0 natural | Vàng bơ | Butter
+coat FFEBC2 FFD98A F0B347
+item fur pink 0 sweet | Hồng kẹo bông | Cotton candy
+coat FFEAF1 FFC9DB F796B8
+item fur husky 0 natural | Husky xám | Husky
+coat F6F7FB B9C1D6 7D88A6
+item fur mint 0 sweet | Bạc hà | Mint
+coat EEFBF4 B9EBD0 74C9A0
+item fur lilac 10 sweet | Tím mộng mơ | Lilac
+coat F6F1FF D5C4FF A78BEB
+item fur choco 0 natural | Socola | Chocolate
+coat E3BF9E C99873 8A5636
+item fur ginger 0 natural | Cam cháy | Ginger
+coat FFD2A0 FFEAD0 E88B3A
+item fur latte 0 natural | Cà phê sữa | Latte
+coat F0DCC6 DDBD9A B08258
+item fur sky 0 sweet | Xanh mây | Sky blue
+coat E6F2FF BFDCFB 7FB2EE
+item fur peach 0 sweet | Hồng đào | Peach
+coat FFE6DA FFC9B3 F2906F
+item fur matcha 0 sweet | Trà xanh | Matcha
+coat EAF3D6 CBDFA4 8DB35A
+item fur galaxy 60 sweet | Tím thiên hà | Galaxy
+coat D5CBFF 9E8BF0 5A4FCF
+item fur gold 70 natural | Vàng óng | Golden
+coat FFE9A3 FFD25E D99A14
+
+set berry fruit strawberry,strawberrysuit | Bé dâu tây | Strawberry
+set citrus fruit orange,orangesuit | Bé cam | Orange
+set melon fruit watermelon2,watermelonsuit | Bé dưa hấu | Watermelon
+set ananas fruit pineapple,pineapplesuit | Bé thơm | Pineapple
+set avo fruit avocado,avocadosuit | Bé bơ | Avocado
+set grapes fruit grape,grapesuit | Bé nho | Grape
+set nana fruit banana,bananasuit | Bé chuối | Banana
+set momo fruit peach2,peachsuit | Bé đào | Peach
+set pitaya fruit dragonfruit,dragonfruitsuit | Bé thanh long | Dragon fruit
+set king fruit durian,duriansuit | Bé sầu riêng | Durian
+set bees animals antennae,bee,beewings | Bé ong | Bee
+set dinos animals dinohood,dino | Bé khủng long | Dinosaur
+set student everyday cap,nerd,sweater,school,books | Đi học | School day
+set winter everyday beanie,bluescarf,sweater,coffee | Mùa đông | Winter
+set sleepy cute sleepmask,pajama | Đi ngủ | Bedtime
+set princess cute tiara,dress,pearls,flower | Công chúa nhỏ | Little princess
+set summer play bucket,sun,lei,surf,watermelon | Đi biển | Beach day
+set skier play beanie,ski,bluescarf,hoodie | Trượt tuyết | Ski trip
+set artist play beret,round,stripes,palette | Hoạ sĩ | Artist
+set doc jobs doctor,stetho | Bác sĩ | Doctor
+set cook jobs chef,apron,pizza | Đầu bếp | Cook
+set skipper jobs captain,sailor,fish | Thuyền trưởng | Captain
+set worker jobs builder,overalls | Thợ xây | Builder
+set graduate jobs grad,tux,tie,books | Tốt nghiệp | Graduation
+set buccaneer story pirate,eyepatch,stripes | Cướp biển | Pirate
+set magician story wizard,cape,wand | Phù thuỷ nhí | Little wizard
+set rescuer story hero,cape | Siêu nhân nhí | Little hero
+set cherub story halo,angel | Thiên thần | Angel
+set ruler story crown,royal | Nhà vua | Ruler
+set spacer story astronaut,rocket | Phi hành gia | Astronaut
+set lunar viet man,aodai,chungcake | Ngày Tết | Lunar New Year
+set river viet nonla,baba,pho | Miền Tây | Mekong Delta
+set fan viet starscarf,jersey,flag,football | Cổ vũ bóng đá | Football fan
+set autumn viet lotus,yem,lantern | Trung thu | Mid-autumn
+set xmas party santa,santacoat,gift | Noel | Christmas
+set birthday party party,dress,balloons,cake | Sinh nhật | Birthday
+
+holiday noel 12-10 12-27 santa,santacoat,gift
+holiday newyear 12-31 01-01 party,balloon
+holiday valentine 02-13 02-14 bow,heart,flower
+holiday national 08-31 09-02 starscarf
+holiday halloween 10-25 10-31 pumpkin,bat
+holiday tet 2027-01-30 2027-02-14 man,aodai,chungcake
+holiday tet 2028-01-19 2028-02-03 man,aodai,chungcake
+holiday tet 2029-02-06 2029-02-21 man,aodai,chungcake
+holiday tet 2030-01-26 2030-02-10 man,aodai,chungcake
+holiday tet 2031-01-16 2031-01-31 man,aodai,chungcake
+holiday tet 2032-02-04 2032-02-19 man,aodai,chungcake
+holiday moon 2027-09-10 2027-09-15 lantern
+holiday moon 2028-09-28 2028-10-03 lantern
+holiday moon 2029-09-17 2029-09-22 lantern
+holiday moon 2030-09-07 2030-09-12 lantern
+holiday moon 2031-09-26 2031-10-01 lantern
+
+level 0 | {Pet} sữa | Newborn {pet}
+level 5 | {Pet} nhí | Little {pet}
+level 15 | {Pet} tinh nghịch | Playful {pet}
+level 30 | {Pet} sành điệu | Stylish {pet}
+level 60 | {Pet} siêu sao | Superstar {pet}
+level 100 | {Pet} huyền thoại | Legendary {pet}
+
+text dog | cún | puppy
+text cat | mèo | kitty
+text page | Bé cưng | Pets
+text showAny | Hiện hai bé cưng | Show the pets
+text purple | Tím {pet} | {Pet} purple
+text dogs | Cún | Dogs
+text cats | Mèo | Cats
+text about | Chọn đồ cho bé theo ý thích. Mèo có sẵn hết, cún thì mở thêm món đặc biệt theo số ngày dùng app. | Dress them however you like. The cats have it all, the dogs open a few special things as the days go by.
+text name | Đặt tên cho bé | Give it a name
+text turntoy | ⇄ Đồ chơi qua bên kia | ⇄ Toy to the other side
+text turnback | ⇄ Món sau lưng qua bên kia | ⇄ Back item to the other side
+text right | Bé bên phải | Right one
+text left | Bé bên trái | Left one
+text days | Ngày thứ {0} bên nhau · đã mở {1} món đặc biệt | Day {0} together · {1} special items unlocked
+text next | Sắp mở: {0}, vào ngày {1} | Up next: {0}, on day {1}
+text all | Đã mở hết đồ đặc biệt, giỏi quá! | Every special item is yours!
+text day | Ngày {0} | Day {0}
+text bare | Cởi hết | Take all off
+text menubar | Icon trên thanh menu mặc giống | Menu bar icon dressed like
+text tray | Icon cạnh đồng hồ mặc giống | Icon by the clock dressed like
+text plain | Để như cũ | Plain
+text holidays | Tự mặc đồ vào ngày lễ | Dress up on holidays
+text holidayNow | Hôm nay bé tự mặc đồ lễ. Chọn món khác là đổi được ngay. | Dressed up for the holiday. Pick anything to change it.
+text tidies | Nhắc đóng cửa sổ lâu không dùng | Ask about windows left unused
+text tidiesAbout | Cửa sổ nào cả ngày chưa đụng tới thì bé {pet} hỏi. Bé không tự đóng. | The {pet} asks about a window unused for a whole day. It never closes one by itself.
+text ask | “{0}” cả ngày chưa dùng tới. Tớ đóng giúp nha? | “{0}” hasn’t been used all day. Shall I close it?
+text close | Đóng giúp | Close it
+text keep | Để đó | Keep it
+text thanks | Gọn gàng hơn rồi đó! | So much tidier!
+text news | Tủ đồ có món mới nè: {0}! | New in the wardrobe: {0}!
+text try | Mặc thử | Try it on
+text later | Để sau | Later
+text hat | Mũ nón | Hats
+text glasses | Kính | Glasses
+text neck | Đeo cổ | Neck
+text outfit | Áo quần | Clothes
+text back | Sau lưng | Back
+text toy | Đồ chơi | Toys
+text fur | Màu lông | Fur
+groups fruit everyday cute animals food jobs play story viet party fun pet hobby natural sweet
+text set | Nguyên bộ | Full sets
+text fruit | Trái cây | Fruit
+text everyday | Hằng ngày | Everyday
+text cute | Dễ thương | Cute
+text animals | Hoá trang con vật | Animals
+text food | Đồ ăn | Food
+text jobs | Nghề nghiệp | Jobs
+text story | Cổ tích & phiêu lưu | Stories
+text viet | Việt Nam | Vietnam
+text party | Tiệc & ngày lễ | Parties and holidays
+text fun | Vui nhộn | Fun
+text play | Đi chơi | Out and about
+text pet | Đồ của bé | Pet things
+text hobby | Sở thích | Hobbies
+text natural | Tự nhiên | Natural
+text sweet | Màu kẹo | Candy colors
+text special | Đặc biệt · mở dần theo ngày | Special · opens day by day
+text specialOpen | Đặc biệt | Special

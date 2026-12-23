@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy peeking through a magnifying glass, in place of the plain search icon.
+/// The puppy or the cat peeking through a magnifying glass, in place of the plain search icon.
 enum PuppySearchIcon {
     private static let ink = ColorPalette.rgb(0x3B2963)
     private static let fur = ColorPalette.rgb(0xFFF7F0)
@@ -10,13 +10,17 @@ enum PuppySearchIcon {
     private static let glass = ColorPalette.rgb(0xD6EBFF)
     private static let rim = ColorPalette.rgb(0x7F6BF0)
 
+    private static let gray = ColorPalette.rgb(0xBDB4AF)
+    private static let dark = ColorPalette.rgb(0x857A75)
+    private static let muzzle = ColorPalette.rgb(0xDAD3CE)
+
     /// Drawn on a 64pt square, y up.
     static func image(_ side: CGFloat) -> NSImage {
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             let scale = NSAffineTransform()
             scale.scale(by: rect.width / 64)
             scale.concat()
-            drawHead()
+            if Pet.isCat { drawCat() } else { drawHead() }
             drawGlass()
             return true
         }
@@ -29,10 +33,41 @@ enum PuppySearchIcon {
         fill(oval(20, 37, 8, 9), patch)
         ear(11, 45, 28)
         ear(49, 45, -28)
+        drawFace()
+        fill(oval(28, 27, 3.6, 2.7), ink)
+    }
+
+    private static func drawCat() {
+        for (base, tip, end) in [(CGPoint(x: 10, y: 34), CGPoint(x: 11, y: 62), CGPoint(x: 29, y: 50)), (CGPoint(x: 50, y: 34), CGPoint(x: 49, y: 62), CGPoint(x: 31, y: 50))] {
+            let ear = NSBezierPath()
+            ear.move(to: base)
+            ear.line(to: tip)
+            ear.line(to: end)
+            ear.close()
+            ear.lineJoinStyle = .round
+            fill(ear, gray)
+            stroke(ear, gray, 3)
+        }
+        fill(NSBezierPath(roundedRect: CGRect(x: 8, y: 10, width: 44, height: 44), xRadius: 20, yRadius: 20), gray)
+        for (x, bottom) in [(CGFloat(24), CGFloat(47)), (30, 45), (36, 47)] { line(CGPoint(x: x, y: 52), CGPoint(x: x, y: bottom), dark, 3) }
+        fill(oval(28, 23, 10, 7), muzzle)
+        line(CGPoint(x: 11, y: 28), CGPoint(x: 2, y: 30), ink, 1.6)
+        line(CGPoint(x: 11, y: 23), CGPoint(x: 2, y: 22), ink, 1.6)
+        drawFace()
+        fill(oval(28, 27, 3, 2.2), pink)
+    }
+
+    private static func line(_ from: CGPoint, _ to: CGPoint, _ color: NSColor, _ width: CGFloat) {
+        let path = NSBezierPath()
+        path.move(to: from)
+        path.line(to: to)
+        stroke(path, color, width)
+    }
+
+    private static func drawFace() {
         fill(oval(20, 35, 3.6, 4.4), ink)
         fill(oval(21.3, 36.8, 1.3, 1.3), .white)
         fill(oval(14.5, 25, 3.6, 2.3), pink)
-        fill(oval(28, 27, 3.6, 2.7), ink)
         let smile = NSBezierPath()
         smile.move(to: CGPoint(x: 22.5, y: 21.5))
         smile.curve(to: CGPoint(x: 28, y: 22), controlPoint1: CGPoint(x: 23.5, y: 18), controlPoint2: CGPoint(x: 27, y: 18))

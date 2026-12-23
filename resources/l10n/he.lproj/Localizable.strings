@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "גודל אוטומטי — תצוגות מקדימות גדולות יותר עם מעט חלונות, יותר בבת אחת עם רבים";
 "Auto-install updates periodically" = "התקן עדכונים אוטומטית מעת לעת";
 "Automatic activation failed" = "ההפעלה האוטומטית נכשלה";
+"Both" = "שניהם";
 "Breakfast" = "ארוחת בוקר";
 "Brief description of the bug" = "תיאור קצר של הבאג";
 "Brief description of the change" = "תיאור קצר של השינוי";
@@ -195,6 +196,7 @@
 "One-time purchase" = "רכישה חד־פעמית";
 "Only 1 shortcut" = "1 קיצור בלבד";
 "Only on different screen" = "רק במסך אחר";
+"Open the window list with" = "פתיחת רשימת החלונות עם";
 "Open Trackpad Settings…" = "פתח הגדרות משטח מגע…";
 "Order windows by" = "מיין חלונות לפי";
 "Ordering & Grouping" = "מיון וקיבוץ";
@@ -379,8 +381,6 @@
 "Pastel" = "פסטל";
 "Midnight" = "חצות";
 "Flowing pastel" = "פסטל זורם";
-"Show the puppy" = "הצגת הגור";
-
 "Group" = "קיבוץ";
 
 "Click here to keep this open" = "לחצו כאן כדי להשאיר את זה פתוח";
@@ -414,6 +414,12 @@
 "Show in Finder" = "הצגה ב-Finder";
 
 "Nothing found" = "לא נמצא דבר";
+
+"Kind" = "סוג";
+
+"Modified" = "שונה";
+
+"Where" = "מיקום";
 
 "Deep search" = "חיפוש מעמיק";
 

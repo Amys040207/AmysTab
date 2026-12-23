@@ -53,6 +53,17 @@ final class SwitcherSession {
     /// Set by a shortcut action on the selected window; see `SelectionRemovalFallback`. Any selection move
     /// the user makes afterwards supersedes it.
     var removalFallback: SelectionRemovalFallback?
+    /// The user just hid or minimized the selected window. Focusing on release would bring it right back, or bring
+    /// up the neighbor that took over the selection. Any selection move the user makes afterwards supersedes it.
+    var hasPutAway = false
+    /// Apps hidden from here leave the list at once, even when hidden windows are shown: a tile that stays looks
+    /// like nothing happened, and pressing the key again brings the app back.
+    private(set) var hiddenHere = Set<pid_t>()
+
+    func willHideOrShow(_ pid: pid_t, isHiding: Bool) {
+        hasPutAway = isHiding
+        if isHiding { hiddenHere.insert(pid) } else { hiddenHere.remove(pid) }
+    }
 
     func performUserSelection(_ update: () -> Void) {
         searchDiscovery.lastNavigationAt = ProcessInfo.processInfo.systemUptime

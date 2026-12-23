@@ -50,10 +50,31 @@ final class FileSearchResolverTests: XCTestCase {
         XCTAssertFalse(FileSearchResolver.matches("bao.docx", []))
     }
 
+    func testAMatchInAFileNameIsMeant() {
+        let isMeant = { (query: String, name: String) in FileSearchResolver.isMeant(name, FileSearchResolver.words(FileSearchResolver.fold(query))) }
+        for (query, name) in [("abc", "abc.vim"), ("lab", "FaceLabController.swift"), ("con", "FaceLabController.swift"), ("reader", "PDFReader.swift"), ("dang", "BáoCáoĐăng.docx"),
+            ("3", "baitap3.docx"), ("2024", "BaoCao2024.docx"), (".vim", "abc.vim"), ("port", "myreport.docx"), ("cáo báo", "Báo cáo.docx"), ("179", "1790617496914_0c9c619aa2eb5ae1686.jpg")] {
+            XCTAssertTrue(isMeant(query, name), "\(query) in \(name)")
+        }
+        for (query, name) in [("abc", "FaceLabController.swift"), ("abc", "z4802102352809_51097bcfe8089dabcae689a27e.jpg"), ("abc", "1790616366394_ecb06a415d1abcca80c.jpg"), ("abcc", "ecb06a415d1abcca80c.jpg"), ("abc", "a"), ("", "")] {
+            XCTAssertFalse(isMeant(query, name) && !query.isEmpty, "\(query) in \(name)")
+        }
+    }
+
+    func testOnlyPlainTextGetsAGlance() {
+        XCTAssertEqual(DeepText.glance(Data("\n\nmột\r\n\thai\n".utf8)), "một\n    hai")
+        XCTAssertEqual(DeepText.glance(Data("một".utf8).dropLast(2)), "m")
+        XCTAssertNil(DeepText.glance(Data([0x50, 0x4B, 0, 1])))
+        XCTAssertNil(DeepText.glance(Data([0xC3, 0x28, 0x41, 0x42, 0x43, 0x44])))
+        XCTAssertNil(DeepText.glance(Data("%PDF-1.7".utf8)))
+        XCTAssertNil(DeepText.glance(Data(" \n ".utf8)))
+    }
+
     func testShortFolder() {
         XCTAssertEqual(FileSearchResolver.shortFolder("/Users/a/Desktop/x", home: "/Users/a"), "~/Desktop")
         XCTAssertEqual(FileSearchResolver.shortFolder("/Users/a/x", home: "/Users/a"), "~")
         XCTAssertEqual(FileSearchResolver.shortFolder("/Users/ab/x", home: "/Users/a"), "/Users/ab")
+        XCTAssertEqual(FileSearchResolver.shortFolder("/System/Cryptexes/App/System/Applications/Safari.app", home: "/Users/a"), "/Applications")
     }
 
     // MARK: - Inside files

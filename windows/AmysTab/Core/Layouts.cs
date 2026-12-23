@@ -104,16 +104,26 @@ namespace AmysTab.Core
     /// <summary>Where the puppies sit on the switcher's top edge. Same rules as the Mac app, see PuppySpecs.md.</summary>
     public sealed class PuppyLayout
     {
-        public const double CanvasWidth = 150, CanvasHeight = 178, FullScale = 1.45;
-        private const double EdgeY = 18, BodyHeight = 96, SideMargin = 20, CornerLean = 0.15, BoxGap = 6;
+        public const double CanvasWidth = 150, CanvasHeight = 178, FullScale = 1.45, BodyHeight = 96, EdgeY = 18;
+        private const double ComfortableScale = 1.05, SideGap = 4, SideMargin = 20, CornerLean = 0.15, BoxGap = 6;
         public readonly double Scale;
         public readonly Box Right;
         public readonly Box? Left;
-        private PuppyLayout(double scale, Box right, Box? left) { Scale = scale; Right = right; Left = left; }
+        public readonly bool IsBeside;
+        private PuppyLayout(double scale, Box right, Box? left, bool isBeside = false) { Scale = scale; Right = right; Left = left; IsBeside = isBeside; }
 
-        public static PuppyLayout Fit(Box switcher, double screenTop, double corner)
+        /// <summary>`headroom`: from the edge to the top of the tallest hat or name. Under a switcher that reaches too close to the
+        /// top of the screen, the puppies stand on both sides of it instead, on the same floor.</summary>
+        public static PuppyLayout Fit(Box switcher, Box screen, double corner, double headroom = BodyHeight)
         {
-            var scale = Math.Min(FullScale, Math.Max(0.8, (switcher.Y - screenTop) / BodyHeight));
+            var above = Math.Min(FullScale, (switcher.Y - screen.Y) / headroom);
+            var beside = Math.Min(FullScale, (Math.Min(switcher.X - screen.X, screen.Right - switcher.Right) - SideGap * 2) / CanvasWidth);
+            if (above < ComfortableScale && beside >= 0.9 && beside > above)
+            {
+                double wide = CanvasWidth * beside, tall = CanvasHeight * beside, floor = switcher.Bottom + EdgeY * beside - tall;
+                return new PuppyLayout(beside, new Box(switcher.Right + SideGap, floor, wide, tall), new Box(switcher.X - SideGap - wide, floor, wide, tall), true);
+            }
+            var scale = Math.Max(0.6, above);
             double width = CanvasWidth * scale, height = CanvasHeight * scale, y = switcher.Y + EdgeY * scale - height, inset = corner - SideMargin * scale;
             var right = new Box(Math.Max(switcher.X, switcher.Right - inset - width), y, width, height);
             var left = new Box(switcher.X + inset, y, width, height);
@@ -123,6 +133,7 @@ namespace AmysTab.Core
         /// <summary>A puppy the box would hide moves to its own corner, else right beside the box, else on top of it.</summary>
         public PuppyLayout Avoiding(Box box, Box switcher, double screenTop)
         {
+            if (IsBeside) return this;
             var right = Seat(Right, Left, box, switcher, screenTop, false);
             return new PuppyLayout(Scale, right, Left is Box l ? Seat(l, right, box, switcher, screenTop, true) : (Box?)null);
         }

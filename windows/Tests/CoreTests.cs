@@ -256,7 +256,7 @@ public class LayoutTests
     public void PuppiesAreNeverCoveredOnAWideSwitcher()
     {
         var switcher = new Box(100, 400, 1500, 400);
-        var layout = PuppyLayout.Fit(switcher, 0, 24);
+        var layout = PuppyLayout.Fit(switcher, new Box(0, 0, 1700, 1000), 24);
         for (var x = 100.0; x <= 1250; x += 10)
         {
             var box = new Box(x, 300, 350, 230);
@@ -266,7 +266,23 @@ public class LayoutTests
             Assert.False(bodies[0].Intersects(bodies[1]));
         }
         Assert.Equal(layout.Right, layout.Avoiding(new Box(650, 300, 350, 230), switcher, 0).Right);
-        Assert.Null(PuppyLayout.Fit(new Box(0, 400, 300, 200), 0, 24).Left);
+        Assert.Null(PuppyLayout.Fit(new Box(0, 400, 300, 200), new Box(0, 0, 1700, 1000), 24).Left);
+    }
+
+    [Fact]
+    public void PuppiesStandBesideASwitcherThatReachesTheTop()
+    {
+        Box screen = new Box(0, 0, 1536, 864), tall = new Box(306, 60, 924, 760);
+        var layout = PuppyLayout.Fit(tall, screen, 24, 140);
+        Assert.True(layout.IsBeside);
+        foreach (var seat in new[] { layout.Left!.Value, layout.Right })
+        {
+            Assert.False(seat.Intersects(tall));
+            Assert.True(seat.X >= 0 && seat.Right <= 1536 && seat.Bottom <= 864);
+            Assert.Equal(tall.Bottom, seat.Bottom - PuppyLayout.EdgeY * layout.Scale, 3);
+        }
+        Assert.False(PuppyLayout.Fit(new Box(306, 300, 924, 300), screen, 24, 140).IsBeside);
+        Assert.False(PuppyLayout.Fit(new Box(60, 60, 1416, 760), screen, 24, 140).IsBeside);
     }
 }
 

@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Ukuran Otomatis — pratinjau lebih besar saat jendela sedikit, lebih banyak sekaligus saat jendela banyak";
 "Auto-install updates periodically" = "Pasang pembaruan otomatis secara berkala";
 "Automatic activation failed" = "Aktivasi otomatis gagal";
+"Both" = "Keduanya";
 "Breakfast" = "Sarapan";
 "Brief description of the bug" = "Deskripsi singkat tentang bug";
 "Brief description of the change" = "Deskripsi singkat tentang perubahan";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Pembelian sekali";
 "Only 1 shortcut" = "Hanya 1 pintasan";
 "Only on different screen" = "Hanya pada layar berbeda";
+"Open the window list with" = "Buka daftar jendela dengan";
 "Open Trackpad Settings…" = "Buka Pengaturan Trackpad…";
 "Order windows by" = "Urutkan jendela berdasarkan";
 "Ordering & Grouping" = "Pengurutan & Pengelompokan";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastel";
 "Midnight" = "Tengah malam";
 "Flowing pastel" = "Pastel mengalir";
-"Show the puppy" = "Tampilkan anak anjing";
-
 "Group" = "Grup";
 
 "Click here to keep this open" = "Klik di sini agar ini tetap terbuka";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Tampilkan di Finder";
 
 "Nothing found" = "Tidak ada yang ditemukan";
+
+"Kind" = "Jenis";
+
+"Modified" = "Diubah";
+
+"Where" = "Lokasi";
 
 "Deep search" = "Pencarian mendalam";
 

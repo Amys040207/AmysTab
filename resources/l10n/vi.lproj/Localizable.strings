@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Kích cỡ tự động — bản xem trước lớn hơn khi có ít cửa sổ, hiển thị nhiều hơn cùng lúc khi có nhiều cửa sổ";
 "Auto-install updates periodically" = "Tự động cài đặt cập nhật định kỳ";
 "Automatic activation failed" = "Kích hoạt tự động thất bại";
+"Both" = "Cả hai";
 "Breakfast" = "Bữa sáng";
 "Brief description of the bug" = "Mô tả ngắn gọn về lỗi";
 "Brief description of the change" = "Mô tả ngắn gọn về thay đổi";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Mua một lần";
 "Only 1 shortcut" = "Chỉ 1 phím tắt";
 "Only on different screen" = "Chỉ trên màn hình khác";
+"Open the window list with" = "Mở bảng cửa sổ bằng";
 "Open Trackpad Settings…" = "Mở Cài đặt Trackpad…";
 "Order windows by" = "Sắp xếp cửa sổ theo";
 "Ordering & Grouping" = "Sắp xếp & Nhóm";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastel";
 "Midnight" = "Nửa đêm";
 "Flowing pastel" = "Pastel đổi màu";
-"Show the puppy" = "Hiện bé cún";
-
 "Group" = "Nhóm";
 
 "Click here to keep this open" = "Bấm vào đây để giữ nguyên bảng";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Hiện trong Finder";
 
 "Nothing found" = "Không tìm thấy gì";
+
+"Kind" = "Loại";
+
+"Modified" = "Sửa lúc";
+
+"Where" = "Nằm ở";
 
 "Deep search" = "Tìm sâu";
 

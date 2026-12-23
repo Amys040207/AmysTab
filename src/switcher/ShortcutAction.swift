@@ -27,10 +27,16 @@ enum ShortcutActions {
             }
         }),
         ShortcutAction(id: "closeWindowShortcut", perform: { onSelectedWindow(closesOneTab: true) { $0.close() } }),
-        ShortcutAction(id: "minDeminWindowShortcut", perform: { onSelectedWindow { $0.minDemin() } }),
+        ShortcutAction(id: "minDeminWindowShortcut", perform: { onSelectedWindow { window in
+            SwitcherSession.current?.hasPutAway = !window.isMinimized && window.canBeMinDeminOrFullscreened()
+            window.minDemin()
+        } }),
         ShortcutAction(id: "toggleFullscreenWindowShortcut", perform: { onSelectedWindow { $0.toggleFullscreen() } }),
         ShortcutAction(id: "quitAppShortcut", perform: { onSelectedWindow { $0.application.quit() } }),
-        ShortcutAction(id: "hideShowAppShortcut", perform: { onSelectedWindow { $0.application.hideOrShow() } }),
+        ShortcutAction(id: "hideShowAppShortcut", perform: { onSelectedWindow { window in
+            SwitcherSession.current?.willHideOrShow(window.application.pid, isHiding: !window.isHidden)
+            window.application.hideOrShow()
+        } }),
         ShortcutAction(id: "searchShortcut", perform: {
             guard SwitcherSession.isActive else { return }
             TilesView.toggleSearchModeFromShortcut()
@@ -70,7 +76,7 @@ enum ShortcutActions {
             return
         }
         if id.hasPrefix("holdShortcut") {
-            App.focusTarget()
+            App.focusTargetOnRelease()
             return
         }
         if id.hasPrefix("nextWindowShortcut") {

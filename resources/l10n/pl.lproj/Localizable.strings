@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Automatyczny rozmiar — większe podglądy przy małej liczbie okien, więcej naraz przy dużej";
 "Auto-install updates periodically" = "Automatycznie instaluj uaktualnienia okresowo";
 "Automatic activation failed" = "Automatyczna aktywacja nie powiodła się";
+"Both" = "Oba";
 "Breakfast" = "Śniadanie";
 "Brief description of the bug" = "Krótki opis błędu";
 "Brief description of the change" = "Krótki opis zmiany";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Jednorazowy zakup";
 "Only 1 shortcut" = "Tylko 1 skrót";
 "Only on different screen" = "Tylko na innym ekranie";
+"Open the window list with" = "Otwieraj listę okien za pomocą";
 "Open Trackpad Settings…" = "Otwórz ustawienia Gładzika…";
 "Order windows by" = "Sortuj okna według";
 "Ordering & Grouping" = "Sortowanie i grupowanie";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastelowe";
 "Midnight" = "Północ";
 "Flowing pastel" = "Płynne pastele";
-"Show the puppy" = "Pokaż szczeniaka";
-
 "Group" = "Grupuj";
 
 "Click here to keep this open" = "Kliknij tutaj, aby pozostawić to otwarte";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Pokaż w Finderze";
 
 "Nothing found" = "Nic nie znaleziono";
+
+"Kind" = "Rodzaj";
+
+"Modified" = "Zmodyfikowano";
+
+"Where" = "Miejsce";
 
 "Deep search" = "Głębokie szukanie";
 

@@ -31,6 +31,9 @@ namespace AmysTab
         private readonly FileResults files;
         private readonly Border windowsFirst = Ui.Round(13);
         private readonly TextBlock windowsTitle = Ui.Text("", 14, Brushes.Gray, FontWeights.Bold);
+        private IntPtr? putAway;
+        private readonly Image searchIcon;
+        private bool iconIsCat = Wardrobe.Shared.IsCat;
         private readonly Picker picker;
         private readonly Preview preview = new Preview();
         private readonly Puppies puppies;
@@ -77,10 +80,10 @@ namespace AmysTab
             windowsFirst.MouseLeftButtonDown += (s, e) => e.Handled = true;
             windowsFirst.MouseLeftButtonUp += (s, e) => { e.Handled = true; files.PutFirst(false); };
             picker = new Picker(this);
-            puppies = new Puppies(this);
+            puppies = new Puppies(this, settings);
             dropOut = new DropOutTag(this);
             var row = new DockPanel { Margin = new Thickness(9, 0, 7, 0) };
-            var icon = new Image { Source = Theme.Image("search.png"), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
+            var icon = searchIcon = new Image { Source = Theme.Image(Theme.OfPet("search.png")), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
             RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
             DockPanel.SetDock(icon, Dock.Left);
             row.Children.Add(icon);
@@ -179,6 +182,7 @@ namespace AmysTab
             mouseAtStart = screen.Mouse;
             query.Text = "";
             isSearching = isGrouping = tookFocus = false;
+            putAway = null;
             picked.Clear();
             isOpen = true;
             ticks = 0;
@@ -186,6 +190,7 @@ namespace AmysTab
             query.Foreground = theme.Text;
             query.CaretBrush = theme.Text;
             hint.Foreground = theme.SecondaryText;
+            if (iconIsCat != settings.IsCat) { iconIsCat = settings.IsCat; searchIcon.Source = Theme.Image(Theme.OfPet("search.png")); }
             search.Background = theme.Field;
             files.Reset(theme);
             pins.Forget(id => Native.GetWindowThreadProcessId(new IntPtr(id), out _) == 0);
@@ -197,7 +202,7 @@ namespace AmysTab
             Rebuild(false);
             Show();
             Rebuild(false);
-            if (settings.Puppies) puppies.Greet(Place, screen, windows.Count);
+            if (settings.Puppies) puppies.Greet(Place, screen, windows, theme);
             watch.Start();
             watchClicks(true);
         }
@@ -229,6 +234,8 @@ namespace AmysTab
             if (!isOpen) return;
             if (isGrouping) { Pick(); return; }
             var item = Current;
+            // opening what was just minimized would undo it
+            if (putAway != null && putAway == item?.Main.Handle && machine.WasReleased) item = null;
             if (item != null) WindowList.Focus(item.Main, item.Windows);
             else if (tookFocus) WindowList.Activate(before);
             Finish();
@@ -276,7 +283,7 @@ namespace AmysTab
             switch (command)
             {
                 case Command.Close: WindowList.Close(item.Main); break;
-                case Command.Minimize: WindowList.ToggleMinimized(item.Main); break;
+                case Command.Minimize: putAway = item.Main.IsMinimized ? (IntPtr?)null : item.Main.Handle; WindowList.ToggleMinimized(item.Main); break;
                 case Command.Maximize: WindowList.ToggleMaximized(item.Main); break;
                 case Command.Quit: foreach (var window in windows.Where(w => w.Pid == item.Main.Pid)) WindowList.Close(window); break;
             }
@@ -394,6 +401,7 @@ namespace AmysTab
             var from = selected;
             selected = (index + items.Count) % items.Count;
             if (selected == from) return;
+            putAway = null;
             Highlight(byMouse);
             if (settings.Puppies) puppies.SelectionMoved(selected > from ? 1 : -1);
         }
@@ -848,15 +856,70 @@ namespace AmysTab
         private bool isOut;
         private static double Now => Environment.TickCount / 1000.0;
 
-        public Puppies(Window above)
+        private readonly Settings settings;
+        private readonly PuppyBubble bubble;
+        private readonly IdleWindows idle = new IdleWindows();
+        private readonly DispatcherTimer talk = new DispatcherTimer(), thanks = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
+        private Wardrobe.Item? news;
+        private List<AppWindow> shown = new List<AppWindow>();
+        private Theme theme = null!;
+        private Box? rightSeat;
+        private bool isBeside;
+        private double scale;
+        private Screen screen = null!;
+        private static double Hours => DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerHour;
+
+        public Puppies(Window above, Settings settings)
         {
+            this.settings = settings;
+            bubble = new PuppyBubble(above);
+            // someone who only passes through is left alone
+            talk.Interval = TimeSpan.FromSeconds(0.7);
+            talk.Tick += (s, e) => { talk.Stop(); SpeakUp(); };
+            thanks.Tick += (s, e) => { thanks.Stop(); if (!bubble.HasAnswers) bubble.Dismiss(); };
             right = new PuppyWindow(above, false);
             left = new PuppyWindow(above, true);
             mood.Tick += (s, e) => { mood.Stop(); Show(next); if (next != Mood.Sleeping) Schedule(Mood.Sleeping, Moods.FallAsleepDelay); };
         }
 
-        public void Greet(Box switcher, Screen screen, int windows)
+        private void Dress()
         {
+            right.Puppy.Wear(settings.Closet.Outfit(0, Closet.Today), settings.Closet.TurnedSlots(0), settings.Closet.Name(0));
+            left.Puppy.Wear(settings.Closet.Outfit(1, Closet.Today), settings.Closet.TurnedSlots(1), settings.Closet.Name(1));
+        }
+
+        private void SpeakUp()
+        {
+            if (!isOut || System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed) return;
+            if (news is Wardrobe.Item item) { news = null; TellNews(item); return; }
+            if (!settings.Closet.Tidies || !(idle.Pick(shown.Select(w => w.Handle.ToInt64()), Hours) is long id)) return;
+            AskToClose(shown.First(w => w.Handle.ToInt64() == id));
+        }
+
+        private void TellNews(Wardrobe.Item item) => Say(Mood.Love, Wardrobe.Shared.Text("news", item.Name),
+            (Wardrobe.Shared.Text("try"), () => { settings.Closet.Wear(0, item.Id, Closet.Today); settings.Save(false); Dress(); bubble.Dismiss(); Cheer(Mood.Excited); }),
+            (Wardrobe.Shared.Text("later"), bubble.Dismiss));
+
+        private void AskToClose(AppWindow window) => Say(Mood.Curious, Wardrobe.Shared.Text("ask", window.Title.Length > 40 ? window.Title.Substring(0, 39) + "…" : window.Title),
+            (Wardrobe.Shared.Text("close"), () => { WindowList.Close(window); Say(Mood.Love, Wardrobe.Shared.Text("thanks")); thanks.Start(); }),
+            (Wardrobe.Shared.Text("keep"), () => { idle.Keep(window.Handle.ToInt64()); bubble.Dismiss(); }));
+
+        private void Say(Mood feeling, string text, params (string, System.Action)[] answers)
+        {
+            bubble.Say(text, theme, answers);
+            Cheer(feeling);
+            bubble.Sit(rightSeat, scale, screen, isBeside, right.Puppy.Headroom);
+        }
+
+        public void Greet(Box switcher, Screen screen, List<AppWindow> open, Theme theme)
+        {
+            this.theme = theme;
+            shown = open;
+            idle.Note(open.Select(w => (w.Handle.ToInt64(), WindowList.UseMark(w.Handle))), Hours);
+            if (settings.Closet.Count(Closet.Today) is List<Wardrobe.Item> opened) { news = opened.LastOrDefault() ?? news; settings.Save(false); }
+            Dress();
+            talk.Start();
+            var windows = open.Count;
             var now = Now;
             resting = Moods.OnSummon(windows, previousWindows, lastSummon is double last ? now - last : (double?)null, DateTime.Now.Hour);
             previousWindows = windows;
@@ -872,9 +935,13 @@ namespace AmysTab
         public void Follow(Box switcher, Screen screen, Box? picker)
         {
             if (!isOut) return;
-            var home = PuppyLayout.Fit(switcher, screen.Full.Y, 24);
+            // the taskbar may be on a side
+            var home = PuppyLayout.Fit(switcher, new Box(screen.Area.X, screen.Full.Y, screen.Area.Width, screen.Full.Height), 24, Math.Max(right.Puppy.Headroom, left.Puppy.Headroom));
             var layout = picker is Box box ? home.Avoiding(box, switcher, screen.Full.Y) : home;
             right.Sit(layout.Right, layout.Scale, screen);
+            (rightSeat, scale, this.screen) = (picker == null ? layout.Right : (Box?)null, layout.Scale, screen);
+            isBeside = layout.IsBeside;
+            bubble.Sit(rightSeat, scale, screen, isBeside, right.Puppy.Headroom);
             if (layout.Left is Box seat) left.Sit(seat, layout.Scale, screen); else left.Leave();
         }
 
@@ -890,10 +957,10 @@ namespace AmysTab
         }
 
         /// <summary>The switcher heard the click that keeps it open.</summary>
-        public void Cheer()
+        public void Cheer(Mood feeling = Mood.Playful)
         {
             if (!isOut) return;
-            Show(Mood.Playful);
+            Show(feeling);
             right.Puppy.Hop(0);
             left.Puppy.Hop(0);
             Schedule(resting, Moods.PlayDuration);
@@ -903,6 +970,9 @@ namespace AmysTab
         {
             isOut = false;
             mood.Stop();
+            talk.Stop();
+            thanks.Stop();
+            bubble.Dismiss();
             right.Leave();
             left.Leave();
         }
@@ -936,7 +1006,7 @@ namespace AmysTab
         {
             if (IsVisible && next.Equals(seat)) return;
             jump.Stop();
-            var jumps = IsVisible && SystemParameters.ClientAreaAnimation && next.Width == seat.Width && next.Y == seat.Y;
+            var jumps = IsVisible && SystemParameters.ClientAreaAnimation;
             seat = next;
             if (!jumps) { PlaceAt(next, screen); Show(); PlaceAt(next, screen); return; }
             from = Place;

@@ -2,7 +2,7 @@ import XCTest
 
 final class PuppyLayoutTests: XCTestCase {
     private func fit(_ switcher: CGRect, screenTop: CGFloat = 1100) -> PuppyLayout {
-        PuppyLayout.fit(switcher: switcher, screenTop: screenTop, cornerRadius: 40)
+        PuppyLayout.fit(switcher: switcher, screen: CGRect(x: 0, y: 0, width: 1700, height: screenTop), cornerRadius: 40)
     }
 
     func testFullSizeAndSymmetricalWhenThereIsRoom() {
@@ -13,9 +13,24 @@ final class PuppyLayoutTests: XCTestCase {
         XCTAssertEqual(layout.left!.minY, layout.right.minY)
     }
 
-    func testShrinksUnderATallSwitcherButNeverBelowBaseSize() {
+    func testShrinksUnderATallSwitcherButNeverToNothing() {
         XCTAssertEqual(fit(CGRect(x: 100, y: 100, width: 1500, height: 892)).scale, 1.2, accuracy: 0.001)
-        XCTAssertEqual(fit(CGRect(x: 100, y: 100, width: 1500, height: 990)).scale, 1)
+        XCTAssertEqual(fit(CGRect(x: 100, y: 100, width: 1500, height: 990)).scale, 0.6)
+    }
+
+    func testStandsOnBothSidesOfASwitcherThatReachesTheTop() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982), tall = CGRect(x: 362, y: 145, width: 788, height: 750)
+        let layout = PuppyLayout.fit(switcher: tall, screen: screen, cornerRadius: 40, headroom: 130)
+        XCTAssertTrue(layout.isBeside)
+        XCTAssertEqual(layout.scale, PuppyLayout.fullScale)
+        for seat in [layout.left!, layout.right] {
+            XCTAssertTrue(screen.contains(seat))
+            XCTAssertFalse(seat.intersects(tall))
+            XCTAssertEqual(seat.minY + PuppyLayout.edgeY * layout.scale, tall.minY, accuracy: 0.01)
+        }
+        XCTAssertFalse(PuppyLayout.fit(switcher: tall.insetBy(dx: 0, dy: 150), screen: screen, cornerRadius: 40, headroom: 130).isBeside)
+        // no room there either
+        XCTAssertFalse(PuppyLayout.fit(switcher: CGRect(x: 100, y: 145, width: 1312, height: 750), screen: screen, cornerRadius: 40, headroom: 130).isBeside)
     }
 
     private func bodies(_ layout: PuppyLayout) -> [CGRect] {

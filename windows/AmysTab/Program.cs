@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -11,6 +12,30 @@ namespace AmysTab
     internal static class Program
     {
         public const string Page = "https://github.com/Amys040207/AmysTab";
+        private static System.Drawing.Icon TrayIcon(Settings settings)
+        {
+            var size = System.Windows.Forms.SystemInformation.SmallIconSize;
+            if (settings.TrayPet != 0 && settings.TrayPet != 1) return new System.Drawing.Icon(Theme.Asset(Theme.OfPet("AmysTab.ico")), size);
+            var puppy = new PuppyView(settings.TrayPet == 1, false);
+            // balloons and guitars would be cut off at the edge
+            puppy.Wear(settings.Closet.Outfit(settings.TrayPet, Closet.Today).Where(i => !(Wardrobe.Shared.Find(i)?.Slot is Slot slot && (slot == Slot.Back || slot == Slot.Toy))).ToArray(), new Slot[0]);
+            puppy.Show(Mood.Happy);
+            var png = new System.Windows.Media.Imaging.PngBitmapEncoder { Frames = { System.Windows.Media.Imaging.BitmapFrame.Create(puppy.Portrait(size.Width)) } };
+            using (var stream = new MemoryStream())
+            {
+                png.Save(stream);
+                using (var picture = new System.Drawing.Bitmap(stream))
+                {
+                    var handle = picture.GetHicon();
+                    // the copy owns its handle, so it can be disposed
+                    try { using (var borrowed = System.Drawing.Icon.FromHandle(handle)) return (System.Drawing.Icon)borrowed.Clone(); }
+                    finally { Native.DestroyIcon(handle); }
+                }
+            }
+        }
+
+        private static string TrayLook(Settings settings) => $"{settings.IsCat} {settings.TrayPet} " + (settings.TrayPet < 0 ? "" : string.Join(",", settings.Closet.Outfit(settings.TrayPet, Closet.Today)));
+
         private static SettingsWindow? window;
 
         [STAThread]
@@ -67,8 +92,15 @@ namespace AmysTab
             menu.Items.Add("Trang tải về", null, (s, e) => Process.Start(Page + "/releases/latest"));
             menu.Items.Add("-");
             menu.Items.Add("Thoát AmysTab", null, (s, e) => app.Shutdown());
-            using (var tray = new System.Windows.Forms.NotifyIcon { Text = "AmysTab", ContextMenuStrip = menu, Visible = true, Icon = new System.Drawing.Icon(Theme.Asset("AmysTab.ico"), System.Windows.Forms.SystemInformation.SmallIconSize) })
+            using (var tray = new System.Windows.Forms.NotifyIcon { Text = "AmysTab", ContextMenuStrip = menu, Visible = true, Icon = TrayIcon(settings) })
             {
+                var look = TrayLook(settings);
+                void Dress() { var now = TrayLook(settings); if (look == now) return; look = now; var old = tray.Icon; tray.Icon = TrayIcon(settings); old.Dispose(); }
+                settings.Changed += Dress;
+                // holidays come and go on their own
+                var daily = new DispatcherTimer { Interval = TimeSpan.FromMinutes(20) };
+                daily.Tick += (s, e) => Dress();
+                daily.Start();
                 updater.Found += release => tray.ShowBalloonTip(20000, $"AmysTab {release.Version} đã ra", "Bấm vào đây để cập nhật.", System.Windows.Forms.ToolTipIcon.None);
                 tray.BalloonTipClicked += async (s, e) => { if (updater.Available != null) await updater.Install(); else OpenSettings(); };
                 if (Array.IndexOf(args, Setup.Updated) >= 0) tray.ShowBalloonTip(8000, "AmysTab", $"Đã cập nhật lên {Updater.Current.ToString(3)}. Mở bảng bằng {SettingsWindow.KeyText(settings.Shortcuts[KeyAction.Open])}.", System.Windows.Forms.ToolTipIcon.None);

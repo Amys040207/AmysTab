@@ -24,6 +24,10 @@ namespace AmysTab
         public AfterRelease AfterRelease = AfterRelease.Focus;
         public bool Puppies = true, Preview = true, Groups = true, ChecksUpdates = true, SearchFilesFirst, SearchDeep;
         public string HiddenApps = "";
+        public bool IsCat { get => Wardrobe.Shared.IsCat; set => Wardrobe.Shared.IsCat = value; }
+        /// <summary>Whom the icon by the clock is dressed like: 0 the right one, 1 the left one, anything else nobody.</summary>
+        public int TrayPet = 1;
+        public readonly Closet Closet = new Closet(Wardrobe.Shared);
         public bool IsFirstRun { get; private set; }
         public event System.Action? Changed;
 
@@ -52,6 +56,16 @@ namespace AmysTab
             settings.ChecksUpdates = Flag("checksUpdates", true);
             settings.SearchFilesFirst = Flag("searchFilesFirst", false);
             settings.SearchDeep = Flag("searchDeep", false);
+            string Word(string name) => values.TryGetValue(name, out var text) ? text : "";
+            var closet = settings.Closet;
+            settings.IsCat = Word("pet") == "cat";
+            closet.Holidays = Flag("holidays", true);
+            closet.Tidies = Flag("tidies", true);
+            if (int.TryParse(Word("trayPet"), out var trayPet)) settings.TrayPet = trayPet;
+            closet.LastDay = Word("lastDay");
+            int.TryParse(Word("days"), out closet.Days);
+            for (var i = 0; i < 2; i++) { closet.Chosen[i] = Word("outfit" + i); closet.Skipped[i] = Word("holidaySkipped" + i); closet.Turned[i] = Word("turned" + i); }
+            for (var i = 0; i < 4; i++) closet.Names[i] = Word("name" + i);
             if (values.TryGetValue("hiddenApps", out var hidden)) settings.HiddenApps = hidden;
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction)))
                 if (values.TryGetValue("key." + action, out var text) && Hotkey.Load(text) is Hotkey hotkey) settings.Shortcuts[action] = hotkey;
@@ -59,18 +73,21 @@ namespace AmysTab
             return settings;
         }
 
-        public void Save()
+        public void Save(bool announces = true)
         {
             string Flag(bool on) => on ? "1" : "0";
             var lines = new List<string>
             {
                 "style=" + Style, "size=" + Size, "appearance=" + Appearance, "colors=" + Colors, "afterRelease=" + AfterRelease,
-                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "searchFilesFirst=" + Flag(SearchFilesFirst), "searchDeep=" + Flag(SearchDeep), "hiddenApps=" + string.Join(", ", HiddenAppList), "keys=2"
+                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "searchFilesFirst=" + Flag(SearchFilesFirst), "searchDeep=" + Flag(SearchDeep), "hiddenApps=" + string.Join(", ", HiddenAppList), "keys=2",
+                "holidays=" + Flag(Closet.Holidays), "tidies=" + Flag(Closet.Tidies), "pet=" + (IsCat ? "cat" : "dog"), "trayPet=" + TrayPet, "days=" + Closet.Days, "lastDay=" + Closet.LastDay,
+                "outfit0=" + Closet.Chosen[0], "outfit1=" + Closet.Chosen[1], "holidaySkipped0=" + Closet.Skipped[0], "holidaySkipped1=" + Closet.Skipped[1], "turned0=" + Closet.Turned[0], "turned1=" + Closet.Turned[1]
             };
+            lines.AddRange(Closet.Names.Select((name, i) => $"name{i}={name}"));
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction))) lines.Add($"key.{action}={Shortcuts[action].Save()}");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllLines(file, lines);
-            Changed?.Invoke();
+            if (announces) Changed?.Invoke();
         }
 
         public static void Delete()

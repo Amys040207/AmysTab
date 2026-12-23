@@ -75,6 +75,12 @@ final class SearchTests: XCTestCase {
         XCTAssertEqual(tier("gcd", "Google Chrome DevTools"), 5)
     }
 
+    func testT5AcronymNeedsWordsThatFollowEachOther() throws {
+        XCTAssertNil(match("abc", "Amys James — Amys040207/AmysTab: 🐶 Chuyển cửa sổ nhanh gọn, có hai bé cún đi cùng"))
+        XCTAssertEqual(tier("bcd", "Chuyển cửa sổ nhanh gọn, có hai bé cún đi cùng"), 5)
+        XCTAssertEqual(tier("gd", "GitHub Desktop"), 5) // skips an inner part of a camelCase word
+    }
+
     func testT5AcronymWithEmoji() throws {
         XCTAssertEqual(tier("pg", "🎉 Project · GitHub"), 5)
     }
@@ -101,7 +107,7 @@ final class SearchTests: XCTestCase {
 
     func testT6PartialPrefixWithTypo() throws {
         // user typed half the word with a typo — should still match
-        XCTAssertEqual(tier("kio", "Kyoto"), 6)        // qLen 3 < wLen 5, sub i→y in prefix "kyo"
+        XCTAssertEqual(tier("kiot", "Kyoto"), 6)       // qLen 4 < wLen 5, sub i→y in prefix "kyot"
         XCTAssertEqual(tier("chrm", "Chrome"), 6)      // qLen 4 < wLen 6, missing 'o' in prefix
         XCTAssertEqual(tier("gthub", "GitHub"), 6)     // qLen 5 < wLen 6, missing 'i' in whole word
     }
@@ -114,20 +120,20 @@ final class SearchTests: XCTestCase {
     func testT6FullWordRanksAbovePartial() throws {
         // full-word match (5/5) ranks above partial-prefix match (3/5) at the same edit count
         let full = score("tokio", "Tokyo")     // 5 of 5 chars, 1 sub
-        let partial = score("kio", "Kyoto")    // 3 of 5 chars, 1 sub
+        let partial = score("kiot", "Kyoto")   // 4 of 5 chars, 1 sub
         XCTAssertGreaterThan(full, partial)
     }
 
     func testT6PartialPenalizesLongWord() throws {
         // matching a short query against a long word should score lower than matching a short word
-        let shortTarget = score("kio", "Kyoto")              // 3 of 5
-        let longTarget = score("kio", "kyototokyolongname")  // 3 of 18
+        let shortTarget = score("kiot", "Kyoto")              // 4 of 5
+        let longTarget = score("kiot", "kyototokyolongname")  // 4 of 18
         XCTAssertGreaterThan(shortTarget, longTarget)
     }
 
     func testT6PartialOutranksWhenMoreCoverage() throws {
         // same edit count, but more characters of the word matched → higher score
-        let shortPrefix = score("kio", "Kyoto")  // m=3 of 5
+        let shortPrefix = score("kiot", "Kyoto")  // m=4 of 5
         let longerPrefix = score("kioto", "Kyoto") // m=5 of 5 (full word)
         XCTAssertGreaterThan(longerPrefix, shortPrefix)
     }
@@ -170,11 +176,18 @@ final class SearchTests: XCTestCase {
         XCTAssertEqual(tier("p", "Apple"), 4)        // T4 substring (mid-word)
     }
 
-    func testTwoCharQueryNoFuzzy() throws {
-        XCTAssertNil(match("ky", "kno"))             // T6 disabled at len 2
+    func testShortQueryNoFuzzy() throws {
+        XCTAssertNil(match("ky", "kno"))
+        XCTAssertNil(match("abc", "About this Mac"))
+        XCTAssertNil(match("kio", "Kyoto"))
     }
 
     // MARK: - Diacritics
+
+    func testDStrokeCountsAsD() throws {
+        XCTAssertEqual(tier("dang", "Đăng nhập"), 2)
+        XCTAssertEqual(tier("đi cùng", "hai bé cún di cung"), 3 + 1)
+    }
 
     func testDiacriticsFoldingAtTextStart() throws {
         // text starts with diacritic-folded query → T2
@@ -389,9 +402,9 @@ final class SearchTests: XCTestCase {
 
     func testHighlightSpansForT6PartialPrefix() throws {
         // span only covers the matched prefix, not the whole word
-        let r = match("kio", "Kyoto")
+        let r = match("kiot", "Kyoto")
         XCTAssertEqual(r?.tier, 6)
-        XCTAssertEqual(r?.span, 0..<3) // K, y, o
+        XCTAssertEqual(r?.span, 0..<4) // K, y, o
     }
 
     // MARK: - Case bonus across tiers

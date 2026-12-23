@@ -1,12 +1,16 @@
 import Foundation
 
-/// Where the puppies sit on the switcher's top edge. See `PuppySpecs.md`.
+/// Where the puppies sit: on the switcher's top edge, or beside it. See `PuppySpecs.md`.
 struct PuppyLayout: Equatable {
     static let canvas = CGSize(width: 150, height: 178)
     static let edgeY = CGFloat(18)
     static let fullScale = CGFloat(1.6)
     /// Edge to the top of the ears, with a bit of room to hop.
-    private static let bodyHeight = CGFloat(90)
+    static let bodyHeight = CGFloat(90)
+    /// Smaller than this on top of the switcher, beside it is better.
+    private static let comfortableScale = CGFloat(1.1)
+    private static let leastScale = CGFloat(0.6)
+    private static let sideGap = CGFloat(4)
     /// Empty canvas beside the tail, which may stick out past the rounded corner.
     private static let sideMargin = CGFloat(20)
     private static let cornerLean = CGFloat(0.15)
@@ -14,10 +18,12 @@ struct PuppyLayout: Equatable {
     let scale: CGFloat
     let right: CGRect
     let left: CGRect?
+    var isBeside = false
 
     /// Seats that `box`, standing on the switcher's top edge, does not cover. A puppy it would hide moves to its own
     /// corner, else right beside the box, else on top of it. With no room anywhere it keeps its seat.
     func avoiding(_ box: CGRect, switcher: CGRect, screenTop: CGFloat) -> PuppyLayout {
+        if isBeside { return self }
         let newRight = seat(right, left, box, switcher, screenTop, onLeft: false)
         let newLeft = left.map { seat($0, newRight, box, switcher, screenTop, onLeft: true) }
         return PuppyLayout(scale: scale, right: newRight, left: newLeft)
@@ -42,8 +48,17 @@ struct PuppyLayout: Equatable {
         return CGRect(origin: CGPoint(x: x, y: box.maxY - Self.edgeY * scale), size: home.size)
     }
 
-    static func fit(switcher: CGRect, screenTop: CGFloat, cornerRadius: CGFloat) -> PuppyLayout {
-        let scale = min(fullScale, max(1, (screenTop - switcher.maxY) / bodyHeight))
+    /// `headroom`: from the edge to the top of the tallest hat or name. Under a switcher that reaches too close to the top of
+    /// the screen, the puppies stand on both sides of it instead, on the same floor.
+    static func fit(switcher: CGRect, screen: CGRect, cornerRadius: CGFloat, headroom: CGFloat = bodyHeight) -> PuppyLayout {
+        let above = min(fullScale, (screen.maxY - switcher.maxY) / headroom)
+        let beside = min(fullScale, (min(switcher.minX - screen.minX, screen.maxX - switcher.maxX) - sideGap * 2) / canvas.width)
+        if above < comfortableScale, beside >= 1, beside > above {
+            let size = CGSize(width: canvas.width * beside, height: canvas.height * beside), y = switcher.minY - edgeY * beside
+            return PuppyLayout(scale: beside, right: CGRect(origin: CGPoint(x: switcher.maxX + sideGap, y: y), size: size),
+                left: CGRect(origin: CGPoint(x: switcher.minX - sideGap - size.width, y: y), size: size), isBeside: true)
+        }
+        let scale = max(leastScale, above)
         let size = CGSize(width: canvas.width * scale, height: canvas.height * scale)
         let y = switcher.maxY - edgeY * scale
         let inset = cornerRadius - sideMargin * scale

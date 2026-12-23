@@ -131,6 +131,9 @@ namespace AmysTab.Core
         public void Close() { lock (gate) if (mode != Mode.Recording) mode = Mode.Idle; }
         public void Record(bool on) { lock (gate) mode = on ? Mode.Recording : Mode.Idle; }
 
+        /// <summary>The last choice came from letting go of the keys, not from Enter.</summary>
+        public bool WasReleased { get { lock (gate) return released; } }
+
         /// <summary>Windows sometimes drops a key-up. Does what the release we never heard about should have done.</summary>
         public Command MissedRelease(Mods down)
         {

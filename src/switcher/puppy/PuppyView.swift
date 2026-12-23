@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy, drawn with vector layers on a fixed canvas (y up). `edgeY` is the line it sits on.
+/// The puppy or the cat, drawn with vector layers on a fixed canvas (y up). `edgeY` is the line it sits on.
 class PuppyView: NSView {
     static let canvas = PuppyLayout.canvas
     static let edgeY = PuppyLayout.edgeY
@@ -23,9 +23,21 @@ class PuppyView: NSView {
     private let mouth = PuppyView.shape(CGPoint(x: 75, y: 47))
     private let tongue = PuppyView.shape(CGPoint(x: 75, y: 47))
     private let effects = PuppyView.group(CGPoint(x: 75, y: 65))
+    private var worn = [Wardrobe.Slot: CALayer]()
+    private var coat = [[CAShapeLayer]]()
+    private(set) var outfit = [String]()
+    private var turned = Set<Wardrobe.Slot>()
+    private var name = ""
+    private var nameTag: CALayer?
+    /// From `edgeY` to the top of what it wears, its name included.
+    private(set) var headroom = PuppyLayout.bodyHeight
+    private var isCat = false
+    private let bands = PuppyView.shape(CGPoint(x: 100, y: 26))
     private(set) var mood: PuppyMood?
     private let root = CALayer()
     private var mirrored = false
+    private var isAnimated = false
+    private var stripes = [CAShapeLayer]()
     private var drawingScale = CGFloat(1)
 
     override var isOpaque: Bool { false }
@@ -44,6 +56,29 @@ class PuppyView: NSView {
         root.addSublayer(effects)
         layer!.addSublayer(root)
         setDrawingScale(1)
+    }
+
+    /// A still picture of this part of the canvas. Hundreds of layers under a shadow are slow to scroll, one picture is not.
+    func picture(of area: CGRect, scale: CGFloat, hasShadow: Bool = true) -> CGImage? {
+        guard let context = CGContext(data: nil, width: Int(ceil(area.width * scale)), height: Int(ceil(area.height * scale)), bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        setDrawingScale(scale)
+        let opacity = dog.shadowOpacity
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if !hasShadow { dog.shadowOpacity = 0 }
+        context.translateBy(x: -area.minX * scale, y: -area.minY * scale)
+        layer!.render(in: context)
+        dog.shadowOpacity = opacity
+        CATransaction.commit()
+        return context.makeImage()
+    }
+
+    /// Head to paws, with room for the hat. Under a very tall hat the paws are left out instead.
+    var portrait: CGRect {
+        let hat = outfit.compactMap { Wardrobe.shared.item($0) }.first { $0.slot == .hat }
+        let top = max(isCat ? 116 : 103, hat?.strokes.map { $0.top }.max() ?? 0), side = min(126, top - 4)
+        return CGRect(x: Self.canvas.width / 2 - side / 2, y: top - side, width: side, height: side)
     }
 
     func setDrawingScale(_ scale: CGFloat) {
@@ -69,6 +104,7 @@ class PuppyView: NSView {
     func show(_ mood: PuppyMood, animated: Bool) {
         guard mood != self.mood else { return }
         self.mood = mood
+        isAnimated = animated
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         stopAnimating()
@@ -77,6 +113,89 @@ class PuppyView: NSView {
         addEffects(mood, animated: animated)
         applyScale(to: effects)
         CATransaction.commit()
+    }
+
+    /// Dresses it in these items of the wardrobe, and takes off everything else.
+    func wear(_ outfit: [String], turned: Set<Wardrobe.Slot> = [], name: String = "") {
+        guard outfit != self.outfit || turned != self.turned || name != self.name || isCat != Pet.isCat else { return }
+        self.outfit = outfit
+        self.turned = turned
+        self.name = name
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if isCat != Pet.isCat { changeAnimal() }
+        let items = outfit.compactMap { Wardrobe.shared.item($0) }
+        for (slot, layer) in worn {
+            layer.sublayers?.forEach { $0.removeFromSuperlayer() }
+            let item = items.first { $0.slot == slot }
+            item?.strokes.forEach { layer.addSublayer(drawn($0)) }
+            let isTurned = item?.turns == true && turned.contains(slot)
+            layer.setAffineTransform(isTurned ? CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: Self.canvas.width, ty: 0) : .identity)
+            applyScale(to: layer)
+        }
+        let colors = items.first { $0.slot == .fur }?.coat ?? (isCat ? Self.gray : [Self.fur, Self.patchColor, Self.caramel])
+        zip(coat, colors).forEach { layers, color in layers.forEach { $0.fillColor = color } }
+        tail.strokeColor = isCat ? colors[0] : colors[2]
+        bands.strokeColor = colors[2]
+        stripes.forEach { $0.strokeColor = colors[2] }
+        showName(above: items.first { $0.slot == .hat })
+        let tops = items.flatMap { $0.strokes }.map { $0.top } + [nameTag?.frame.maxY ?? 0]
+        headroom = max(PuppyLayout.bodyHeight, min(Self.canvas.height, tops.max()!) - Self.edgeY)
+        CATransaction.commit()
+    }
+
+    /// A small tag over the head, or over the hat, that jumps along.
+    private func showName(above hat: Wardrobe.Item?) {
+        nameTag?.removeFromSuperlayer()
+        nameTag = nil
+        guard !name.isEmpty else { return }
+        let font = NSFont.systemFont(ofSize: 9.5, weight: .bold)
+        let text = CATextLayer()
+        text.string = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: Self.nameInk])
+        text.alignmentMode = .center
+        text.truncationMode = .end
+        let width = min(Self.canvas.width - 4, ceil((name as NSString).size(withAttributes: [.font: font]).width) + 16), height = CGFloat(16)
+        let top = hat?.strokes.map { $0.top }.max() ?? 0
+        let pill = CALayer()
+        pill.bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        pill.position = CGPoint(x: Self.canvas.width / 2, y: min(max(top, isCat ? 108 : 98) + 3 + height / 2, Self.canvas.height - height / 2 - 1))
+        pill.backgroundColor = NSColor.white.withAlphaComponent(0.94).cgColor
+        pill.cornerRadius = height / 2
+        // the left puppy is drawn in a mirror
+        if mirrored { pill.setAffineTransform(CGAffineTransform(scaleX: -1, y: 1)) }
+        text.frame = CGRect(x: 6, y: 2, width: width - 12, height: 12)
+        pill.addSublayer(text)
+        dog.addSublayer(pill)
+        applyScale(to: pill)
+        nameTag = pill
+    }
+
+    private static let nameInk = NSColor(red: 0.29, green: 0.2, blue: 0.45, alpha: 1)
+
+    private func changeAnimal() {
+        let mood = mood
+        reset()
+        isCat = Pet.isCat
+        ([dog, head] as [CALayer]).forEach { layer in layer.sublayers?.forEach { $0.removeFromSuperlayer() } }
+        buildDog()
+        applyScale(to: dog)
+        if let mood { show(mood, animated: isAnimated) }
+    }
+
+    private func drawn(_ item: Wardrobe.Stroke) -> CAShapeLayer {
+        switch item {
+        case .fill(let path, let color): return Self.filled(path, color)
+        case .line(let path, let color, let width):
+            let layer = Self.filled(path, color)
+            stroke(layer, color, width)
+            return layer
+        }
+    }
+
+    private func wearable(_ slot: Wardrobe.Slot) -> CALayer {
+        let layer = Self.group(.zero)
+        worn[slot] = layer
+        return layer
     }
 
     func reset() {
@@ -143,38 +262,111 @@ class PuppyView: NSView {
             $0.move(to: CGPoint(x: 98, y: 24))
             $0.addCurve(to: CGPoint(x: 122, y: 48), control1: CGPoint(x: 114, y: 22), control2: CGPoint(x: 126, y: 34))
         }
-        stroke(tail, Self.caramel, 10)
-        dog.addSublayer(tail)
-        dog.addSublayer(Self.filled(Self.rounded(CGRect(x: 48, y: Self.edgeY - 3, width: 54, height: 34), 15), Self.fur))
-        buildHead()
-        dog.addSublayer(head)
+        stroke(tail, Self.caramel, isCat ? 12 : 10)
+        bands.removeFromSuperlayer()
+        if isCat {
+            bands.path = tail.path
+            stroke(bands, Self.gray[2], 12)
+            bands.lineCap = .butt
+            bands.lineDashPattern = [4.5, 5]
+            bands.lineDashPhase = -9
+            tail.addSublayer(bands)
+        }
+        let width: CGFloat = isCat ? 66 : 54
+        let body = Self.filled(Self.rounded(CGRect(x: 75 - width / 2, y: Self.edgeY - 3, width: width, height: 34), isCat ? 17 : 15), Self.fur)
+        [wearable(.back), tail, body, wearable(.outfit), head, wearable(.neck)].forEach { dog.addSublayer($0) }
+        let (face, patch) = buildHead()
+        coat = isCat ? [[body, face] + ears, [], []] : [[body, face], [patch], ears]
         for x in [CGFloat(57), 93] {
             let paw = Self.filled(Self.rounded(CGRect(x: x - 9, y: Self.edgeY - 11, width: 18, height: 19), 9), Self.fur)
-            paw.strokeColor = NSColor(red: 0.93, green: 0.83, blue: 0.77, alpha: 1).cgColor
+            paw.strokeColor = isCat ? Self.pawLine : NSColor(red: 0.93, green: 0.83, blue: 0.77, alpha: 1).cgColor
             paw.lineWidth = 1
             dog.addSublayer(paw)
+            coat[0].append(paw)
         }
+        dog.addSublayer(wearable(.toy))
     }
 
-    private func buildHead() {
-        let face = Self.rounded(CGRect(x: 40, y: 33, width: 70, height: 62), 25)
-        head.addSublayer(Self.filled(face, Self.fur))
-        let patch = Self.filled(Self.oval(91, 68, 14, 17), Self.patchColor)
+    private func buildHead() -> (CAShapeLayer, CAShapeLayer) {
+        let face = Self.filled(isCat ? Self.rounded(CGRect(x: 35, y: 32, width: 80, height: 62), 30) : Self.rounded(CGRect(x: 40, y: 33, width: 70, height: 62), 25), Self.fur)
+        head.addSublayer(face)
+        let patch = Self.filled(isCat ? Self.oval(75, 50, 18, 12.5) : Self.oval(91, 68, 14, 17), isCat ? Self.muzzle : Self.patchColor)
+        // a cat's ears stand behind its head
+        if isCat { ears.forEach { head.insertSublayer($0, at: 0) } }
         head.addSublayer(patch)
         head.addSublayer(Self.filled(Self.oval(49, 53, 5.5, 3.5), Self.blush))
         head.addSublayer(Self.filled(Self.oval(101, 53, 5.5, 3.5), Self.blush))
-        head.addSublayer(Self.filled(Self.oval(75, 50, 16, 11.5), NSColor.white.cgColor))
+        if !isCat { head.addSublayer(Self.filled(Self.oval(75, 50, 16, 11.5), NSColor.white.cgColor)) }
         [tongue, mouth, brows].forEach { head.addSublayer($0) }
-        head.addSublayer(Self.filled(Self.path {
+        head.addSublayer(isCat ? Self.filled(Self.catNose, Self.pink) : Self.filled(Self.path {
             $0.move(to: CGPoint(x: 69, y: 58))
             $0.addQuadCurve(to: CGPoint(x: 81, y: 58), control: CGPoint(x: 75, y: 61))
             $0.addQuadCurve(to: CGPoint(x: 75, y: 51), control: CGPoint(x: 82, y: 53))
             $0.addQuadCurve(to: CGPoint(x: 69, y: 58), control: CGPoint(x: 68, y: 53))
         }, Self.ink))
         zip(eyes, shines).forEach { head.addSublayer($0); head.addSublayer($1) }
-        ears[0].path = earPath(mirrored: false)
-        ears[1].path = earPath(mirrored: true)
-        ears.forEach { $0.fillColor = Self.caramel; head.addSublayer($0) }
+        stripes = []
+        if isCat { addCatMarks() } else {
+            ears[0].path = earPath(mirrored: false)
+            ears[1].path = earPath(mirrored: true)
+            ears.forEach { ear in
+                ear.sublayers?.forEach { $0.removeFromSuperlayer() }
+                ear.fillColor = Self.caramel
+                head.addSublayer(ear)
+            }
+        }
+        [wearable(.glasses), wearable(.hat)].forEach { head.addSublayer($0) }
+        return (face, patch)
+    }
+
+    private static let gray = ["BDB4AF", "DAD3CE", "857A75"].map { Wardrobe.color($0) }
+
+    private static let pawLine = Wardrobe.color("3B296333")
+    private static let muzzle = Wardrobe.color("FFFFFF99")
+
+    private static let catNose = path {
+        $0.move(to: CGPoint(x: 70.5, y: 57.5))
+        $0.addQuadCurve(to: CGPoint(x: 79.5, y: 57.5), control: CGPoint(x: 75, y: 59.5))
+        $0.addQuadCurve(to: CGPoint(x: 75, y: 52), control: CGPoint(x: 79, y: 53.5))
+        $0.addQuadCurve(to: CGPoint(x: 70.5, y: 57.5), control: CGPoint(x: 71, y: 53.5))
+    }
+
+    private func addCatMarks() {
+        for (i, ear) in ears.enumerated() {
+            ear.path = catEar(i == 1, inset: 0)
+            ear.sublayers?.forEach { $0.removeFromSuperlayer() }
+            ear.addSublayer(Self.filled(catEar(i == 1, inset: 1), Self.blush))
+        }
+        for (x, bottom) in [(CGFloat(66), CGFloat(83)), (75, 80), (84, 83)] { addStripe(CGPoint(x: x, y: 92), CGPoint(x: x, y: bottom), 4) }
+        for side in [CGFloat(1), -1] {
+            let x = { (offset: CGFloat) in 75 + side * offset }
+            for (from, to) in [(CGPoint(x: x(33), y: 57), CGPoint(x: x(49), y: 61)), (CGPoint(x: x(33), y: 51), CGPoint(x: x(49), y: 50))] {
+                let whisker = CAShapeLayer()
+                whisker.path = Self.path { $0.move(to: from); $0.addLine(to: to) }
+                stroke(whisker, Self.ink, 1.8)
+                head.addSublayer(whisker)
+            }
+        }
+    }
+
+    private func addStripe(_ from: CGPoint, _ to: CGPoint, _ width: CGFloat) {
+        let stripe = CAShapeLayer()
+        stripe.path = Self.path { $0.move(to: from); $0.addLine(to: to) }
+        stroke(stripe, Self.gray[2], width)
+        stripes.append(stripe)
+        head.addSublayer(stripe)
+    }
+
+    private func catEar(_ mirrored: Bool, inset: CGFloat) -> CGPath {
+        let x: (CGFloat) -> CGFloat = { mirrored ? 150 - $0 : $0 }
+        let points = inset == 0 ? [(35, 68), (38, 114), (71, 91)] : [(42, 82), (43, 106), (61, 91)]
+        let corners = points.map { CGPoint(x: x(CGFloat($0.0)), y: CGFloat($0.1)) }
+        return Self.path {
+            $0.move(to: corners[0])
+            $0.addArc(tangent1End: corners[1], tangent2End: corners[2], radius: inset == 0 ? 5 : 3)
+            $0.addLine(to: corners[2])
+            $0.closeSubpath()
+        }
     }
 
     private func earPath(mirrored: Bool) -> CGPath {

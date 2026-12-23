@@ -28,6 +28,22 @@ class Preferences {
             "appearanceTheme": AppearanceThemePreference.system.indexAsString,
             "colorTheme": ColorThemePreference.standard.indexAsString,
             "puppyShown": "true",
+            "pet": "dog",
+            "puppyTidies": "true",
+            "puppyHolidays": "true",
+            "puppyDays": "0",
+            "puppyLastDay": "",
+            "puppyOutfitRight": "",
+            "puppyOutfitLeft": "",
+            "puppyTurnedRight": "",
+            "puppyTurnedLeft": "",
+            "usesBothTabs": "false",
+            "dogNameRight": "",
+            "dogNameLeft": "",
+            "catNameRight": "",
+            "catNameLeft": "",
+            "puppyHolidaySkippedRight": "",
+            "puppyHolidaySkippedLeft": "",
             "searchFilesFirst": "false",
             "searchDeep": "false",
             "showOnScreen": ShowOnScreenPreference.active.indexAsString,
@@ -36,7 +52,7 @@ class Preferences {
             "fadeOutAnimation": "false",
             "previewFadeInAnimation": "true",
             "startAtLogin": "true",
-            "menubarIcon": MenubarIconPreference.outlined.indexAsString,
+            "menubarIcon": MenubarIconPreference.leftPet.indexAsString,
             "menubarIconShown": "true",
             "language": LanguagePreference.systemDefault.indexAsString,
             "exceptions": defaultExceptions(),
@@ -52,7 +68,8 @@ class Preferences {
             "settingsWindowShownOnFirstLaunch": "false",
         ]
         (0..<maxShortcutCount).forEach { index in
-            values[indexToName("holdShortcut", index)] = defaultShortcut("⌥")
+            // ⌘⇥ takes the place of the macOS switcher while the app runs
+            values[indexToName("holdShortcut", index)] = defaultShortcut(index == 0 ? "⌘" : "⌥")
             values[indexToName("nextWindowShortcut", index)] = defaultShortcut(index == 0 ? "⇥" : (index == 1 ? keyAboveTabDependingOnInputSource() : ""))
         }
         (0...maxShortcutCount).forEach { index in
@@ -60,7 +77,8 @@ class Preferences {
             values[indexToName("spacesToShow", index)] = SpacesToShowPreference.all.indexAsString
             values[indexToName("screensToShow", index)] = ScreensToShowPreference.all.indexAsString
             values[indexToName("showMinimizedWindows", index)] = ShowHowPreference.show.indexAsString
-            values[indexToName("showHiddenWindows", index)] = ShowHowPreference.show.indexAsString
+            // among the recent ones, the app just hidden would be the next pick, and letting go would bring it right back
+            values[indexToName("showHiddenWindows", index)] = ShowHowPreference.showAtTheEnd.indexAsString
             values[indexToName("showFullscreenWindows", index)] = ShowHowPreference.show.indexAsString
             values[indexToName("showWindowlessApps", index)] = ShowHowPreference.showAtTheEnd.indexAsString
             values[indexToName("windowOrder", index)] = WindowOrderPreference.recentlyFocused.indexAsString
@@ -103,6 +121,7 @@ class Preferences {
     static var minDeminWindowShortcut: Shortcut? { CachedUserDefaults.shortcut("minDeminWindowShortcut") }
     static var toggleFullscreenWindowShortcut: Shortcut? { CachedUserDefaults.shortcut("toggleFullscreenWindowShortcut") }
     static var quitAppShortcut: Shortcut? { CachedUserDefaults.shortcut("quitAppShortcut") }
+    static var usesBothTabs: Bool { CachedUserDefaults.bool("usesBothTabs") }
     static var hideShowAppShortcut: Shortcut? { CachedUserDefaults.shortcut("hideShowAppShortcut") }
     static var searchShortcut: Shortcut? { CachedUserDefaults.shortcut("searchShortcut") }
     static var arrowKeysEnabled: Bool { CachedUserDefaults.bool("arrowKeysEnabled") }
@@ -118,6 +137,7 @@ class Preferences {
     static var hideSpaceNumberLabels: Bool { CachedUserDefaults.bool("hideSpaceNumberLabels") }
     static var hideStatusIcons: Bool { CachedUserDefaults.bool("hideStatusIcons") }
     static var puppyShown: Bool { CachedUserDefaults.bool("puppyShown") }
+    static var puppyTidies: Bool { CachedUserDefaults.bool("puppyTidies") }
     static var searchDeep: Bool { CachedUserDefaults.bool("searchDeep") }
     static var searchFilesFirst: Bool { CachedUserDefaults.bool("searchFilesFirst") }
     static var startAtLogin: Bool { CachedUserDefaults.bool("startAtLogin") }

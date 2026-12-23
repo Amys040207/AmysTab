@@ -126,7 +126,7 @@ class KeyboardEvents {
               controlId.hasPrefix("nextWindowShortcut"), let control = ControlsTab.shortcuts[controlId],
               let hold = ControlsTab.shortcuts[Preferences.indexToName("holdShortcut", Preferences.nameToIndex(controlId))]
         else { return false }
-        return ModifierReleaseLog.claimRelease(after: chord(control),
+        return ModifierReleaseLog.claimRelease(after: chord(control.shortcut),
                                                holdModifiers: hold.shortcut.carbonModifierFlags)
     }
 
@@ -135,12 +135,18 @@ class KeyboardEvents {
     private static func switchingChords(excluding removedControlId: String? = nil) -> Set<ModifierReleaseLog.Chord> {
         Set(ControlsTab.shortcuts.values
             .filter { $0.id.hasPrefix("nextWindowShortcut") && $0.id != removedControlId }
-            .map { chord($0) })
+            .map { chord($0.shortcut) } + [SecondHold.main, SecondHold.other].compactMap { $0.map { chord($0.next) } })
     }
 
-    private static func chord(_ shortcut: ATShortcut) -> ModifierReleaseLog.Chord {
-        ModifierReleaseLog.Chord(keyCode: shortcut.shortcut.carbonKeyCode,
-                                 modifiers: shortcut.shortcut.carbonModifierFlags)
+    static func setSecondHold(isOn: Bool) {
+        if let old = SecondHold.other { unregisterHotKeyIfNeeded(SecondHold.controlId, old.next) }
+        SecondHold.derive(isOn: isOn)
+        if let new = SecondHold.other { addGlobalShortcut(SecondHold.controlId, new.next) }
+    }
+
+    private static func chord(_ shortcut: Shortcut) -> ModifierReleaseLog.Chord {
+        ModifierReleaseLog.Chord(keyCode: shortcut.carbonKeyCode,
+                                 modifiers: shortcut.carbonModifierFlags)
     }
 
     static func removeGlobalShortcut(_ controlId: String, _ shortcut: Shortcut) {
@@ -151,12 +157,14 @@ class KeyboardEvents {
 
     static func toggleGlobalShortcuts(_ shouldDisable: Bool) {
         if shouldDisable != globalShortcutsAreDisabled {
+            SecondHold.restoreMain()
             let fn = shouldDisable ? unregisterHotKeyIfNeeded : registerHotKeyIfNeeded
             for shortcutId in KeyboardEventsTestable.globalShortcutsIds.keys {
                 if let shortcut = ControlsTab.shortcuts[shortcutId]?.shortcut {
                     fn(shortcutId, shortcut)
                 }
             }
+            if let other = SecondHold.other { fn(SecondHold.controlId, other.next) }
             Logger.info { "disabled:\(shouldDisable)" }
             globalShortcutsAreDisabled = shouldDisable
             ModifierReleaseLog.reset()
@@ -282,7 +290,7 @@ class KeyboardEvents {
             InstallEventHandler(shortcutEventTarget, { (_: EventHandlerCallRef?, event: EventRef?, _: UnsafeMutableRawPointer?) -> OSStatus in
                 var id = EventHotKeyID()
                 GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-                let globalId = Int(id.id)
+                let globalId = SecondHold.pressed(Int(id.id))
                 handleKeyboardEvent(globalId, .down, nil, nil, false, nil,
                                     KeyboardEvents.claimRecordedRelease(globalId))
                 return noErr
@@ -293,7 +301,7 @@ class KeyboardEvents {
             InstallEventHandler(shortcutEventTarget, { (_: EventHandlerCallRef?, event: EventRef?, _: UnsafeMutableRawPointer?) -> OSStatus in
                 var id = EventHotKeyID()
                 GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-                handleKeyboardEvent(Int(id.id), .up, nil, nil, false)
+                handleKeyboardEvent(SecondHold.released(Int(id.id)), .up, nil, nil, false)
                 return noErr
             }, eventTypes.count, &eventTypes, nil, &hotKeyReleasedEventHandler)
         }

@@ -34,7 +34,10 @@ namespace AmysTab
         private readonly TextBlock message = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = Theme.Solid(Theme.Rgb(0xD6336C)), Margin = new Thickness(4, 0, 4, 10) };
         private readonly PuppyView puppy = new PuppyView(false);
         private readonly Ellipse newsDot = new Ellipse { Width = 9, Height = 9, Fill = Theme.Solid(Theme.Rgb(0xE8458B)), Margin = new Thickness(8, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        private int tab, cards, treats;
+        private int tab, cards, treats, side = 1;
+        private int shelf;
+        private readonly Image logo = new Image { Width = 42, Height = 42, Margin = new Thickness(0, 0, 12, 0) };
+        private readonly PuppyView model = new PuppyView(false);
         private KeyAction? recording;
 
         public SettingsWindow(Settings settings, KeyMachine machine, Updater updater)
@@ -43,7 +46,7 @@ namespace AmysTab
             this.settings = settings;
             this.machine = machine;
             Title = "AmysTab";
-            Icon = Theme.Image("logo.png");
+            ShowPet();
             Width = 900;
             Height = 640;
             MinWidth = 760;
@@ -102,7 +105,7 @@ namespace AmysTab
         {
             var side = new DockPanel { Margin = new Thickness(14, 18, 6, 16) };
             var name = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 18) };
-            name.Children.Add(new Image { Source = Theme.Image("logo.png"), Width = 42, Height = 42, Margin = new Thickness(0, 0, 12, 0) });
+            name.Children.Add(logo);
             name.Children.Add(Ui.Text("AmysTab", 20, inkBrush, FontWeights.SemiBold));
             DockPanel.SetDock(name, Dock.Top);
             side.Children.Add(name);
@@ -116,10 +119,11 @@ namespace AmysTab
             puppy.IsHitTestVisible = true;
             seat.MouseLeftButtonDown += (s, e) => Treat();
             bottom.Children.Add(seat);
+            DressPuppy();
             puppy.Show(Mood.Happy);
             side.Children.Add(bottom);
             var list = new StackPanel();
-            var names = new[] { ("🎨", "Giao diện"), ("⌨️", "Phím tắt"), ("⚙️", "Tổng quát"), ("🙈", "Ngoại lệ"), ("🎁", "Cập nhật") };
+            var names = new[] { ("🎨", "Giao diện"), ("⌨️", "Phím tắt"), ("⚙️", "Tổng quát"), ("🙈", "Ngoại lệ"), ("🎁", "Cập nhật"), ("🐶", Wardrobe.Shared.Text("page")) };
             for (var i = 0; i < names.Length; i++)
             {
                 var index = i;
@@ -165,7 +169,7 @@ namespace AmysTab
             for (var i = 0; i < tabs.Count; i++) tabs[i].Background = i == tab ? control : Brushes.Transparent;
             page.Children.Clear();
             cards = 0;
-            if (tab == 0) LookPage(); else if (tab == 1) KeysPage(); else if (tab == 2) GeneralPage(); else if (tab == 3) HiddenPage(); else UpdatePage();
+            if (tab == 0) LookPage(); else if (tab == 1) KeysPage(); else if (tab == 2) GeneralPage(); else if (tab == 3) HiddenPage(); else if (tab == 4) UpdatePage(); else PuppiesPage();
         }
 
         private void Change(System.Action change) { change(); settings.Save(); Fill(); }
@@ -199,7 +203,7 @@ namespace AmysTab
             }
             Card(styles, Row("Kích cỡ", Choice(new[] { "Nhỏ", "Vừa", "Lớn", "Tự động" }, (int)settings.Size, i => settings.Size = (TileSize)i)));
             var dots = new StackPanel { Orientation = Orientation.Horizontal };
-            var colorNames = new[] { "Mặc định", "Tím cún", "Pastel", "Nửa đêm", "Pastel đổi màu" };
+            var colorNames = new[] { "Mặc định", Wardrobe.Shared.Text("purple"), "Pastel", "Nửa đêm", "Pastel đổi màu" };
             dots.Children.Add(new TextBlock { Text = colorNames[(int)settings.Colors], Foreground = soft, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
             foreach (Colors colors in Enum.GetValues(typeof(Colors)))
             {
@@ -208,7 +212,7 @@ namespace AmysTab
                 ring.MouseLeftButtonDown += (s, e) => Change(() => settings.Colors = colors);
                 dots.Children.Add(ring);
             }
-            Card(Row("Chủ đề", Choice(new[] { "Sáng", "Tối", "Theo máy" }, (int)settings.Appearance, i => settings.Appearance = (Appearance)i)), Row("Bộ màu", dots), Row("Hiện bé cún", Toggle(settings.Puppies, on => settings.Puppies = on)));
+            Card(Row("Chủ đề", Choice(new[] { "Sáng", "Tối", "Theo máy" }, (int)settings.Appearance, i => settings.Appearance = (Appearance)i)), Row("Bộ màu", dots), Row(Wardrobe.Shared.Text("showAny"), Toggle(settings.Puppies, on => settings.Puppies = on)));
             Card(Row("Xem trước cửa sổ đang chọn", Toggle(settings.Preview, on => settings.Preview = on)), Row("Gom cửa sổ chia đôi thành nhóm", Toggle(settings.Groups, on => settings.Groups = on)));
         }
 
@@ -370,6 +374,127 @@ namespace AmysTab
             Card(Row("Tự báo khi có bản mới", Toggle(settings.ChecksUpdates, on => settings.ChecksUpdates = on)));
             Card(Step("1", "Có bản mới thì app báo ở góc màn hình và ở đầu cửa sổ này."), Step("2", "Bấm Cập nhật ngay."), Step("3", "Đợi vài giây, app tự cài rồi mở lại. Cài đặt của bạn giữ nguyên."));
         }
+
+        private void ShowPet() => Icon = logo.Source = Theme.Image(Theme.OfPet("logo.png"));
+        private void DressPuppy() => puppy.Wear(settings.Closet.Outfit(0, Closet.Today), settings.Closet.TurnedSlots(0));
+
+        private void PuppiesPage()
+        {
+            var texts = Wardrobe.Shared;
+            var closet = settings.Closet;
+            var outfit = closet.Outfit(side, Closet.Today);
+            Heading(texts.Text("page"), texts.Text("about"));
+            var pets = Choice(new[] { "🐶  " + texts.Text("dogs"), "🐱  " + texts.Text("cats") }, settings.IsCat ? 1 : 0, i => { settings.IsCat = i == 1; ShowPet(); DressPuppy(); });
+            pets.HorizontalAlignment = HorizontalAlignment.Left;
+            pets.Margin = new Thickness(0, 0, 0, 12);
+            page.Children.Add(pets);
+            Card(PuppyStory(outfit), Items(outfit));
+            Card(Row(texts.Text("tray"), Choice(new[] { texts.Text("left"), texts.Text("right"), texts.Text("plain") }, settings.TrayPet == 1 ? 0 : settings.TrayPet == 0 ? 1 : 2, i => settings.TrayPet = i == 2 ? -1 : 1 - i)), Row(texts.Text("holidays"), Toggle(closet.Holidays, on => { closet.Holidays = on; DressPuppy(); })), Row(texts.Text("tidies"), Toggle(closet.Tidies, on => closet.Tidies = on)));
+            page.Children.Add(new TextBlock { Text = texts.Text("tidiesAbout"), FontSize = 13, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 0) });
+        }
+
+        private void Dress(System.Action change) { Change(() => { change(); DressPuppy(); }); model.Hop(0); }
+
+        private UIElement PuppyStory(string[] outfit)
+        {
+            var texts = Wardrobe.Shared;
+            var closet = settings.Closet;
+            model.Wear(outfit, closet.TurnedSlots(side), closet.Name(side));
+            model.Show(Mood.Happy);
+            if (model.Parent is Viewbox old) old.Child = null;
+            var row = new DockPanel { Margin = new Thickness(0, 6, 0, 8) };
+            row.Children.Add(new Viewbox { Child = model, Height = 184, Margin = new Thickness(6, 0, 20, 0) });
+            var today = Math.Max(1, closet.Days);
+            var specials = texts.Specials;
+            var open = specials.Count(i => closet.IsUnlocked(i.Day));
+            var next = specials.FirstOrDefault(i => !closet.IsUnlocked(i.Day));
+            TextBlock Line(string text) => new TextBlock { Text = text, FontSize = 13.5, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+            var bar = Ui.Round(4, control);
+            bar.Height = 8;
+            bar.Width = 280;
+            bar.HorizontalAlignment = HorizontalAlignment.Left;
+            bar.Margin = new Thickness(0, 9, 0, 3);
+            var done = Ui.Round(4, new LinearGradientBrush(purple, Theme.Rgb(0xE879AE), 0));
+            done.Width = 280.0 * open / specials.Count;
+            done.HorizontalAlignment = HorizontalAlignment.Left;
+            bar.Child = done;
+            var name = new TextBox { Text = closet.Name(side), MaxLength = Closet.LongestName, FontSize = 17, FontWeight = FontWeights.Bold, Foreground = inkBrush, CaretBrush = inkBrush, BorderThickness = new Thickness(0), Background = Brushes.Transparent };
+            var hint = Ui.Text(texts.Text("name"), 17, soft);
+            hint.IsHitTestVisible = false;
+            hint.Margin = new Thickness(3, 0, 0, 0);
+            hint.Visibility = name.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            name.TextChanged += (s, e) =>
+            {
+                hint.Visibility = name.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+                closet.Rename(side, name.Text);
+                settings.Save(false);
+                model.Wear(outfit, closet.TurnedSlots(side), closet.Name(side));
+            };
+            var named = Ui.Round(8, control);
+            named.Padding = new Thickness(8, 4, 8, 5);
+            named.Width = 280;
+            named.HorizontalAlignment = HorizontalAlignment.Left;
+            named.Child = new Grid { Children = { hint, name } };
+            var about = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { named, Line(texts.Level(today) + " · " + texts.Text("days", today, $"{open}/{specials.Count}")), bar, Line(next == null ? texts.Text("all") : texts.Text("next", next.Name, next.Day)) } };
+            if (closet.Holiday(side, Closet.Today) != null) about.Children.Add(Line(texts.Text("holidayNow")));
+            var bare = Button(texts.Text("bare"), () => Dress(() => closet.TakeAllOff(side, Closet.Today)));
+            bare.Margin = new Thickness(10, 0, 0, 0);
+            about.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { Choice(new[] { texts.Text("left"), texts.Text("right") }, 1 - side, i => side = 1 - i), bare } });
+            var turners = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            foreach (var slot in new[] { Slot.Toy, Slot.Back }.Where(s => outfit.Any(o => texts.Find(o) is Wardrobe.Item item && item.Slot == s && item.Turns)))
+            {
+                var turn = Button(texts.Text("turn" + slot.ToString().ToLowerInvariant()), () => Dress(() => closet.Turn(side, slot)));
+                turn.Margin = new Thickness(0, 0, 8, 0);
+                turners.Children.Add(turn);
+            }
+            about.Children.Add(turners);
+            row.Children.Add(about);
+            return row;
+        }
+
+        private UIElement Items(string[] outfit)
+        {
+            var texts = Wardrobe.Shared;
+            var closet = settings.Closet;
+            // the full sets come first
+            var tabsRow = Choice(Enum.GetNames(typeof(Slot)).Prepend("set").Select(s => texts.Text(s.ToLowerInvariant())).ToArray(), shelf, i => shelf = i);
+            var stack = new StackPanel { Margin = new Thickness(0, 10, 0, 6), Children = { new Viewbox { Child = tabsRow, StretchDirection = StretchDirection.DownOnly } } };
+            var fur = outfit.Where(o => texts.Find(o)?.Slot == Slot.Fur).ToArray();
+            foreach (var (title, pieces) in texts.Shelves(shelf == 0 ? (Slot?)null : (Slot)(shelf - 1)))
+            {
+                var heading = Ui.Text(title, 13.5, inkBrush, FontWeights.SemiBold);
+                heading.Margin = new Thickness(5, 14, 0, 4);
+                var grid = new WrapPanel();
+                foreach (var piece in pieces) grid.Children.Add(Cell(piece, outfit, fur));
+                stack.Children.Add(heading);
+                stack.Children.Add(grid);
+            }
+            return stack;
+        }
+
+        private UIElement Cell(Wardrobe.Piece piece, string[] outfit, string[] fur)
+        {
+            var texts = Wardrobe.Shared;
+            var closet = settings.Closet;
+            bool isOpen = closet.IsUnlocked(piece.Day), isWorn = piece.Items.All(outfit.Contains);
+            var dog = new PuppyView(false, false);
+            dog.Wear(piece.Items.Any(i => texts.Find(i)?.Slot == Slot.Fur) ? piece.Items : fur.Concat(piece.Items).ToArray());
+            dog.Show(Mood.Happy);
+            // a shadow over that many shapes is slow to scroll, one picture is not
+            dog.CacheMode = new BitmapCache(VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var name = Ui.Text(isOpen ? piece.Name : "🔒 " + texts.Text("day", piece.Day), 11.5, isOpen ? inkBrush : soft, FontWeights.Medium);
+            name.HorizontalAlignment = HorizontalAlignment.Center;
+            var cell = Ui.Round(12, Theme.Solid(isWorn ? Theme.Fade(purple, 0.2) : Theme.Fade(System.Windows.Media.Colors.White, 0.6)), isWorn ? accent : Brushes.Transparent, 2.5);
+            cell.Width = 94;
+            cell.Height = 114;
+            cell.Margin = new Thickness(3);
+            cell.ToolTip = isOpen ? piece.Name : piece.Name + " · " + texts.Text("day", piece.Day);
+            cell.Child = new DockPanel { LastChildFill = true, Children = { Docked(name), new Viewbox { Child = dog, Opacity = isOpen ? 1 : 0.35 } } };
+            if (isOpen) { cell.Cursor = Cursors.Hand; cell.MouseLeftButtonDown += (s, e) => Dress(() => closet.Toggle(side, piece.Items, Closet.Today)); }
+            return cell;
+        }
+
+        private static UIElement Docked(UIElement element) { DockPanel.SetDock(element, Dock.Bottom); return element; }
 
         private static UIElement Step(string number, string text)
         {

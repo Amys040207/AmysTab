@@ -17,9 +17,12 @@ public static class W {
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   static string Text(IntPtr h) { var s = new StringBuilder(300); GetWindowText(h, s, 300); return s.ToString(); }
   public static string Front() { return Text(GetForegroundWindow()); }
+  [DllImport("user32.dll")] public static extern int GetSystemMetrics(int what);
   // the biggest visible window of the process: its left, top, right, bottom
   public static int[] Of(int pid, string title) {
     int[] best = null; long area = 0;
@@ -33,7 +36,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $failed = 0
 function Check($name, $ok, $detail) { if ($ok) { "ok    $name" } else { "WRONG $name  $detail"; $script:failed++ } }
 function Shot($name) {
-  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $b = @{ Width = [W]::GetSystemMetrics(0); Height = [W]::GetSystemMetrics(1) }
   $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out/$name.png"); $g.Dispose(); $i.Dispose()
 }
@@ -59,7 +62,7 @@ $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $listed = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AmysTab'
 $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\AmysTab.lnk"
 $log = "$env:LOCALAPPDATA\AmysTab\log.txt"
-function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
+function At($x, $y) { if (-not $s) { if (Test-Path $log) { Get-Content $log -Raw | Out-Host }; throw 'no settings window' }; Click ($s[0] + $x) ($s[1] + $y) }
 # an older version finds the one on GitHub by itself, and a click on the notice installs it
 if ($Old) {
   # how a download looks in its folder
@@ -95,7 +98,7 @@ Check 'settings open on the first start' ([W]::Of($app.Id, $null) -ne $null) ''
 # every control of the settings window, by mouse: each click must reach the settings file
 $file = "$env:APPDATA\AmysTab\settings.txt"
 $s = [W]::Of($app.Id, 'AmysTab')
-function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
+function At($x, $y) { if (-not $s) { if (Test-Path $log) { Get-Content $log -Raw | Out-Host }; throw 'no settings window' }; Click ($s[0] + $x) ($s[1] + $y) }
 function Press($x, $y, $line) { At $x $y; $now = if (Test-Path $file) { @(Get-Content $file) } else { @() }; Check "click sets $line" ($now -contains $line) ($now -join ' ') }
 At 760 172; Down 0xA2; Tap 0x20; Up 0xA2; Start-Sleep -Milliseconds 400
 Check 'a key can be recorded' ((Test-Path $file) -and (@(Get-Content $file) -contains 'key.Open=2:32')) ''
@@ -110,6 +113,8 @@ Press 672 377 'appearance=Light'; Press 724 377 'appearance=Dark'; Shot '01e-dar
 Press 815 475 'puppies=0'; Press 815 475 'puppies=1'
 Press 815 544 'preview=0'; Press 815 544 'preview=1'
 Press 815 593 'groups=0'; Press 815 593 'groups=1'
+At 100 332; Start-Sleep -Milliseconds 400; Shot '01f-puppies'
+Press 330 119 'pet=cat'; Start-Sleep -Milliseconds 500; Shot '01g-cats'; Press 262 119 'pet=dog'; Press 330 119 'pet=cat'
 $settings = Get-Process -Id $app.Id
 [void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
 
@@ -211,7 +216,7 @@ Check 'Esc twice closes it' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
 
 # searching the computer: by name, then by the text inside
 $docs = [Environment]::GetFolderPath('MyDocuments'); $school = Join-Path $docs 'School'; New-Item -ItemType Directory -Force $school | Out-Null
-Set-Content (Join-Path $school 'zebra report.txt') 'nothing special'; Set-Content (Join-Path $school 'zebra old.txt') 'old'
+Set-Content (Join-Path $school 'zebra report.txt') "nothing special`nline two`n`tindented"; Set-Content (Join-Path $school 'zebra old.txt') 'old'
 Set-Content (Join-Path $school 'plain.txt') 'the violet umbrella is here'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::Open((Join-Path $school 'letter.docx'), 'Create'); $w = New-Object IO.StreamWriter $zip.CreateEntry('word/document.xml').Open()
@@ -224,6 +229,7 @@ $clock.Restart(); Down $win; Tap $tab; while (-not [W]::Of($app.Id, 'AmysTab') -
 OpenSearch 'zebra'; Start-Sleep -Seconds 6; Shot '20-files'
 Tap $enter; Start-Sleep -Seconds 3; Shot '21-opened'
 Check 'Enter opens the file that was found' ([W]::Front() -like 'zebra*') ([W]::Front())
+OpenSearch 'bra'; Start-Sleep -Milliseconds 1200; Shot '20b-middle-of-a-word'; Tap $esc; Start-Sleep -Milliseconds 400
 OpenSearch 'letter'; Start-Sleep -Milliseconds 1500; Down 0xA2; Tap $enter; Up 0xA2; Start-Sleep -Seconds 4; Shot '22-in-folder'
 Check 'Ctrl+Enter shows it in its folder' ([W]::Front() -like '*School*') ([W]::Front())
 OpenSearch 'ba'; Start-Sleep -Milliseconds 1200; Shot '23-both'
@@ -231,10 +237,15 @@ Tap 0x28; Start-Sleep -Milliseconds 500; Shot '24-down'; Tap $esc; Start-Sleep -
 OpenSearch 'violet umbrella'; Start-Sleep -Milliseconds 900; Shot '25-names-only'
 Down 0xA2; Tap 0x44; Up 0xA2; Start-Sleep -Seconds 2; Shot '26-deep'
 Check 'the deep search is remembered' (@(Get-Content $file) -contains 'searchDeep=1') ''
-Start-Sleep -Seconds 12; Shot '27-deep-read'
+$texts = "$env:LOCALAPPDATA\AmysTab\search\texts"
+function Texts { if (-not (Test-Path $texts)) { return '' }; $f = [IO.File]::Open($texts, 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader $f; $r.ReadToEnd(); $r.Dispose() }
+# reading pictures takes as long as the machine needs
+$clock = [Diagnostics.Stopwatch]::StartNew(); while ((Texts) -notlike '*coffee receipt*' -and $clock.ElapsedMilliseconds -lt 45000) { Start-Sleep -Seconds 1 }
+"      the pictures were read after $($clock.Elapsed.TotalSeconds) s"
+Start-Sleep -Seconds 1; Shot '27-deep-read'
 $p = [W]::Of($app.Id, 'AmysTab'); Click ($p[0] + 160) ($p[1] + 22 + 46 + 14 + 34 + 12 + 44 + 46 + 21); Start-Sleep -Seconds 3; Shot '28-clicked'
 Check 'a click opens a result' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
-$texts = "$env:LOCALAPPDATA\AmysTab\search\texts"; $read = if (Test-Path $texts) { [IO.File]::ReadAllText($texts) } else { '' }
+$read = Texts
 Check 'it reads text files and Word' (([regex]::Matches($read, 'My violet umbrella & me')).Count -eq 1 -and $read -like '*the violet umbrella is here*') ''
 Check 'it reads PDF' ($read -like '*Rental contract*') ''
 Check 'it reads pictures' ($read -like '*coffee receipt*') ''
@@ -263,6 +274,37 @@ foreach ($look in $looks) {
   Tap 0x47; Tap $enter; Up 0xA2; Start-Sleep -Milliseconds 400; Shot $look[0]
   Check "$($look[0]) opens with Ctrl+Space" ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
   Tap $esc; Tap $esc; Start-Sleep -Milliseconds 300
+}
+
+# a new day opens an item: the puppy says so, and one click puts it on
+Stop-Process $app -Force; Start-Sleep -Milliseconds 500
+Set-Content $file @('style=Titles', 'key.Open=2:32', 'days=1', 'lastDay=2020-01-01', 'holidays=0', 'outfit0=pearls')
+$app = Start-Process $installed -PassThru -ArgumentList '--hidden'; Start-Sleep -Seconds 3
+Down 0xA2; Tap 0x20; Start-Sleep -Milliseconds 350; Shot '14c-before-news'; Start-Sleep -Milliseconds 1100; Shot '14d-news'
+$p = [W]::Of($app.Id, 'AmysTab'); $image = [System.Drawing.Bitmap]::FromFile((Resolve-Path "$Out/14d-news.png")); $at = $null
+for ($y = [Math]::Max(0, $p[1] - 200); $y -lt $p[1] -and -not $at; $y += 3) { for ($x = $p[0]; $x -lt $p[2]; $x += 3) { $c = $image.GetPixel($x, $y); if ($c.R -eq 0x8B -and $c.G -eq 0x7C -and $c.B -eq 0xF8) { $at = @($x, $y); break } } }
+$image.Dispose()
+Check 'the puppy tells about the new item' ($at -ne $null) ''
+if ($at) { Click ($at[0] + 12) ($at[1] + 10) }
+Shot '14e-worn'
+Check 'one click puts it on' (@(Get-Content $file) -contains 'outfit0=pearls,star') ((Get-Content $file) -join ' ')
+Check 'and leaves the switcher open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Up 0xA2; Tap $esc; Start-Sleep -Milliseconds 300
+$away = { @($forms | Where-Object { $_.Refresh(); $_.MainWindowHandle -ne 0 -and [W]::IsIconic($_.MainWindowHandle) }).Count }
+Down 0xA2; Tap 0x20; Start-Sleep -Milliseconds 500; Tap 0x4D; Start-Sleep -Milliseconds 500; Up 0xA2; Start-Sleep -Milliseconds 900
+Check 'M minimizes, and letting go leaves it minimized' ((& $away) -eq 1) (& $away)
+
+$icons = powershell -NoProfile -STA -ExecutionPolicy Bypass -File "$PSScriptRoot/icons.ps1" -Exe $Exe -Out $Out 2>&1 | Out-String
+Check 'the icon by the clock wears every outfit' ($LASTEXITCODE -eq 0) $icons
+
+# on a wide screen, a tall switcher sends the puppies to its sides, with their names and what they say
+if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+  Stop-Process $app -Force; Start-Sleep -Milliseconds 500
+  Set-DisplayResolution -Width 1600 -Height 900 -Force; Start-Sleep -Seconds 2
+  Set-Content $file @('key.Open=2:32', 'days=2', 'lastDay=2020-01-01', 'holidays=0', 'outfit0=wizard,cape,wand', 'outfit1=strawberry,strawberrysuit,balloons', 'name0=Bong', 'name1=Mochi', 'searchFilesFirst=1')
+  $app = Start-Process $installed -PassThru -ArgumentList '--hidden'; Start-Sleep -Seconds 3
+  Down 0xA2; Tap 0x20; Start-Sleep -Milliseconds 300; Tap 0x46; Start-Sleep -Milliseconds 200; Up 0xA2; Start-Sleep -Milliseconds 1000; Shot '30a-wide'
+  Letters 'zebra'; Start-Sleep -Milliseconds 1500; Shot '30b-beside'; Tap $esc; Tap $esc; Start-Sleep -Milliseconds 300
 }
 
 $app.Refresh()

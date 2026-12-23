@@ -35,13 +35,32 @@ namespace AmysTab.Core
             return new string(result);
         }
 
-        private static string Compose(string text)
+        internal static string Compose(string text)
         {
             // a lone half of an emoji can't be normalized
             try { return text.Normalize(NormalizationForm.FormC); } catch (ArgumentException) { return text; }
         }
 
         public static string Fold(string text) => Map(Compose(text), plain);
+
+        /// <summary>The first lines of a file, when they are plain text.</summary>
+        public static string? Glance(byte[] data, int count)
+        {
+            if (Array.IndexOf(data, (byte)0, 0, count) >= 0 || Encoding.ASCII.GetString(data, 0, Math.Min(4, count)) == "%PDF") return null;
+            var start = count > 2 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF ? 3 : 0;
+            // the last character may be cut in half
+            for (var cut = 0; cut <= 3 && count - cut > start; cut++)
+            {
+                try
+                {
+                    var lines = new UTF8Encoding(false, true).GetString(data, start, count - cut - start).Replace("\r\n", "\n").Trim('\n').Split('\n').Take(40);
+                    var shown = string.Join("\n", lines.Select(l => (l.Length > 200 ? l.Substring(0, 200) : l).Replace("\t", "    ")));
+                    return shown.Any(c => !char.IsWhiteSpace(c)) ? shown : null;
+                }
+                catch (DecoderFallbackException) { }
+            }
+            return null;
+        }
 
         public static string Squeeze(string text)
         {

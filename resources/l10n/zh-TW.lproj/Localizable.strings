@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "自動調整大小 — 視窗少時預覽較大，視窗多時一次顯示更多";
 "Auto-install updates periodically" = "定期自動安裝更新";
 "Automatic activation failed" = "自動啟用失敗";
+"Both" = "兩者皆可";
 "Breakfast" = "早餐";
 "Brief description of the bug" = "問題的簡短描述";
 "Brief description of the change" = "變更的簡短描述";
@@ -195,6 +196,7 @@
 "One-time purchase" = "一次購買";
 "Only 1 shortcut" = "僅 1 個快速鍵";
 "Only on different screen" = "僅在不同螢幕上";
+"Open the window list with" = "開啟視窗列表的按鍵";
 "Open Trackpad Settings…" = "打開「觸控板」設定…";
 "Order windows by" = "視窗排序方式";
 "Ordering & Grouping" = "排序與分組";
@@ -379,8 +381,6 @@
 "Pastel" = "粉彩";
 "Midnight" = "午夜";
 "Flowing pastel" = "流動粉彩";
-"Show the puppy" = "顯示小狗";
-
 "Group" = "分組";
 
 "Click here to keep this open" = "按一下這裡可保持開啟";
@@ -414,6 +414,12 @@
 "Show in Finder" = "在 Finder 中顯示";
 
 "Nothing found" = "找不到任何項目";
+
+"Kind" = "種類";
+
+"Modified" = "修改日期";
+
+"Where" = "位置";
 
 "Deep search" = "深入搜尋";
 

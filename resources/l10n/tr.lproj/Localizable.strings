@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Otomatik Boyut — az pencerede büyük önizlemeler, çok pencerede aynı anda daha fazlası";
 "Auto-install updates periodically" = "Güncellemeleri düzenli olarak otomatik yükle";
 "Automatic activation failed" = "Otomatik etkinleştirme başarısız";
+"Both" = "İkisi de";
 "Breakfast" = "Kahvaltı";
 "Brief description of the bug" = "Hatanın kısa açıklaması";
 "Brief description of the change" = "Değişikliğin kısa açıklaması";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Tek seferlik satın alma";
 "Only 1 shortcut" = "Yalnızca 1 kısayol";
 "Only on different screen" = "Yalnızca farklı ekranda";
+"Open the window list with" = "Pencere listesini şununla aç";
 "Open Trackpad Settings…" = "Trackpad ayarlarını aç…";
 "Order windows by" = "Pencereleri sıralama ölçütü";
 "Ordering & Grouping" = "Sıralama ve Gruplama";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastel";
 "Midnight" = "Gece yarısı";
 "Flowing pastel" = "Akan pastel";
-"Show the puppy" = "Yavru köpeği göster";
-
 "Group" = "Grupla";
 
 "Click here to keep this open" = "Bunu açık tutmak için buraya tıklayın";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Finder'da Göster";
 
 "Nothing found" = "Bir şey bulunamadı";
+
+"Kind" = "Tür";
+
+"Modified" = "Değiştirilme";
+
+"Where" = "Konum";
 
 "Deep search" = "Derin arama";
 

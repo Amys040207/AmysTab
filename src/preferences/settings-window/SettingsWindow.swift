@@ -81,6 +81,7 @@ private final class SettingsSidebarCellView: NSTableCellView {
         "controls": [.rgb(0xFF9DBB), .rgb(0xF2628F)],
         "general": [.rgb(0x86C5FF), .rgb(0x4A97F0)],
         "exceptions": [.rgb(0xFFC27A), .rgb(0xF2913D)],
+        "puppies": [.rgb(0xFFDD55), .rgb(0xF5B301)],
     ]
 
     override var backgroundStyle: NSView.BackgroundStyle {
@@ -365,6 +366,7 @@ class SettingsWindow: NSWindow {
     private let upgradeButton = UpgradeButton()
     private let quitButton = SettingsWindow.makeQuitButton()
     let puppy = SettingsPuppy()
+    private let logoIcon = NSImageView()
     private var sections = [SettingsSection]()
     private var visibleSections = [SettingsSection]()
     private var selectedSectionId: String?
@@ -517,9 +519,20 @@ class SettingsWindow: NSWindow {
         NotificationCenter.default.addObserver(self, selector: #selector(contentViewBoundsDidChange), name: NSView.boundsDidChangeNotification, object: rightScrollView.contentView)
     }
 
+    /// Everything in this window that shows the animal, after the user picked the other one.
+    func petChanged() {
+        refreshLogo()
+        puppy.dress()
+        GeneralTab.drawMenubarIcons()
+        AppearanceTab.petChanged()
+    }
+
+    private func refreshLogo() { logoIcon.image = NSImage(cgImage: App.appIcon, size: Self.logoIconSize) }
+
     /// The app icon and name atop the sidebar, so the window reads as AltTab's at a glance.
     private func setupLogo(_ parent: NSView) -> NSView {
-        let icon = NSImageView(image: NSImage(cgImage: App.appIcon, size: Self.logoIconSize))
+        let icon = logoIcon
+        refreshLogo()
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.fit(Self.logoIconSize.width, Self.logoIconSize.height)
         let name = NSTextField(labelWithString: App.name)
@@ -632,6 +645,7 @@ class SettingsWindow: NSWindow {
             SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), symbol: .command, builder: ControlsTab.initTab, registerDynamicSearchContent: ControlsTab.registerSidebarRowsSearchContent),
             SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), symbol: .gearshape, builder: GeneralTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), symbol: .handRaised, builder: ExceptionsTab.initTab, registerDynamicSearchContent: ExceptionsTab.registerSidebarRowsSearchContent),
+            SettingsSectionDefinition(id: "puppies", title: Wardrobe.shared.text("page"), symbol: .starFill, builder: PuppiesTab.initTab, registerDynamicSearchContent: nil),
         ]
     }
 

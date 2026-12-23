@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Automatisk storlek — större förhandsvisningar med få fönster, fler åt gången med många";
 "Auto-install updates periodically" = "Installera uppdateringar automatiskt regelbundet";
 "Automatic activation failed" = "Automatisk aktivering misslyckades";
+"Both" = "Båda";
 "Breakfast" = "Frukost";
 "Brief description of the bug" = "Kort beskrivning av felet";
 "Brief description of the change" = "Kort beskrivning av ändringen";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Engångsköp";
 "Only 1 shortcut" = "Bara 1 kortkommando";
 "Only on different screen" = "Endast på annan skärm";
+"Open the window list with" = "Öppna fönsterlistan med";
 "Open Trackpad Settings…" = "Öppna inställningar för Styrplatta…";
 "Order windows by" = "Sortera fönster efter";
 "Ordering & Grouping" = "Sortering och gruppering";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastell";
 "Midnight" = "Midnatt";
 "Flowing pastel" = "Flytande pastell";
-"Show the puppy" = "Visa valpen";
-
 "Group" = "Gruppera";
 
 "Click here to keep this open" = "Klicka här för att hålla detta öppet";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Visa i Finder";
 
 "Nothing found" = "Inget hittades";
+
+"Kind" = "Typ";
+
+"Modified" = "Ändrad";
+
+"Where" = "Plats";
 
 "Deep search" = "Djupsökning";
 

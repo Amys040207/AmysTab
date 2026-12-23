@@ -23,7 +23,7 @@ enum FileWalk {
         if readAt == nil { keep(queue.sync(execute: read)) }
         let words = FileSearchResolver.words(FileSearchResolver.fold(query))
         return entries.lazy
-            .filter { FileSearchResolver.matches($0.folded, words) }
+            .filter { FileSearchResolver.matches($0.folded, words) && FileSearchResolver.isMeant($0.name, words) }
             .map { ($0, self.kind($0)) }
             .filter { kind == nil || $0.1 == kind }
             .prefix(mostMatches).map(item)

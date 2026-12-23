@@ -14,7 +14,7 @@ The tiers, best to worst:
 2. **Text prefix** (query starts the app/title)
 3. **Word prefix** (query starts any word — incl. camelCase / punctuation boundaries)
 4. **Contiguous substring**
-5. **Acronym** (first letters of words)
+5. **Acronym** (first letters of words that follow each other)
 6. **Fuzzy** (typo-tolerant via Damerau-Levenshtein; substitution/transposition/insertion/deletion), plus
    a partial-prefix-with-typo rescue for incremental typing.
 
@@ -51,6 +51,7 @@ Mirrors `SearchTests.swift` 1:1.
 
 ### Tier 5 — acronym
 - **testT5Acronym** · **testT5AcronymWithEmoji**
+- **testT5AcronymNeedsWordsThatFollowEachOther** — "abc" used to find a window titled "**A**mysTab: … hai **b**é **c**ún", with the letters far apart.
 
 ### Tier 6 — fuzzy
 - **testT6FuzzySubstitution** · **testT6FuzzyTransposition** · **testT6FuzzyInsertionAndDeletion**
@@ -62,7 +63,7 @@ Mirrors `SearchTests.swift` 1:1.
 - **testRejectKyAgainstSlackChannel** · **testRejectKyAgainstResidency** · **testKyoRanksKyotoFarAboveUnderrated** · **testAcceptKyoAgainstKyoto**
 
 ### Single-char queries (no fuzzy)
-- **testSingleCharNoFuzzy** · **testTwoCharQueryNoFuzzy**
+- **testSingleCharNoFuzzy** · **testShortQueryNoFuzzy**
 
 ### Diacritics
 - **testDiacriticsFoldingAtTextStart** · **testDiacriticsFoldingMidText** · **testDiacriticsBidirectional** · **testDiacriticHighlightSpansMapToOriginal**

@@ -18,6 +18,7 @@ namespace AmysTab
         private static readonly string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         private static readonly FoundKind?[] filters = { null, FoundKind.App, FoundKind.Document, FoundKind.Image, FoundKind.Video, FoundKind.Folder };
         private static readonly Typeface face = new Typeface("Segoe UI"), medium = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        private static readonly Typeface mono = new Typeface("Consolas");
         private readonly Settings settings;
         private readonly List<(Rect place, System.Action act)> buttons = new List<(Rect, System.Action)>();
         private List<FoundItem> items = new List<FoundItem>();
@@ -27,6 +28,7 @@ namespace AmysTab
         private double? progress;
         private int first, wheel;
         private Point? pressed;
+        private (string path, string? text) glance = ("", null);
         public readonly SearchGroups State = new SearchGroups();
         /// <summary>The selection moved, here or away from here.</summary>
         public event System.Action? Moved;
@@ -54,6 +56,7 @@ namespace AmysTab
             items = new List<FoundItem>();
             query = "";
             kind = null;
+            glance = ("", null);
             first = 0;
             State.FileCount = 0;
             State.QueryChanged();
@@ -273,21 +276,60 @@ namespace AmysTab
 
         private void DrawDetails(DrawingContext to, FoundItem item)
         {
-            double x = ListWidth + 26, width = ActualWidth - x - 16, height = Row * Rows;
-            var stage = new Rect(x, Top, width, Math.Max(40, height - (item.Snippet == null ? 136 : 176)));
-            Picture(to, item, 512, stage);
-            var y = stage.Bottom + 8;
-            to.DrawText(Write(item.Name, 15, theme.Text, width, true, TextAlignment.Center), new Point(x, y));
-            y += 23;
+            const double factHeight = 22, buttonsHeight = 36;
+            double x = ListWidth + 26, width = ActualWidth - x - 16, height = Row * Rows, snippetHeight = item.Snippet == null ? 0 : 40;
             var facts = new[]
             {
-                item.Kind == FoundKind.App || item.Kind == FoundKind.Folder ? Title(item.Kind) : Title(item.Kind) + " · " + Size(item.Size),
-                item.Modified is DateTime date ? date.ToLocalTime().ToString("HH:mm dd/MM/yyyy") : "", Place(item)
-            };
-            foreach (var fact in facts.Where(f => f.Length > 0)) { to.DrawText(Write(fact, 12, theme.SecondaryText, width, false, TextAlignment.Center), new Point(x, y)); y += 17; }
-            if (item.Snippet != null) to.DrawText(Write(item.Snippet, 12, width, 2, TextAlignment.Center), new Point(x, y + 3));
-            var open = Pill(to, "Mở  Enter", x + width, Top + height - 16, true, () => Open(false));
-            if (!item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) Pill(to, "Hiện trong thư mục  Ctrl Enter", open.X - 8, Top + height - 16, false, () => Open(true));
+                ("Loại", item.Kind == FoundKind.App || item.Kind == FoundKind.Folder ? Title(item.Kind) : TypeOf(item) + " · " + Size(item.Size)),
+                ("Sửa lúc", item.Modified is DateTime date ? date.ToLocalTime().ToString("HH:mm dd/MM/yyyy") : ""), ("Nằm ở", Place(item))
+            }.Where(f => f.Item2.Length > 0).ToList();
+            var stage = new Rect(x, Top, width, Math.Max(40, height - 30 - factHeight * facts.Count - snippetHeight - buttonsHeight));
+            if (Glance(item) is string start) DrawText(to, start, stage); else Picture(to, item, 512, stage);
+            var y = stage.Bottom + 5;
+            to.DrawText(Write(item.Name, 14.5, theme.Text, width, true), new Point(x, y));
+            y += 25;
+            if (item.Snippet != null) { to.DrawText(Write(item.Snippet, 12, width, 2), new Point(x, y)); y += snippetHeight; }
+            foreach (var (label, value) in facts)
+            {
+                to.DrawRectangle(Theme.Solid(Theme.Fade(theme.Accent, 0.18)), null, new Rect(x, y, width, 1));
+                var name = Write(label, 12, theme.SecondaryText, 120);
+                to.DrawText(name, new Point(x, y + 3));
+                var left = Math.Ceiling(name.Width) + 14;
+                to.DrawText(Write(value, 12, theme.Text, width - left, false, TextAlignment.Right), new Point(x + left, y + 3));
+                y += factHeight;
+            }
+            var open = Pill(to, "Mở  Enter", x + width, Top + height - 14, true, () => Open(false));
+            if (!item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) Pill(to, "Hiện trong thư mục  Ctrl Enter", open.X - 8, Top + height - 14, false, () => Open(true));
+        }
+
+        private static string TypeOf(FoundItem item)
+        {
+            var type = System.IO.Path.GetExtension(item.Name).TrimStart('.').ToUpperInvariant();
+            return type.Length == 0 ? Title(item.Kind) : Title(item.Kind) + " " + type;
+        }
+
+        private void DrawText(DrawingContext to, string start, Rect stage)
+        {
+            Fill(to, theme.Card, stage, 10);
+            var text = new FormattedText(start, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, mono, 11, theme.Text, VisualTreeHelper.GetDpi(this).PixelsPerDip)
+            { MaxTextWidth = Math.Max(1, stage.Width - 24), MaxTextHeight = Math.Max(1, stage.Height - 16), Trimming = TextTrimming.CharacterEllipsis };
+            to.DrawText(text, new Point(stage.X + 12, stage.Y + 8));
+        }
+
+        /// <summary>How a text file starts. It is read a moment later the first time, and only the last one is kept.</summary>
+        private string? Glance(FoundItem item)
+        {
+            if (item.Kind != FoundKind.Document && item.Kind != FoundKind.Other || item.Path.StartsWith(FileIndex.Apps, StringComparison.Ordinal)) return null;
+            if (glance.path == item.Path) return glance.text;
+            var path = item.Path;
+            glance = (path, null);
+            System.Threading.Tasks.Task.Run(() => DeepReader.Glance(path)).ContinueWith(read => Dispatcher.BeginInvoke(new System.Action(() =>
+            {
+                if (glance.path != path || read.Result == null) return;
+                glance = (path, read.Result);
+                InvalidateVisual();
+            })));
+            return null;
         }
 
         private static string Size(long bytes) => bytes < 1000 ? bytes + " B" : bytes < 1_000_000 ? $"{bytes / 1000.0:0} KB" : bytes < 1_000_000_000 ? $"{bytes / 1e6:0.#} MB" : $"{bytes / 1e9:0.##} GB";

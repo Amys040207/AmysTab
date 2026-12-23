@@ -82,6 +82,10 @@ class CursorEvents {
             return Unmanaged.passUnretained(cgEvent)
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
+        if PuppyBubble.press() {
+            mouseDownInsideSearchField = false
+            return nil
+        }
         mouseDownInsideSplitPicker = SplitPicker.containsMouse
         if mouseDownInsideSplitPicker {
             mouseDownTarget = SplitPicker.windowUnderMouse()
@@ -137,6 +141,10 @@ class CursorEvents {
             return Unmanaged.passUnretained(cgEvent)
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
+        if PuppyBubble.release() {
+            mouseDownTarget = nil
+            return nil
+        }
         if mouseDownInsideSplitPicker {
             mouseDownInsideSplitPicker = false
             if let window = SplitPicker.windowUnderMouse(), window === mouseDownTarget { App.focusSelectedWindow(window, alone: true) }
@@ -199,7 +207,7 @@ class CursorEvents {
     }
 
     private static func handleMouseMoved(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
-        if isAllowedToReactToPointerMovement(cgEvent.location), !FileResults.mouseMoved(), !SplitPicker.mouseMoved() {
+        if isAllowedToReactToPointerMovement(cgEvent.location), !PuppyBubble.mouseMoved(), !FileResults.mouseMoved(), !SplitPicker.mouseMoved() {
             TilesView.thumbnailOverView.updateHover()
         }
         return Unmanaged.passUnretained(cgEvent)

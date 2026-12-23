@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
@@ -11,7 +12,7 @@ using AmysTab.Core;
 
 namespace AmysTab
 {
-    /// <summary>The puppy of the Mac app (PuppyView.swift), stroke for stroke: same coordinates, y going up.</summary>
+    /// <summary>The puppy and the cat of the Mac app (PuppyView.swift), stroke for stroke: same coordinates, y going up.</summary>
     internal class PuppyView : Canvas
     {
         private const double EdgeY = 18, W = PuppyLayout.CanvasWidth, H = PuppyLayout.CanvasHeight;
@@ -46,13 +47,25 @@ namespace AmysTab
         private readonly Part[] ears = { new Part(52, 90), new Part(98, 90) }, eyes = eyeCenters.Select(c => new Part(c.X, c.Y)).ToArray(), shines = eyeCenters.Select(c => new Part(c.X, c.Y)).ToArray();
         private readonly Canvas effects = new Canvas();
         private readonly bool mirrored;
+        private readonly Dictionary<Slot, Canvas> worn = Enum.GetValues(typeof(Slot)).Cast<Slot>().ToDictionary(s => s, s => new Canvas());
+        private readonly List<Path>[] coat = { new List<Path>(), new List<Path>(), new List<Path>() };
+        private string[] outfit = new string[0];
+        private Slot[] turned = new Slot[0];
+        private string name = "";
+        private UIElement? tag;
+        private readonly List<Path> stripes = new List<Path>();
+        private static readonly string[] gray = { "BDB4AF", "DAD3CE", "857A75" };
+        private readonly Path bands = new Path();
+        private bool isCat;
         private Mood? mood;
         private DateTime hopEnds;
-        private static bool Animated => SystemParameters.ClientAreaAnimation;
+        private readonly bool moves;
+        private bool Animated => moves && SystemParameters.ClientAreaAnimation;
 
-        public PuppyView(bool mirrored)
+        public PuppyView(bool mirrored, bool moves = true)
         {
             this.mirrored = mirrored;
+            this.moves = moves;
             Width = W;
             Height = H;
             IsHitTestVisible = false;
@@ -73,6 +86,116 @@ namespace AmysTab
             Pose(next);
             if (Animated) Animate(next);
             AddEffects(next);
+        }
+
+        /// <summary>Dresses it in these items of the wardrobe, and takes off everything else.</summary>
+        public void Wear(string[] next, Slot[]? turnedSlots = null, string called = "")
+        {
+            var sides = turnedSlots ?? new Slot[0];
+            if (next.SequenceEqual(outfit) && sides.SequenceEqual(turned) && called == name && isCat == Wardrobe.Shared.IsCat) return;
+            outfit = next;
+            turned = sides;
+            name = called;
+            if (isCat != Wardrobe.Shared.IsCat) ChangeAnimal();
+            foreach (var layer in worn.Values) layer.Children.Clear();
+            var items = next.Select(Wardrobe.Shared.Find).Where(i => i != null).ToList();
+            foreach (var slot in worn.Keys) worn[slot].RenderTransform = turned.Contains(slot) && items.Any(i => i!.Slot == slot && i.Turns) ? new MatrixTransform(-1, 0, 0, 1, W, 0) : Transform.Identity;
+            foreach (var item in items) foreach (var stroke in item!.Strokes) foreach (var path in Drawn(stroke)) worn[item.Slot].Children.Add(path);
+            var colors = items.FirstOrDefault(i => i!.Slot == Slot.Fur)?.Coat.Select(Paint).ToArray() ?? (isCat ? gray.Select(Paint).ToArray() : new[] { fur, patchColor, caramel });
+            for (var i = 0; i < 3; i++) foreach (var path in coat[i]) path.Fill = colors[i];
+            tail.Shape.Stroke = isCat ? colors[0] : colors[2];
+            bands.Stroke = colors[2];
+            foreach (var stripe in stripes) stripe.Stroke = colors[2];
+            ShowName();
+            var top = worn.Values.SelectMany(l => l.Children.OfType<Path>()).Select(TopOf).DefaultIfEmpty(0).Max();
+            Headroom = Math.Max(PuppyLayout.BodyHeight, Math.Min(H, Math.Max(top, tag == null ? 0 : GetTop(tag) + 16)) - EdgeY);
+        }
+
+        /// <summary>From `EdgeY` to the top of what it wears, its name included.</summary>
+        public double Headroom { get; private set; } = PuppyLayout.BodyHeight;
+        private static double TopOf(Path path) => path.Data.Bounds.Bottom + (path.Stroke == null ? 0 : path.StrokeThickness / 2);
+
+        /// <summary>A small tag over the head, or over the hat, that jumps along.</summary>
+        private void ShowName()
+        {
+            if (tag != null) dog.Children.Remove(tag);
+            tag = null;
+            if (name.Length == 0) return;
+            const double height = 16;
+            var text = new TextBlock { Text = name, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Solid(Theme.Rgb(0x4A3373)), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 1) };
+            // the drawing's y goes up, and the left puppy is drawn in a mirror
+            var pill = new Border { Child = text, Height = height, MaxWidth = W - 4, CornerRadius = new CornerRadius(height / 2), Background = Theme.Solid(Color.FromArgb(240, 255, 255, 255)), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(mirrored ? -1 : 1, -1) };
+            pill.Measure(new Size(W, H));
+            var hat = worn[Slot.Hat].Children.OfType<Path>().Select(TopOf).DefaultIfEmpty(0).Max();
+            SetLeft(pill, (W - pill.DesiredSize.Width) / 2);
+            SetTop(pill, Math.Min(Math.Max(hat, isCat ? 108 : 98) + 3, H - height - 1));
+            dog.Children.Add(pill);
+            tag = pill;
+        }
+
+        /// <summary>Head to paws with the hat, as a picture with an outline that keeps white fur apart from a light taskbar.</summary>
+        public BitmapSource Portrait(int pixels)
+        {
+            var hat = worn[Slot.Hat].Children.OfType<Path>().Select(TopOf).DefaultIfEmpty(0).Max();
+            // under a very tall hat the paws are left out instead
+            double top = Math.Max(isCat ? 116 : 103, hat), side = Math.Min(126, top - 4), line = pixels / 36.0, scale = (pixels - line * 2) / side;
+            Effect = null;
+            // at 16 pixels its own eyes would be a blur
+            if (pixels < 28) for (var i = 0; i < 2; i++) { Fill(eyes[i], Oval(eyeCenters[i].X, eyeCenters[i].Y, 7.5, 9), ink); shines[i].Shape.Data = null; }
+            Measure(new Size(W, H));
+            Arrange(new Rect(0, 0, W, H));
+            UpdateLayout();
+            RenderTargetBitmap Draw(Action<DrawingContext> what)
+            {
+                var visual = new DrawingVisual();
+                using (var to = visual.RenderOpen()) what(to);
+                var image = new RenderTargetBitmap(pixels, pixels, 96, 96, PixelFormats.Pbgra32);
+                image.Render(visual);
+                return image;
+            }
+            var place = new Rect(0, 0, pixels, pixels);
+            var plain = Draw(to => to.DrawRectangle(new VisualBrush(this) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(W / 2 - side / 2, H - top, side, side) }, null, new Rect(line, line, side * scale, side * scale)));
+            return Draw(to =>
+            {
+                for (var step = 0; step < 12; step++)
+                {
+                    var shifted = place;
+                    shifted.Offset(Math.Cos(step * Math.PI / 6) * line, Math.Sin(step * Math.PI / 6) * line);
+                    to.PushOpacityMask(new ImageBrush(plain) { ViewportUnits = BrushMappingMode.Absolute, Viewport = shifted });
+                    to.DrawRectangle(Theme.Solid(Theme.Rgb(0x3B2963)), null, shifted);
+                    to.Pop();
+                }
+                to.DrawImage(plain, place);
+            });
+        }
+
+        private void ChangeAnimal()
+        {
+            isCat = Wardrobe.Shared.IsCat;
+            var feeling = mood;
+            Reset();
+            foreach (var part in new[] { dog, head }) while (part.Children.Count > 1) part.Children.RemoveAt(1);
+            foreach (var layer in coat) layer.Clear();
+            stripes.Clear();
+            BuildDog();
+            if (feeling is Mood now) Show(now);
+        }
+
+        private static Brush Paint(string hex)
+        {
+            var color = Theme.Rgb(Convert.ToInt32(hex.Substring(0, 6), 16));
+            return Theme.Solid(hex.Length > 6 ? Color.FromArgb(Convert.ToByte(hex.Substring(6), 16), color.R, color.G, color.B) : color);
+        }
+
+        private static IEnumerable<Path> Drawn(Wardrobe.Stroke stroke)
+        {
+            for (var side = 0; side < (stroke.IsDouble ? 2 : 1); side++)
+            {
+                var shape = stroke.Oval is double[] o ? Oval(o[0], o[1], o[2], o[3]) : Geometry.Parse(stroke.Path).Clone();
+                if (side == 1) shape.Transform = new MatrixTransform(-1, 0, 0, 1, W, 0);
+                var brush = Paint(stroke.Color);
+                yield return stroke.Width == 0 ? Filled(shape, brush) : Line(shape, brush, stroke.Width);
+            }
         }
 
         public void Reset(bool forget = true)
@@ -102,27 +225,78 @@ namespace AmysTab
 
         private void BuildDog()
         {
-            Stroke(tail, Draw($"M98,24 C114,22 126,34 122,48"), caramel, 10);
-            dog.Children.Add(tail);
-            dog.Children.Add(Filled(Rounded(48, EdgeY - 3, 54, 34, 15), fur));
+            Stroke(tail, Draw($"M98,24 C114,22 126,34 122,48"), caramel, isCat ? 12 : 10);
+            tail.Children.Remove(bands);
+            if (isCat)
+            {
+                bands.Data = tail.Shape.Data;
+                bands.StrokeThickness = 12;
+                // dashes are in units of the thickness
+                bands.StrokeDashArray = new DoubleCollection { 4.5 / 12, 5.0 / 12 };
+                bands.StrokeDashOffset = -9.0 / 12;
+                bands.StrokeDashCap = PenLineCap.Flat;
+                tail.Children.Add(bands);
+            }
+            var body = Filled(isCat ? Rounded(42, EdgeY - 3, 66, 34, 17) : Rounded(48, EdgeY - 3, 54, 34, 15), fur);
+            coat[0].Add(body);
             BuildHead();
-            dog.Children.Add(head);
+            foreach (var part in new UIElement[] { worn[Slot.Back], tail, body, worn[Slot.Outfit], head, worn[Slot.Neck] }) dog.Children.Add(part);
             foreach (var x in new[] { 57, 93 })
-                dog.Children.Add(new Path { Data = Rounded(x - 9, EdgeY - 11, 18, 19, 9), Fill = fur, Stroke = Theme.Solid(Theme.Rgb(0xEDD4C4)), StrokeThickness = 1 });
+            {
+                var paw = new Path { Data = Rounded(x - 9, EdgeY - 11, 18, 19, 9), Fill = fur, Stroke = isCat ? Paint("3B296333") : Theme.Solid(Theme.Rgb(0xEDD4C4)), StrokeThickness = 1 };
+                coat[0].Add(paw);
+                dog.Children.Add(paw);
+            }
+            dog.Children.Add(worn[Slot.Toy]);
         }
 
         private void BuildHead()
         {
+            if (isCat) { BuildCatHead(); return; }
+            Path face = Filled(Rounded(40, 33, 70, 62, 25), fur), patch = Filled(Oval(91, 68, 14, 17), patchColor);
+            coat[0].Add(face);
+            coat[1].Add(patch);
+            coat[2].AddRange(ears.Select(e => e.Shape));
             var shapes = new UIElement[]
             {
-                Filled(Rounded(40, 33, 70, 62, 25), fur), Filled(Oval(91, 68, 14, 17), patchColor), Filled(Oval(49, 53, 5.5, 3.5), blush), Filled(Oval(101, 53, 5.5, 3.5), blush),
+                face, patch, Filled(Oval(49, 53, 5.5, 3.5), blush), Filled(Oval(101, 53, 5.5, 3.5), blush),
                 Filled(Oval(75, 50, 16, 11.5), white), tongue, mouth, brows, Filled(Draw($"M69,58 Q75,61 81,58 Q82,53 75,51 Q68,53 69,58"), ink),
-                eyes[0], shines[0], eyes[1], shines[1], ears[0], ears[1]
+                eyes[0], shines[0], eyes[1], shines[1], ears[0], ears[1], worn[Slot.Glasses], worn[Slot.Hat]
             };
             foreach (var shape in shapes) head.Children.Add(shape);
+            foreach (var ear in ears) while (ear.Children.Count > 1) ear.Children.RemoveAt(1);
             Fill(ears[0], Ear(x => x), caramel);
             Fill(ears[1], Ear(x => 150 - x), caramel);
         }
+
+        private void BuildCatHead()
+        {
+            Path face = Filled(Rounded(35, 32, 80, 62, 30), fur), muzzle = Filled(Oval(75, 50, 18, 12.5), Paint("FFFFFF99"));
+            // a cat's ears stand behind its head
+            foreach (var ear in ears) head.Children.Add(ear);
+            foreach (var shape in new[] { face, muzzle, Filled(Oval(49, 53, 5.5, 3.5), blush), Filled(Oval(101, 53, 5.5, 3.5), blush) }) head.Children.Add(shape);
+            foreach (var part in new[] { tongue, mouth, brows }) head.Children.Add(part);
+            head.Children.Add(Filled(Draw($"M70.5,57.5 Q75,59.5 79.5,57.5 Q79,53.5 75,52 Q71,53.5 70.5,57.5"), pink));
+            for (var i = 0; i < 2; i++) { head.Children.Add(eyes[i]); head.Children.Add(shines[i]); }
+            foreach (var (x, bottom) in new[] { (66, 83), (75, 80), (84, 83) }) { var stripe = Line(Draw($"M{x},92 L{x},{bottom}"), caramel, 4); stripes.Add(stripe); head.Children.Add(stripe); }
+            foreach (var side in new[] { 1, -1 }) head.Children.Add(Line(Draw($"M{75 + side * 33},57 L{75 + side * 49},61 M{75 + side * 33},51 L{75 + side * 49},50"), ink, 1.8));
+            for (var i = 0; i < 2; i++)
+            {
+                while (ears[i].Children.Count > 1) ears[i].Children.RemoveAt(1);
+                var mirror = i == 1 ? new MatrixTransform(-1, 0, 0, 1, W, 0) : Transform.Identity;
+                var outer = Draw($"M35,68 L37.7,109 Q38,114 42.1,111.1 L71,91 Z").Clone();
+                var inner = Draw($"M42,82 L42.9,103 Q43,106 45.4,104 L61,91 Z").Clone();
+                outer.Transform = inner.Transform = mirror;
+                Fill(ears[i], outer, fur);
+                ears[i].Children.Add(Filled(inner, blush));
+            }
+            coat[0].Add(face);
+            coat[0].AddRange(ears.Select(e => e.Shape));
+            head.Children.Add(worn[Slot.Glasses]);
+            head.Children.Add(worn[Slot.Hat]);
+        }
+
+        private static Path Line(Geometry shape, Brush color, double width) => new Path { Data = shape, Stroke = color, StrokeThickness = width, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
 
         private static Geometry Ear(Func<double, double> x) => Draw(
             $"M{x(57)},95 C{x(51)},101 {x(39)},99 {x(33)},88 C{x(28)},79 {x(27)},69 {x(32)},65 C{x(37)},61 {x(43)},66 {x(46)},74 C{x(49)},81 {x(62)},83 {x(57)},95 Z");

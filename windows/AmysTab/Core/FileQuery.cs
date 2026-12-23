@@ -45,6 +45,36 @@ namespace AmysTab.Core
         public static string[] Words(string query) => DeepText.Fold(query).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         public static bool Matches(string folded, string[] words) => words.Length > 0 && words.All(w => folded.IndexOf(w, StringComparison.Ordinal) >= 0);
 
+        /// <summary>Whether each word starts a word of the name, "lab" in "FaceLab.cs" included. From four letters on it may also be
+        /// inside one, but never inside a code like "0c9c619aa2eb5ae1686", where anything is found by accident.</summary>
+        public static bool IsMeant(string name, string[] words)
+        {
+            var letters = DeepText.Compose(name);
+            var folded = DeepText.Fold(name);
+            bool[] starts = Enumerable.Repeat(true, letters.Length).ToArray(), isCode = new bool[letters.Length];
+            for (var first = 0; first < letters.Length;)
+            {
+                if (!char.IsLetterOrDigit(letters[first])) { first++; continue; }
+                var end = first + 1;
+                while (end < letters.Length && char.IsLetterOrDigit(letters[end])) end++;
+                var changes = Enumerable.Range(first + 1, end - first - 1).Count(i => char.IsDigit(letters[i]) != char.IsDigit(letters[i - 1]));
+                for (var i = first; i < end; i++)
+                {
+                    isCode[i] = changes >= 4;
+                    if (i == first) continue;
+                    starts[i] = changes < 4 && (char.IsDigit(letters[i]) != char.IsDigit(letters[i - 1])
+                        || char.IsUpper(letters[i]) && (char.IsLower(letters[i - 1]) || char.IsUpper(letters[i - 1]) && i + 1 < end && char.IsLower(letters[i + 1])));
+                }
+                first = end;
+            }
+            return words.All(word =>
+            {
+                for (var at = folded.IndexOf(word, StringComparison.Ordinal); at >= 0; at = folded.IndexOf(word, at + 1, StringComparison.Ordinal))
+                    if (starts[at] || word.Length >= 4 && !isCode[at]) return true;
+                return false;
+            });
+        }
+
         public static List<FoundItem> Rank(IEnumerable<FoundItem> found, string query, DateTime now)
         {
             var words = Words(query);

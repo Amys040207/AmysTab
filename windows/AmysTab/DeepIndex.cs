@@ -136,9 +136,19 @@ namespace AmysTab
         {
             byte[] folded = Encoding.UTF8.GetBytes(DeepText.Fold(text)), plain = Encoding.UTF8.GetBytes(text);
             var record = new Record { Path = path, Modified = modified, Folded = folded.Length, Plain = plain.Length };
-            using (var file = new FileStream(texts, FileMode.Append, FileAccess.Write, FileShare.Read)) { record.Offset = file.Position; file.Write(folded, 0, folded.Length); file.Write(plain, 0, plain.Length); }
+            using (var file = OpenToAppend()) { record.Offset = file.Position; file.Write(folded, 0, folded.Length); file.Write(plain, 0, plain.Length); }
             File.AppendAllText(list, Line(record));
             records![path] = record;
+        }
+
+        /// <summary>A virus scanner may hold the file for a moment.</summary>
+        private static FileStream OpenToAppend()
+        {
+            for (var tries = 0; ; tries++)
+            {
+                try { return new FileStream(texts, FileMode.Append, FileAccess.Write, FileShare.Read); }
+                catch (IOException) when (tries < 20) { Thread.Sleep(100); }
+            }
         }
 
         /// <summary>Starts over once most of it is about files that are gone.</summary>

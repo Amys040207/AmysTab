@@ -18,11 +18,7 @@ class App: AppCenterApplication {
     static let repository = "https://github.com/Amys040207/AmysTab"
     /// AltTab, which this app is a modified version of
     static let upstreamRepository = "https://github.com/lwouis/alt-tab-macos"
-    static let appIcon: CGImage = {
-        let url = Bundle.main.url(forResource: "app", withExtension: "png")!
-        let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
-        return CGImageSourceCreateImageAtIndex(source, 0, nil)!
-    }()
+    static var appIcon: CGImage { PetIcons.app }
 
     override class var shared: App { super.shared as! App }
     static var supportProjectAction: Selector { #selector(App.supportProject) }
@@ -90,6 +86,7 @@ class App: AppCenterApplication {
         guard SwitcherSession.current != nil else { return false } // already hidden
         DismissalInput.begin()
         SwitcherSession.current = nil
+        SecondHold.restoreMain()
         // The badge read only runs while a session is open, so once this one closes its quiet period has no
         // next call left to throttle: all it can still do is delay the FIRST read of the next session by up
         // to a second. An app that cleared its badge in between was drawn with the badge it had cleared for
@@ -135,6 +132,11 @@ class App: AppCenterApplication {
         SecondaryWindows.canBecomeKey = false
         TilesPanel.shared.orderOut(nil)
         SecondaryWindows.canBecomeKey = true
+    }
+
+    /// Letting go of the keys, or of the trackpad, as opposed to asking for the window with a click or Return.
+    static func focusTargetOnRelease() {
+        if SwitcherSession.current?.hasPutAway == true { hideUi() } else { focusTarget() }
     }
 
     static func focusTarget() {
@@ -546,6 +548,7 @@ class App: AppCenterApplication {
         // still waited on Screen Recording fetched their app icon at size zero, and got none
         Set(Windows.list.map { $0.application }).forEach { $0.fetchAppIcon() }
         Menubar.initialize()
+        if Pet.isCat { PetIcons.applyToRunningApp() }
         MainMenu.create()
         _ = TilesPanel()
         _ = PreviewPanel()

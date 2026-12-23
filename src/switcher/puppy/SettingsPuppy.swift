@@ -23,9 +23,12 @@ class SettingsPuppy: PuppyView {
 
     func refreshVisibility() { isHidden = !Preferences.puppyShown }
 
+    func dress() { wear(PuppyCloset.outfit(onLeft: false), turned: PuppyCloset.turned(onLeft: false)) }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard window != nil else { return }
+        dress()
         show(.happy, animated: isAnimated)
     }
 

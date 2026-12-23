@@ -1,12 +1,13 @@
 import Cocoa
 
-/// The rounded box around the switcher's search field, with the puppy looking through its magnifying glass.
+/// The rounded box around the switcher's search field, with the puppy or the cat looking through its magnifying glass.
 class SearchPill: NSView {
     static let height = CGFloat(46)
     static let preferredWidth = CGFloat(500)
     private static let iconSide = CGFloat(34)
     private let field: NSSearchField
     private let icon = LightImageLayer()
+    private var iconIsCat = false
     private let groupBar = GroupBar()
     private let instruction = NSTextField(labelWithString: "")
     private var home = CGRect.zero
@@ -52,7 +53,10 @@ class SearchPill: NSView {
         layer!.shadowRadius = isEditing ? 12 : 8
         layer!.shadowOffset = CGSize(width: 0, height: -2)
         let side = Self.iconSide
-        if icon.contents == nil { icon.contents = PuppySearchIcon.image(side * 3).cgImage(forProposedRect: nil, context: nil, hints: nil) }
+        if icon.contents == nil || iconIsCat != Pet.isCat {
+            iconIsCat = Pet.isCat
+            icon.contents = PuppySearchIcon.image(side * 3).cgImage(forProposedRect: nil, context: nil, hints: nil)
+        }
         icon.frame = CGRect(x: 10, y: (Self.height - side) / 2, width: side, height: side)
         layoutField()
     }

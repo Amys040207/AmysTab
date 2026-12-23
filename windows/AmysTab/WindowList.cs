@@ -56,6 +56,8 @@ namespace AmysTab
         }
 
         public static void Used(IntPtr window) => usedAt[window] = ++clock;
+        /// <summary>Changes whenever the window is used.</summary>
+        public static long UseMark(IntPtr window) => usedAt.TryGetValue(window, out var at) ? at : 0;
 
         public static List<AppWindow> Read(ICollection<string> hiddenApps)
         {

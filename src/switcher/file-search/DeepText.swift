@@ -8,6 +8,18 @@ struct Snippet: Equatable {
 
 /// Finds a phrase inside long texts. Works on UTF-16 units, folded one for one, so a place in the folded text is the same place in the original.
 enum DeepText {
+    private static let glanceLines = 40
+
+    /// The first lines of a file, when they are plain text.
+    static func glance(_ data: Data) -> String? {
+        guard !data.contains(0), !data.starts(with: Data("%PDF".utf8)) else { return nil }
+        // the last character may be cut in half
+        guard let text = (0...3).lazy.compactMap({ String(data: data.dropLast($0), encoding: .utf8) }).first else { return nil }
+        let lines = text.trimmingCharacters(in: .newlines).split(omittingEmptySubsequences: false, whereSeparator: { $0.isNewline }).prefix(glanceLines)
+        let shown = lines.map { $0.prefix(200).replacingOccurrences(of: "\t", with: "    ") }.joined(separator: "\n")
+        return shown.contains { !$0.isWhitespace } ? shown : nil
+    }
+
     static let longest = 60_000
     private static let lower = table { $0.lowercased() }
     private static let plain = table { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).replacingOccurrences(of: "đ", with: "d") }

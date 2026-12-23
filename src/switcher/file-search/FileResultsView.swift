@@ -75,7 +75,9 @@ final class FileResultsView: NSView {
     private var targets = [(CGRect, Target)]()
     private var icons = [String: NSImage]()
     private var picture: (path: String, image: NSImage)?
+    private var glance: (path: String, text: String)?
     private var pictureAsked: String?
+    private static let looks = DispatchQueue(label: "fileLooks", qos: .userInitiated, attributes: .concurrent)
     override var isFlipped: Bool { true }
 
     private static let sizes: ByteCountFormatter = { let f = ByteCountFormatter(); f.countStyle = .file; return f }()
@@ -89,6 +91,7 @@ final class FileResultsView: NSView {
         scrollToTop()
         icons = [:]
         picture = nil
+        glance = nil
         pictureAsked = nil
         targets = []
     }
@@ -219,34 +222,58 @@ final class FileResultsView: NSView {
 
     private func drawDetails(_ item: FoundItem, _ ink: Ink) {
         let area = CGRect(x: list.maxX + 18, y: list.minY, width: bounds.width - list.maxX - 34, height: list.height)
-        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, list.height - (item.snippet == nil ? 136 : 182)))
-        let hasPicture = picture?.path == item.path
-        let image = hasPicture ? picture!.image : icon(item)
-        let room = hasPicture ? stage : stage.insetBy(dx: 0, dy: 22)
-        let scale = min(room.width / image.size.width, room.height / image.size.height)
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let frame = CGRect(x: room.midX - size.width / 2, y: room.midY - size.height / 2, width: size.width, height: size.height)
-        NSGraphicsContext.saveGraphicsState()
-        if hasPicture { NSBezierPath(roundedRect: frame, xRadius: 8, yRadius: 8).addClip() }
-        image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
-        NSGraphicsContext.restoreGraphicsState()
-        askForPicture(item, CGSize(width: stage.width, height: 158))
-        var y = stage.maxY + 10
-        (item.name as NSString).draw(in: CGRect(x: area.minX, y: y, width: area.width, height: 20), withAttributes: ink.line(15, .semibold, ink.text, .byTruncatingMiddle, .center))
-        y += 23
-        let size_ = item.kind == .app || item.kind == .folder ? nil : item.size.map { Self.sizes.string(fromByteCount: $0) }
-        let facts = [[item.typeName, size_].compactMap { $0 }.joined(separator: " · "), (item.modifiedAt).map { Self.dates.string(from: $0) } ?? "",
-            FileSearchResolver.shortFolder(item.path, home: Self.home)]
-        for fact in facts where !fact.isEmpty {
-            (fact as NSString).draw(in: CGRect(x: area.minX, y: y, width: area.width, height: 16), withAttributes: ink.line(12, .regular, ink.soft, .byTruncatingMiddle, .center))
-            y += 17
+        let size = item.kind == .app || item.kind == .folder ? nil : item.size.map { Self.sizes.string(fromByteCount: $0) }
+        let facts = [(NSLocalizedString("Kind", comment: "What sort of file it is, before e.g. PDF document"), [item.typeName, size].compactMap { $0 }.joined(separator: " · ")),
+            (NSLocalizedString("Modified", comment: "Before the date a file was last changed"), item.modifiedAt.map { Self.dates.string(from: $0) } ?? ""),
+            (NSLocalizedString("Where", comment: "Before the folder a file is in"), FileSearchResolver.shortFolder(item.path, home: Self.home))].filter { !$0.1.isEmpty }
+        let factHeight = CGFloat(22), buttonsHeight = CGFloat(36), snippetHeight = item.snippet == nil ? CGFloat(0) : 40
+        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, area.height - 30 - factHeight * CGFloat(facts.count) - snippetHeight - buttonsHeight))
+        drawStage(item, stage, ink)
+        askForPicture(item, CGSize(width: stage.width, height: 200))
+        var y = stage.maxY + 6
+        (item.name as NSString).draw(in: CGRect(x: area.minX, y: y, width: area.width, height: 20), withAttributes: ink.line(14.5, .semibold, ink.text, .byTruncatingMiddle))
+        y += 24
+        if let snippet = item.snippet {
+            ink.text(snippet, 12, .byWordWrapping).draw(with: CGRect(x: area.minX, y: y, width: area.width, height: 34), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+            y += snippetHeight
         }
-        if let snippet = item.snippet { ink.text(snippet, 12, .byWordWrapping).draw(with: CGRect(x: area.minX, y: y + 3, width: area.width, height: 44), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine]) }
-        let midY = area.maxY - 16
+        for (label, value) in facts {
+            ink.text.withAlphaComponent(0.1).setFill()
+            CGRect(x: area.minX, y: y, width: area.width, height: 1).fill()
+            let style = ink.line(12, .regular, ink.soft), width = ceil((label as NSString).size(withAttributes: style).width) + 14
+            (label as NSString).draw(at: CGPoint(x: area.minX, y: y + 4), withAttributes: style)
+            (value as NSString).draw(in: CGRect(x: area.minX + width, y: y + 4, width: area.width - width, height: 16), withAttributes: ink.line(12, .medium, ink.text, .byTruncatingMiddle, .right))
+            y += factHeight
+        }
+        let midY = area.maxY - 14
         let open = ink.button(NSLocalizedString("Open", comment: "Opens the selected file") + "  ↩", right: area.maxX, midY: midY, filled: true)
         let reveal = ink.button(NSLocalizedString("Show in Finder", comment: "") + "  ⌘↩", right: open.minX - 8, midY: midY, filled: false)
         targets.append((open, .open))
         targets.append((reveal, .reveal))
+    }
+
+    /// How the file starts when it is text, else its picture, else its icon.
+    private func drawStage(_ item: FoundItem, _ stage: CGRect, _ ink: Ink) {
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        if let glance, glance.path == item.path {
+            let page = NSBezierPath(roundedRect: stage, xRadius: 10, yRadius: 10)
+            ink.card.setFill()
+            page.fill()
+            page.addClip()
+            var style = ink.line(10.5, .regular, ink.text.withAlphaComponent(0.85), .byWordWrapping)
+            style[.font] = NSFont.monospacedSystemFont(ofSize: 10.5, weight: .regular)
+            return (glance.text as NSString).draw(with: stage.insetBy(dx: 12, dy: 9), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: style)
+        }
+        let hasPicture = picture?.path == item.path
+        let image = hasPicture ? picture!.image : icon(item)
+        let side = min(96, stage.height - 8)
+        let room = hasPicture ? stage : CGRect(x: stage.midX - side / 2, y: stage.midY - side / 2, width: side, height: side)
+        let scale = min(room.width / image.size.width, room.height / image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let frame = CGRect(x: room.midX - size.width / 2, y: room.midY - size.height / 2, width: size.width, height: size.height)
+        if hasPicture { NSBezierPath(roundedRect: frame, xRadius: 8, yRadius: 8).addClip() }
+        image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
     }
 
     private func icon(_ item: FoundItem) -> NSImage {
@@ -261,17 +288,22 @@ final class FileResultsView: NSView {
         guard item.kind != .app, item.kind != .folder, picture?.path != item.path, pictureAsked != item.path else { return }
         pictureAsked = item.path
         // the arrows may only be passing by
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
-            guard let self, self.pictureAsked == item.path else { return }
+        Self.looks.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard DispatchQueue.main.sync(execute: { self?.pictureAsked == item.path }) else { return }
+            if item.kind == .document || item.kind == .other, let text = DeepReader.glance(item.path) {
+                return DispatchQueue.main.async { self?.show(item.path) { $0.glance = (item.path, text) } }
+            }
             let request = QLThumbnailGenerator.Request(fileAt: URL(fileURLWithPath: item.path), size: size, scale: 2, representationTypes: .thumbnail)
-            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] thumbnail, _ in
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { thumbnail, _ in
                 guard let image = thumbnail?.nsImage else { return }
-                DispatchQueue.main.async {
-                    guard let self, self.pictureAsked == item.path else { return }
-                    self.picture = (item.path, image)
-                    self.needsDisplay = true
-                }
+                DispatchQueue.main.async { self?.show(item.path) { $0.picture = (item.path, image) } }
             }
         }
+    }
+
+    private func show(_ path: String, _ keep: (FileResultsView) -> Void) {
+        guard pictureAsked == path else { return }
+        keep(self)
+        needsDisplay = true
     }
 }

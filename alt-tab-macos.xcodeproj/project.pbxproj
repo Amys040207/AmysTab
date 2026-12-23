@@ -7,8 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A37500000000000000010EB4 /* SecondHoldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010EB3 /* SecondHoldTests.swift */; };
+		A37500000000000000010EB1 /* SecondHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010EB0 /* SecondHold.swift */; };
+		A37500000000000000010EB2 /* SecondHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010EB0 /* SecondHold.swift */; };
 		A37500000000000000000B21 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B20 /* Assets.xcassets */; };
+		A37500000000000000010E81 /* wardrobe.txt in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E80 /* wardrobe.txt */; };
 		A37500000000000000000B11 /* SettingsPuppy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B10 /* SettingsPuppy.swift */; };
+		A37500000000000000010E61 /* PuppiesTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E60 /* PuppiesTab.swift */; };
+		A37500000000000000010E51 /* PuppyBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E50 /* PuppyBubble.swift */; };
+		A37500000000000000010E91 /* PetIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E90 /* PetIcons.swift */; };
+		A37500000000000000010EA1 /* app-cat.png in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010EA0 /* app-cat.png */; };
+		A37500000000000000010E41 /* PuppyCloset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E40 /* PuppyCloset.swift */; };
+		A37500000000000000010E32 /* IdleWindowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E30 /* IdleWindowsTests.swift */; };
+		A37500000000000000010E22 /* IdleWindows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E20 /* IdleWindows.swift */; };
+		A37500000000000000010E21 /* IdleWindows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E20 /* IdleWindows.swift */; };
+		A37500000000000000010E12 /* WardrobeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E10 /* WardrobeTests.swift */; };
+		A37500000000000000010E02 /* Wardrobe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E00 /* Wardrobe.swift */; };
+		A37500000000000000010E01 /* Wardrobe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E00 /* Wardrobe.swift */; };
 		A37500000000000000000B01 /* ColorThemePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000B00 /* ColorThemePicker.swift */; };
 		A37500000000000000000A12 /* PuppyLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000A10 /* PuppyLayoutTests.swift */; };
 		A37500000000000000000A02 /* PuppyLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000A00 /* PuppyLayout.swift */; };
@@ -559,8 +574,20 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A37500000000000000010EB3 /* SecondHoldTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondHoldTests.swift; sourceTree = "<group>"; };
+		A37500000000000000010EB0 /* SecondHold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondHold.swift; sourceTree = "<group>"; };
 		A37500000000000000000B20 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		A37500000000000000010E80 /* wardrobe.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = resources/puppy/wardrobe.txt; sourceTree = SOURCE_ROOT; };
 		A37500000000000000000B10 /* SettingsPuppy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPuppy.swift; sourceTree = "<group>"; };
+		A37500000000000000010E60 /* PuppiesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppiesTab.swift; sourceTree = "<group>"; };
+		A37500000000000000010E50 /* PuppyBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyBubble.swift; sourceTree = "<group>"; };
+		A37500000000000000010E90 /* PetIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetIcons.swift; sourceTree = "<group>"; };
+		A37500000000000000010EA0 /* app-cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app-cat.png"; sourceTree = "<group>"; };
+		A37500000000000000010E40 /* PuppyCloset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyCloset.swift; sourceTree = "<group>"; };
+		A37500000000000000010E30 /* IdleWindowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleWindowsTests.swift; sourceTree = "<group>"; };
+		A37500000000000000010E20 /* IdleWindows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleWindows.swift; sourceTree = "<group>"; };
+		A37500000000000000010E10 /* WardrobeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeTests.swift; sourceTree = "<group>"; };
+		A37500000000000000010E00 /* Wardrobe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wardrobe.swift; sourceTree = "<group>"; };
 		A37500000000000000000B00 /* ColorThemePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorThemePicker.swift; sourceTree = "<group>"; };
 		A37500000000000000000A10 /* PuppyLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyLayoutTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000A00 /* PuppyLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyLayout.swift; sourceTree = "<group>"; };
@@ -1268,6 +1295,14 @@
 			path = controls;
 			sourceTree = "<group>";
 		};
+		A37500000000000000010E70 /* puppies */ = {
+			isa = PBXGroup;
+			children = (
+				A37500000000000000010E60 /* PuppiesTab.swift */,
+			);
+			path = puppies;
+			sourceTree = "<group>";
+		};
 		5F21C9DE2C6E93F10091F72F /* appearance */ = {
 			isa = PBXGroup;
 			children = (
@@ -1406,6 +1441,7 @@
 			isa = PBXGroup;
 			children = (
 				BF0C84E11784B3B0900D0963 /* app.png */,
+				A37500000000000000010EA0 /* app-cat.png */,
 			);
 			path = app;
 			sourceTree = "<group>";
@@ -1498,6 +1534,8 @@
 			isa = PBXGroup;
 			children = (
 				BF0C8BA452332236D972C60E /* ATShortcut.swift */,
+				A37500000000000000010EB3 /* SecondHoldTests.swift */,
+				A37500000000000000010EB0 /* SecondHold.swift */,
 				D04BA00000000000C0DE0010 /* ShortcutAction.swift */,
 				D04BA00000000000C0DE0020 /* SwitcherSession.swift */,
 				1C961AC3633CD0C62CCE050E /* Appearance.swift */,
@@ -1695,6 +1733,7 @@
 			children = (
 				5F0A63062F82D99200AE4C38 /* UpgradeTab.swift */,
 				5F21C9DE2C6E93F10091F72F /* appearance */,
+				A37500000000000000010E70 /* puppies */,
 				5F21C9DD2C6E93E60091F72F /* controls */,
 				D04BA4A26987F67DD94C827F /* AboutTab.swift */,
 				D04BACE22DC907F03D193075 /* GeneralTab.swift */,
@@ -2105,6 +2144,13 @@
 			isa = PBXGroup;
 			children = (
 				A37500000000000000000B10 /* SettingsPuppy.swift */,
+				A37500000000000000010E50 /* PuppyBubble.swift */,
+				A37500000000000000010E90 /* PetIcons.swift */,
+				A37500000000000000010E40 /* PuppyCloset.swift */,
+				A37500000000000000010E30 /* IdleWindowsTests.swift */,
+				A37500000000000000010E20 /* IdleWindows.swift */,
+				A37500000000000000010E10 /* WardrobeTests.swift */,
+				A37500000000000000010E00 /* Wardrobe.swift */,
 				A37500000000000000000A10 /* PuppyLayoutTests.swift */,
 				A37500000000000000000A00 /* PuppyLayout.swift */,
 				A37500000000000000000010 /* PuppyMood.swift */,
@@ -2167,6 +2213,7 @@
 			isa = PBXGroup;
 			children = (
 				A37500000000000000000B20 /* Assets.xcassets */,
+				A37500000000000000010E80 /* wardrobe.txt */,
 				A37500000000000000000B00 /* ColorThemePicker.swift */,
 				A37500000000000000000060 /* ColorPalette.swift */,
 				A37500000000000000000070 /* ColorPaletteTests.swift */,
@@ -2317,6 +2364,7 @@
 				D04BAFB217F9F8E58C3B09AD /* InfoPlist.strings in Resources */,
 				D04BA6840A558A00A66CE135 /* Localizable.strings in Resources */,
 				BF0C852D28E458CDD6FA3E44 /* app.png in Resources */,
+				A37500000000000000010EA1 /* app-cat.png in Resources */,
 				BF0C853B271C4407E87FA183 /* InfoPlist.strings in Resources */,
 				BF0C8658CC748011E57691B7 /* Localizable.strings in Resources */,
 				BF0C8DD7EBC3BA1E86BF4BDB /* InfoPlist.strings in Resources */,
@@ -2331,6 +2379,7 @@
 				BF0C8668A861AD9E42D26842 /* InfoPlist.strings in Resources */,
 				C79742CA78D3CC74B6920437 /* menubar-0.pdf in Resources */,
 				A37500000000000000000B21 /* Assets.xcassets in Resources */,
+				A37500000000000000010E81 /* wardrobe.txt in Resources */,
 				64C6A0192E08311D01D96E4E /* menubar-1.pdf in Resources */,
 				7D589F3A0C8DF93BA9E094C5 /* menubar-2.pdf in Resources */,
 				AD0500000000000000000103 /* menubar-3.pdf in Resources */,
@@ -2440,6 +2489,12 @@
 				5E6010A00000000000000003 /* WindowTitle.swift in Sources */,
 				5E6010A00000000000000102 /* WindowTitleTests.swift in Sources */,
 				A37500000000000000000012 /* PuppyMood.swift in Sources */,
+				A37500000000000000010E32 /* IdleWindowsTests.swift in Sources */,
+				A37500000000000000010E22 /* IdleWindows.swift in Sources */,
+				A37500000000000000010E12 /* WardrobeTests.swift in Sources */,
+				A37500000000000000010EB4 /* SecondHoldTests.swift in Sources */,
+				A37500000000000000010EB2 /* SecondHold.swift in Sources */,
+				A37500000000000000010E02 /* Wardrobe.swift in Sources */,
 				A37500000000000000000022 /* PuppyMoodTests.swift in Sources */,
 				A37500000000000000000062 /* ColorPalette.swift in Sources */,
 				A37500000000000000000C72 /* FlowingPastel.swift in Sources */,
@@ -2639,6 +2694,13 @@
 				A37500000000000000000091 /* ColorTintView.swift in Sources */,
 				5E6010B00000000000000002 /* TileGridLayout.swift in Sources */,
 				A37500000000000000000B11 /* SettingsPuppy.swift in Sources */,
+				A37500000000000000010E61 /* PuppiesTab.swift in Sources */,
+				A37500000000000000010E51 /* PuppyBubble.swift in Sources */,
+				A37500000000000000010E91 /* PetIcons.swift in Sources */,
+				A37500000000000000010EB1 /* SecondHold.swift in Sources */,
+				A37500000000000000010E41 /* PuppyCloset.swift in Sources */,
+				A37500000000000000010E21 /* IdleWindows.swift in Sources */,
+				A37500000000000000010E01 /* Wardrobe.swift in Sources */,
 				A37500000000000000000B01 /* ColorThemePicker.swift in Sources */,
 				A37500000000000000000A01 /* PuppyLayout.swift in Sources */,
 				5E7115000000000000000002 /* TilePool.swift in Sources */,

@@ -36,6 +36,8 @@ class PreferencesMigrations {
     static func updateToNewPreferences(_ versionInPlist: String) {
         Logger.debug { "App-version:\(App.version), Plist-version:\(versionInPlist)" }
         for (version, migration) in [
+            // the default became ⌘⇥ in 11.14.0. The threshold is below it, so that new installs are left alone later
+            ("11.13.99", keepOptionTab),
             ("10.13.0", migrateGroupingToPerShortcut),
             ("10.12.0", migrateExceptionsTitleArray),
             ("10.12.0", migrateLanguagePreferenceIndex),
@@ -70,6 +72,12 @@ class PreferencesMigrations {
                 migration()
             }
         }
+    }
+
+    /// Someone who never changed the keys is used to ⌥⇥.
+    static func keepOptionTab() {
+        guard Self.defaults.object(forKey: "holdShortcut") == nil else { return }
+        Self.defaults.set(Preferences.shortcutStorage(Preferences.shortcutFromKeyEquivalent("⌥"), "⌥"), forKey: "holdShortcut")
     }
 
     static func shouldRun(_ versionInPlist: String, _ versionThreshold: String) -> Bool {

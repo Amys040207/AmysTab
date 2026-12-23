@@ -114,6 +114,8 @@ class ControlsTab {
         applyVimKeysPreferenceWithoutDialogs()
     }
 
+    private static weak var openingKeys: NSSegmentedControl?
+
     static func initTab() -> NSView {
         editor = ShortcutEditor(width: shortcutEditorContentWidth)
         let shortcutEntry = editor.tabSegmentSearchableStringsEntry
@@ -125,7 +127,7 @@ class ControlsTab {
         let additionalControlsButton = NSButton(title: NSLocalizedString("Additional controls", comment: "") + "…", target: self, action: #selector(showAdditionalControlsSettings))
         let shortcutsButton = NSButton(title: NSLocalizedString("Shortcuts when active", comment: "") + "…", target: self, action: #selector(showShortcutsSettings))
         let tools = StackView([additionalControlsButton, shortcutsButton], .horizontal)
-        let view = TableGroupSetView(originalViews: [shortcutsView], toolsViews: [tools], padding: 0, bottomPadding: 0, othersAlignment: .leading, toolsAlignment: .trailing)
+        let view = TableGroupSetView(originalViews: [makeOpeningKeysRow(), shortcutsView], toolsViews: [tools], padding: 0, bottomPadding: 0, othersAlignment: .leading, toolsAlignment: .trailing)
 
         // Sheets are built lazily on first show. Pre-build search visibility is provided by
         // their static `searchableStrings`, consulted through `SettingsSearchIndex`.
@@ -147,7 +149,37 @@ class ControlsTab {
         return view
     }
 
+    /// The one change most people come here for, without recording any keys.
+    private static func makeOpeningKeysRow() -> NSView {
+        let labels = ["⌥ Tab", "⌘ Tab", NSLocalizedString("Both", comment: "Both ⌥ Tab and ⌘ Tab")]
+        let choice = NSSegmentedControl(labels: labels, trackingMode: .selectOne, target: nil, action: nil)
+        choice.selectedSegment = openingKeysSegment
+        choice.onAction = { _ in
+            let segment = choice.selectedSegment
+            // with both, the keys that are set already stay the main ones
+            let hold = segment == 2 ? Preferences.shortcut("holdShortcut")?.modifierFlags == .command ? "⌘" : "⌥" : ["⌥", "⌘"][segment]
+            Preferences.setShortcut("nextWindowShortcut", keyEquivalent: "⇥")
+            Preferences.setShortcut("holdShortcut", keyEquivalent: hold)
+            Preferences.set("usesBothTabs", segment == 2 ? "true" : "false")
+        }
+        openingKeys = choice
+        let table = TableGroupView(width: SettingsWindow.contentWidth)
+        table.addRow(leftText: NSLocalizedString("Open the window list with", comment: "Followed by a choice of keys"), rightViews: choice)
+        return table
+    }
+
+    /// -1 when the keys are something else.
+    private static var openingKeysSegment: Int {
+        guard Preferences.shortcut("nextWindowShortcut")?.keyCode == .tab else { return -1 }
+        switch Preferences.shortcut("holdShortcut")?.modifierFlags {
+        case .option: return Preferences.usesBothTabs ? 2 : 0
+        case .command: return Preferences.usesBothTabs ? 2 : 1
+        default: return -1
+        }
+    }
+
     static func cleanup() {
+        openingKeys = nil
         NotificationCenter.default.removeObserver(&proLockObserver)
         NotificationCenter.default.removeObserver(&shortcutRowsScrollObserver)
         shortcutsWhenActiveSheet = nil
@@ -178,6 +210,10 @@ class ControlsTab {
             applyActiveShortcutPreferences()
             (0..<Preferences.shortcutCount).forEach { initializeShortcutRecorderState($0) }
             refreshShortcutUi()
+        case "usesBothTabs":
+            applyShortcutPreference("holdShortcut")
+            refreshShortcutRows()
+            openingKeys?.selectedSegment = openingKeysSegment
         case "nextWindowGesture":
             refreshGestureRow()
         case let k where isShortcutPreferenceKey(k):
@@ -192,6 +228,7 @@ class ControlsTab {
                 removeShortcutIfExists(k)
             }
             refreshShortcutRows()
+            openingKeys?.selectedSegment = openingKeysSegment
         case let k where staticManagedShortcutPreferences.contains(k):
             applyShortcutPreference(k)
         case let k where Preferences.overrideToGlobalKey.values.contains(k):
@@ -620,7 +657,8 @@ class ControlsTab {
         let holdShortcut = Preferences.shortcut(Preferences.indexToName("holdShortcut", index))?.keyEquivalent ?? ""
         let nextWindowShortcut = Preferences.shortcut(Preferences.indexToName("nextWindowShortcut", index))?.keyEquivalent ?? ""
         if nextWindowShortcut.isEmpty { return holdShortcut }
-        return holdShortcut + " + " + nextWindowShortcut
+        let other = index == 0 && Preferences.usesBothTabs ? SecondHold.other.map { " / " + ($0.hold.modifierFlags == .command ? "⌘" : "⌥") } : nil
+        return holdShortcut + (other ?? "") + " + " + nextWindowShortcut
     }
 
     /// Refresh just the sidebar row's title + summary for one shortcut index. Called by the
@@ -725,6 +763,7 @@ class ControlsTab {
         shortcuts[controlId] = atShortcut
         if scope == .global {
             KeyboardEvents.addGlobalShortcut(controlId, atShortcut.shortcut)
+            KeyboardEvents.setSecondHold(isOn: Preferences.usesBothTabs)
             ControlsTab.toggleNativeCommandTabIfNeeded()
         }
         recomputeEscapeAbsorption()
@@ -741,10 +780,11 @@ class ControlsTab {
     /// shortcut registry and applies the resolver's verdict via the symbolic-hotkey API. See
     /// `NativeHotkeyResolverSpecs.md` for the kernel's invariants and #5653's root cause.
     static func toggleNativeCommandTabIfNeeded() {
-        let snapshots = shortcuts.values.map { ShortcutSnapshot(modifiers: $0.shortcut.carbonModifierFlags, keyCode: $0.shortcut.carbonKeyCode) }
+        let secondKeys = [SecondHold.main, SecondHold.other].compactMap { $0 }
+        let snapshots = (shortcuts.values.map { $0.shortcut } + secondKeys.map { $0.next }).map { ShortcutSnapshot(modifiers: $0.carbonModifierFlags, keyCode: $0.carbonKeyCode) }
         let holdShortcutModifiers: [UInt32] = (0..<Preferences.holdShortcut.count).compactMap { i in
             shortcuts[Preferences.indexToName("holdShortcut", i)]?.shortcut.carbonModifierFlags
-        }
+        } + secondKeys.map { $0.hold.carbonModifierFlags }
         let result = NativeHotkeyResolver.resolve(shortcuts: snapshots, holdShortcutModifiers: holdShortcutModifiers)
         setNativeCommandTabEnabled(false, Array(result.disable))
         setNativeCommandTabEnabled(true, Array(result.enable))
@@ -919,11 +959,13 @@ class ControlsTab {
 
     private static func removeShortcutIfExists(_ controlId: String) {
         if let atShortcut = shortcuts[controlId] {
+            if SecondHold.owns(controlId) { SecondHold.restoreMain() }
             if atShortcut.scope == .global {
                 KeyboardEvents.removeGlobalShortcut(controlId, atShortcut.shortcut)
             }
             shortcuts.removeValue(forKey: controlId)
             if atShortcut.scope == .global {
+                KeyboardEvents.setSecondHold(isOn: Preferences.usesBothTabs)
                 ControlsTab.toggleNativeCommandTabIfNeeded()
             }
             recomputeEscapeAbsorption()

@@ -29,6 +29,15 @@ enum DeepReader {
         }
     }
 
+    /// How a text file starts, for the closer look. Those with a layout of their own have a better picture.
+    static func glance(_ path: String) -> String? {
+        let url = URL(fileURLWithPath: path), onlyInTheCloud = UInt32(SF_DATALESS)
+        var facts = stat()
+        guard !["pdf", "rtf", "html", "htm", "webarchive"].contains(url.pathExtension.lowercased()), stat(path, &facts) == 0, facts.st_mode & S_IFMT == S_IFREG, facts.st_flags & onlyInTheCloud == 0,
+            let file = try? FileHandle(forReadingFrom: url), let data = try? file.read(upToCount: 6000) else { return nil }
+        return DeepText.glance(data)
+    }
+
     private static func plain(_ url: URL) -> String {
         guard let file = try? FileHandle(forReadingFrom: url), let data = try? file.read(upToCount: DeepText.longest * 4) else { return "" }
         return data.starts(with: [0xFF, 0xFE]) ? String(data: data, encoding: .utf16) ?? "" : String(decoding: data, as: UTF8.self)

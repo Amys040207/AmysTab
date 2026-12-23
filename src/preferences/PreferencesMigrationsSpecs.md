@@ -83,6 +83,10 @@ Mirrors `PreferencesMigrationsTests.swift` 1:1.
 - **testNextWindowShortcutStripsHoldModifierChars** — hold-modifier chars removed from `nextWindowShortcut` (`"⌥⇥"` → `"⇥"`).
 - **testShortcutIndexesMoveSuffix4To10AndSetCount** — suffix `4` → `10`; `shortcutCount` set to `3` when a 3rd shortcut exists.
 
+### Q. ⌘⇥ became the default in 11.14.0
+- **testExistingInstallsKeepOptionTab** — an older install that never changed its keys gets `⌥` stored, so the update doesn't change what its fingers know.
+- **testChosenKeysAndNewInstallsAreLeftAlone** — keys the user picked stay, and an install that began on 11.14.0 keeps following the default.
+
 ### O. Shortcuts: key-equivalent strings → archived storage
 Before 10.4.0 shortcuts were stored as key-equivalent strings. The reader deletes any value it can't decode, so an unconverted string would reset that shortcut to its default. Registered last, because the older shortcut migrations still read these keys as strings.
 - **testShortcutKeyEquivalentsBecomeArchivedStorage** — `holdShortcut "⌘"`, `nextWindowShortcut "⇥"`, `quitAppShortcut "Q"` → storage decoding to the same shortcut; the string is kept in the storage.

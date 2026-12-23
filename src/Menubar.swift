@@ -234,11 +234,7 @@ class Menubar {
     private static let iconSize = CGFloat(22)
 
     static private func loadPreferredIcon(_ statusItem: NSStatusItem) {
-        let i = Preferences.menubarIcon.indexAsString
-        let image = NSImage(named: "menubar-\(i)")!
-        image.isTemplate = Preferences.menubarIcon.isTemplate
-        image.size = NSSize(width: iconSize, height: iconSize)
-        statusItem.button!.image = image
+        statusItem.button!.image = PetIcons.menubar(Preferences.menubarIcon, side: iconSize)
         statusItem.isVisible = true
         statusItem.button!.imageScaling = .scaleProportionallyUpOrDown
         updateBadgeDotOverlay()

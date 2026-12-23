@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "Automatische grootte — grotere voorvertoningen bij weinig vensters, meer tegelijk bij veel";
 "Auto-install updates periodically" = "Updates regelmatig automatisch installeren";
 "Automatic activation failed" = "Automatische activering mislukt";
+"Both" = "Beide";
 "Breakfast" = "Ontbijt";
 "Brief description of the bug" = "Korte beschrijving van de bug";
 "Brief description of the change" = "Korte beschrijving van de wijziging";
@@ -195,6 +196,7 @@
 "One-time purchase" = "Eenmalige aankoop";
 "Only 1 shortcut" = "Slechts 1 sneltoets";
 "Only on different screen" = "Alleen op een ander scherm";
+"Open the window list with" = "Open de vensterlijst met";
 "Open Trackpad Settings…" = "Open Trackpad-instellingen…";
 "Order windows by" = "Vensters rangschikken op";
 "Ordering & Grouping" = "Volgorde en groepering";
@@ -379,8 +381,6 @@
 "Pastel" = "Pastel";
 "Midnight" = "Middernacht";
 "Flowing pastel" = "Vloeiend pastel";
-"Show the puppy" = "Puppy tonen";
-
 "Group" = "Groepeer";
 
 "Click here to keep this open" = "Klik hier om dit open te houden";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Toon in Finder";
 
 "Nothing found" = "Niets gevonden";
+
+"Kind" = "Soort";
+
+"Modified" = "Gewijzigd";
+
+"Where" = "Locatie";
 
 "Deep search" = "Diep zoeken";
 

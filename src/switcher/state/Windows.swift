@@ -174,7 +174,7 @@ class Windows {
             excludeFrontmostApp: f.appsToShow == .nonActive,
             onlyUnderCursor: f.appsToShow == .underCursor,
             onlyAppUnderCursor: f.appsToShow == .appUnderCursor,
-            hideHidden: f.showHiddenWindows == .hide,
+            hideHidden: f.showHiddenWindows == .hide || SwitcherSession.current?.hiddenHere.contains(window.application.pid) == true,
             hideWindowless: f.showWindowlessApps == .hide,
             hideFullscreen: f.showFullscreenWindows == .hide,
             hideMinimized: f.showMinimizedWindows == .hide,
@@ -410,7 +410,10 @@ class Windows {
         if (!fromMouse || Preferences.mouseHoverEnabled)
                && (newIndex != session.selectedIndex || session.selectedTarget != newWindow.id || lastWindowActivityType == .hover) {
             let oldIndex = session.selectedIndex
-            if !fromRefresh { session.removalFallback = nil }
+            if !fromRefresh {
+                session.removalFallback = nil
+                session.hasPutAway = false
+            }
             session.selectedIndex = newIndex
             session.selectedTarget = newWindow.id
             TilesView.highlight(oldIndex)

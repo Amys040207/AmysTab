@@ -12,7 +12,7 @@ class GeneralTab {
     static func initTab() -> NSView {
         let startAtLogin = TableGroupView.Row(leftTitle: NSLocalizedString("Start at login", comment: ""),
             rightViews: [LabelAndControl.makeSwitch("startAtLogin")])
-        menubarIconDropdown = LabelAndControl.makeDropdown("menubarIcon", MenubarIconPreference.allCases)
+        menubarIconDropdown = LabelAndControl.makeDropdown("menubarIcon", MenubarIconPreference.allCases, extraAction: { _ in PuppiesTab.iconChanged() })
         menuIconShownToggle = LabelAndControl.makeSwitch("menubarIconShown")
         let menubarIcon = TableGroupView.Row(leftTitle: NSLocalizedString("Menubar icon", comment: ""),
             rightViews: [
@@ -27,12 +27,7 @@ class GeneralTab {
         crashPolicyDropdown = LabelAndControl.makeDropdown("crashPolicy", CrashPolicyPreference.allCases)
         let crashPolicy = TableGroupView.Row(leftTitle: NSLocalizedString("Crash reports policy", comment: ""),
             rightViews: [crashPolicyDropdown!])
-        for i in 0..<MenubarIconPreference.allCases.count {
-            let image = NSImage.initCopy("menubar-\(i)")
-            image.isTemplate = MenubarIconPreference.allCases[i].isTemplate
-            image.size = NSSize(width: 22, height: 22)
-            menubarIconDropdown!.item(at: i)!.image = image
-        }
+        drawMenubarIcons()
         let cell = menubarIconDropdown!.cell! as! NSPopUpButtonCell
         cell.bezelStyle = .regularSquare
         cell.arrowPosition = .arrowAtBottom
@@ -64,6 +59,12 @@ class GeneralTab {
         let tools = StackView([exportButton, importButton, resetButton], .horizontal)
         let view = TableGroupSetView(originalViews: [table, tools], padding: 0, bottomPadding: 0)
         return view
+    }
+
+    static func drawMenubarIcons() {
+        for (i, icon) in MenubarIconPreference.allCases.enumerated() {
+            menubarIconDropdown?.item(at: i)?.image = PetIcons.menubar(icon, side: 22)
+        }
     }
 
     static func cleanup() {

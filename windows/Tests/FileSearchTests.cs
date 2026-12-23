@@ -10,6 +10,33 @@ public class FileSearchTests
     private static FoundItem Item(string name, FoundKind kind = FoundKind.Other, double? daysAgo = null) => new FoundItem { Path = "C:\\a\\" + name, Name = name, Kind = kind, Modified = daysAgo is double d ? now.AddDays(-d) : (DateTime?)null };
     private static string Ranked(string query, params FoundItem[] items) => string.Join("|", FileQuery.Rank(items, query, now).Select(i => i.Name));
 
+    [Theory]
+    [InlineData("abc", "abc.vim", true)]
+    [InlineData("lab", "FaceLabController.swift", true)]
+    [InlineData("reader", "PDFReader.swift", true)]
+    [InlineData("dang", "BáoCáoĐăng.docx", true)]
+    [InlineData("3", "baitap3.docx", true)]
+    [InlineData(".vim", "abc.vim", true)]
+    [InlineData("port", "myreport.docx", true)]
+    [InlineData("179", "1790617496914_0c9c619aa2eb5ae1686.jpg", true)]
+    [InlineData("abc", "FaceLabController.swift", false)]
+    [InlineData("abc", "1790616366394_ecb06a415d1abcca80c.jpg", false)]
+    [InlineData("abcc", "ecb06a415d1abcca80c.jpg", false)]
+    public void AMatchInAFileNameIsMeant(string query, string name, bool isMeant) => Assert.Equal(isMeant, FileQuery.IsMeant(name, FileQuery.Words(query)));
+
+    [Fact]
+    public void OnlyPlainTextGetsAGlance()
+    {
+        string? Glance(byte[] data) => DeepText.Glance(data, data.Length);
+        var cut = System.Text.Encoding.UTF8.GetBytes("một");
+        Assert.Equal("một\n    hai", Glance(System.Text.Encoding.UTF8.GetBytes("\n\nmột\r\n\thai\n")));
+        Assert.Equal("m", DeepText.Glance(cut, cut.Length - 2));
+        Assert.Null(Glance(new byte[] { 0x50, 0x4B, 0, 1 }));
+        Assert.Null(Glance(new byte[] { 0xC3, 0x28, 0x41, 0x42, 0x43, 0x44 }));
+        Assert.Null(Glance(System.Text.Encoding.UTF8.GetBytes("%PDF-1.7")));
+        Assert.Null(Glance(new byte[0]));
+    }
+
     [Fact]
     public void EveryWordMustBeInTheName()
     {

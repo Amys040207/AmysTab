@@ -4,7 +4,8 @@ Two puppies sit on the top edge of the switcher panel, one near each corner, and
 They live in their own click-through windows, so they cover no tile and never take the mouse or the keyboard.
 
 ## Size and place
-- They are drawn at 1.6 times their base size, and shrink (down to the base size) when a tall switcher leaves less room above it
+- They are drawn at 1.6 times their base size, and shrink when a tall switcher leaves less room above it. The room is counted up to the top of their hats and names
+- With too little room for that (the search with files, many windows), they stand on both sides of the switcher, on its floor. Without room there either, they stay on top and get as small as it takes, down to 0.6 times
 - The left puppy mirrors the right one and moves at a slightly different pace
 - A puppy that a split group's windows would cover jumps to its corner, else right beside them, else on top of them, and jumps back afterwards
 - When the switcher is too narrow for both, only the right one shows
@@ -23,6 +24,14 @@ They live in their own click-through windows, so they cover no tile and never ta
 - A click between the tiles, which keeps the switcher open: playful, with one hop
 - 1.2s after the last move: back to the mood it had when the switcher opened
 - 5s without any move: asleep, until the next move
+
+## Speech bubble
+- It appears beside the right puppy, or over its head when it stands beside the switcher, 0.7s after the switcher opens, so a quick switch never sees it
+- News about the wardrobe comes first (see `WardrobeSpecs.md`)
+- Otherwise the puppy may ask about one window that nobody used for 24 hours: "Close it" closes it like its close button would, so an app with unsaved work still asks. "Keep it" is remembered for as long as that window exists
+- It asks at most once every 4 hours, and never closes anything by itself. A switch in Settings turns it off
+- What was used when is only known since the app started
+- It hides while a split group shows its windows, and goes away with the switcher
 
 ## Constraints
 - Everything runs after the panel is on screen, so the puppy never delays the switcher

@@ -38,7 +38,7 @@ class SearchTestable {
         for i in 0..<original.count {
             let c = original[i]
             if isWhitespace(c) { continue }
-            let folded = String(c).folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            let folded = c == "đ" || c == "Đ" ? "d" : String(c).folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             let start = computeIsWordStart(original, i)
             let hardStart = computeIsHardWordStart(original, i)
             var first = true
@@ -98,15 +98,16 @@ class SearchTestable {
                               subspans: nil, qNorm: qNorm, tNorm: tNorm, query: query, text: text,
                               queryHasUpper: queryHasUpper, words: words)
         }
-        // Tier 5: acronym (subsequence of word starts)
-        if let acronym = matchAcronym(query: q, text: t, words: words) {
+        // Tier 5: acronym (starts of words that follow each other)
+        if let acronym = matchAcronym(query: q, text: t, words: words, isHardWordStart: tNorm.isHardWordStart) {
             return makeResult(tierBase: tierAcronymBase, tier: 5, normSpan: acronym.span,
                               subspans: acronym.subspans, qNorm: qNorm, tNorm: tNorm, query: query, text: text,
                               queryHasUpper: queryHasUpper, words: words)
         }
         // Tier 6: fuzzy prefix-of-word match (handles typos AND partial-prefix typing)
         // Use whole words (NOT camelCase-split) so e.g. "gthub" matches "GitHub" as one fuzzy unit.
-        if qLen >= 3 {
+        // Three letters are one typo away from far too many words ("abc" from "About").
+        if qLen >= 4 {
             let maxEdits = qLen <= 9 ? 1 : 2
             var best: MatchResult? = nil
             let fuzzyWords = wholeWordSpans(in: tNorm)
@@ -141,7 +142,7 @@ class SearchTestable {
                                    query: String, text: String, queryHasUpper: Bool,
                                    words: [Range<Int>]) -> MatchResult {
         let bonus = computeBonuses(normSpan: normSpan, tier: tier, qNorm: qNorm, tNorm: tNorm,
-                                   query: query, text: text, queryHasUpper: queryHasUpper, words: words)
+                                   query: query, text: text, queryHasUpper: queryHasUpper, subspans: subspans)
         let nextTierBase: Int
         switch tier {
         case 1: nextTierBase = tierBase + 1000
@@ -169,7 +170,7 @@ class SearchTestable {
     private static func computeBonuses(normSpan: Range<Int>, tier: Int,
                                        qNorm: Normalized, tNorm: Normalized,
                                        query: String, text: String, queryHasUpper: Bool,
-                                       words: [Range<Int>]) -> Int {
+                                       subspans: [Range<Int>]?) -> Int {
         var bonus = 0
         let startIdx = normSpan.lowerBound
         // Position bonus
@@ -203,7 +204,7 @@ class SearchTestable {
         if queryHasUpper && tier >= 1 && tier <= 5 {
             let caseExact = countCaseExactMatches(normSpan: normSpan, tier: tier,
                                                    qNorm: qNorm, tNorm: tNorm,
-                                                   query: query, text: text, words: words)
+                                                   query: query, text: text, subspans: subspans)
             bonus += min(30, 5 * caseExact)
         }
         return bonus
@@ -212,25 +213,17 @@ class SearchTestable {
     private static func countCaseExactMatches(normSpan: Range<Int>, tier: Int,
                                               qNorm: Normalized, tNorm: Normalized,
                                               query: String, text: String,
-                                              words: [Range<Int>]) -> Int {
+                                              subspans: [Range<Int>]?) -> Int {
         let originalQuery = Array(query)
         let originalText = Array(text)
         var count = 0
         if tier == 5 {
-            // Acronym: each subspan is one char from one word; match query[i] vs text at that position
-            // For acronym, we know the matching follows word starts in order.
-            var qi = 0
-            for word in words {
-                if qi >= qNorm.chars.count { break }
-                if word.lowerBound >= tNorm.chars.count { continue }
-                if tNorm.chars[word.lowerBound] == qNorm.chars[qi] {
-                    let qOrig = qNorm.toOriginal[qi]
-                    let tOrig = tNorm.toOriginal[word.lowerBound]
-                    if qOrig < originalQuery.count && tOrig < originalText.count
-                        && originalQuery[qOrig] == originalText[tOrig] {
-                        count += 1
-                    }
-                    qi += 1
+            for (qi, subspan) in (subspans ?? []).enumerated() {
+                let qOrig = qNorm.toOriginal[qi]
+                let tOrig = tNorm.toOriginal[subspan.lowerBound]
+                if qOrig < originalQuery.count && tOrig < originalText.count
+                    && originalQuery[qOrig] == originalText[tOrig] {
+                    count += 1
                 }
             }
             return count
@@ -290,23 +283,21 @@ class SearchTestable {
         return spans
     }
 
-    private static func matchAcronym(query: [Character], text: [Character], words: [Range<Int>]) -> (span: Range<Int>, subspans: [Range<Int>])? {
-        if query.isEmpty || words.isEmpty { return nil }
-        var qi = 0
-        var matches: [Int] = []
-        for word in words {
-            if qi >= query.count { break }
-            if word.lowerBound >= text.count { continue }
-            if text[word.lowerBound] == query[qi] {
-                matches.append(word.lowerBound)
-                qi += 1
+    /// The words have to follow each other: a long title has a word for nearly any letter, so letters picked from
+    /// all over it say nothing. Only the inner parts of a camelCase word may be skipped ("gd" finds GitHub Desktop).
+    private static func matchAcronym(query: [Character], text: [Character], words: [Range<Int>],
+                                     isHardWordStart: [Bool]) -> (span: Range<Int>, subspans: [Range<Int>])? {
+        guard let initial = query.first else { return nil }
+        for first in words.indices where text[words[first].lowerBound] == initial {
+            var matches = [Int]()
+            for start in words[first...].map({ $0.lowerBound }) {
+                if text[start] == query[matches.count] {
+                    matches.append(start)
+                    if matches.count == query.count { return (matches[0]..<(start + 1), matches.map { $0..<($0 + 1) }) }
+                } else if isHardWordStart[start] { break }
             }
         }
-        guard qi == query.count else { return nil }
-        let firstStart = matches.first!
-        let lastEnd = matches.last! + 1
-        let subspans = matches.map { $0..<($0 + 1) }
-        return (firstStart..<lastEnd, subspans)
+        return nil
     }
 
     static func damerauLevenshtein(_ a: [Character], _ b: [Character], k: Int) -> Int? {

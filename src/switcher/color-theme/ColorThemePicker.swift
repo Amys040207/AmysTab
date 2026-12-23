@@ -25,10 +25,14 @@ class ColorThemePicker: NSStackView {
         refresh()
     }
 
-    private func refresh() {
+    func refresh() {
         let selected = Preferences.colorTheme
         name.stringValue = selected.localizedString
-        zip(ColorThemePreference.allCases, swatches).forEach { $1.state = $0 == selected ? .on : .off }
+        for (theme, swatch) in zip(ColorThemePreference.allCases, swatches) {
+            swatch.state = theme == selected ? .on : .off
+            swatch.toolTip = theme.localizedString
+            swatch.setAccessibilityLabel(theme.localizedString)
+        }
     }
 }
 

@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "حجم تلقائي — معاينات أكبر مع عدد قليل من النوافذ، وأكثر مرة واحدة مع الكثير منها";
 "Auto-install updates periodically" = "تثبيت التحديثات تلقائيًا بشكل دوري";
 "Automatic activation failed" = "فشل التفعيل التلقائي";
+"Both" = "كلاهما";
 "Breakfast" = "فطور";
 "Brief description of the bug" = "وصف موجز للخلل";
 "Brief description of the change" = "وصف موجز للتغيير";
@@ -195,6 +196,7 @@
 "One-time purchase" = "شراء لمرة واحدة";
 "Only 1 shortcut" = "1 اختصار فقط";
 "Only on different screen" = "فقط على شاشة مختلفة";
+"Open the window list with" = "فتح قائمة النوافذ باستخدام";
 "Open Trackpad Settings…" = "فتح إعدادات لوحة التعقب…";
 "Order windows by" = "ترتيب النوافذ حسب";
 "Ordering & Grouping" = "الترتيب والتجميع";
@@ -379,8 +381,6 @@
 "Pastel" = "باستيل";
 "Midnight" = "منتصف الليل";
 "Flowing pastel" = "باستيل متدفق";
-"Show the puppy" = "إظهار الجرو";
-
 "Group" = "تجميع";
 
 "Click here to keep this open" = "انقر هنا لإبقاء هذه اللوحة مفتوحة";
@@ -414,6 +414,12 @@
 "Show in Finder" = "إظهار في Finder";
 
 "Nothing found" = "لم يُعثر على شيء";
+
+"Kind" = "النوع";
+
+"Modified" = "تاريخ التعديل";
+
+"Where" = "الموقع";
 
 "Deep search" = "بحث عميق";
 

@@ -256,7 +256,7 @@ class TrackpadEvents {
                !session.forceDoNothingOnRelease,
                Preferences.effectiveShortcutStyle(session.shortcutIndex) == .focusOnRelease {
                 DispatchQueue.main.async {
-                    App.focusTarget()
+                    App.focusTargetOnRelease()
                 }
             }
             return

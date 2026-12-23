@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "自動サイズ — ウインドウが少ないと大きく、多いとまとめて表示";
 "Auto-install updates periodically" = "アップデートを定期的に自動インストール";
 "Automatic activation failed" = "自動アクティベーションに失敗しました";
+"Both" = "両方";
 "Breakfast" = "朝食";
 "Brief description of the bug" = "バグの簡単な説明";
 "Brief description of the change" = "変更の簡単な説明";
@@ -195,6 +196,7 @@
 "One-time purchase" = "買い切り";
 "Only 1 shortcut" = "ショートカットは1個のみ";
 "Only on different screen" = "別の画面のときのみ";
+"Open the window list with" = "ウインドウ一覧を開くキー";
 "Open Trackpad Settings…" = "トラックパッド設定を開く…";
 "Order windows by" = "ウインドウの並び順";
 "Ordering & Grouping" = "並び順とグループ化";
@@ -379,8 +381,6 @@
 "Pastel" = "パステル";
 "Midnight" = "ミッドナイト";
 "Flowing pastel" = "移ろうパステル";
-"Show the puppy" = "子犬を表示";
-
 "Group" = "グループ化";
 
 "Click here to keep this open" = "ここをクリックすると開いたままになります";
@@ -414,6 +414,12 @@
 "Show in Finder" = "Finderに表示";
 
 "Nothing found" = "見つかりませんでした";
+
+"Kind" = "種類";
+
+"Modified" = "変更日";
+
+"Where" = "場所";
 
 "Deep search" = "詳細検索";
 

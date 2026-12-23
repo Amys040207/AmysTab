@@ -369,7 +369,11 @@ class AppearanceTab: NSObject {
     static let labelSize = NSLocalizedString("Size", comment: "")
     static let labelTheme = NSLocalizedString("Theme", comment: "")
     static let labelColors = NSLocalizedString("Colors", comment: "")
-    static let labelPuppy = NSLocalizedString("Show the puppy", comment: "")
+    static let labelPuppy = Wardrobe.shared.text("showAny")
+    private static weak var colorThemePicker: ColorThemePicker?
+
+    static func petChanged() { colorThemePicker?.refresh() }
+
     static let labelShortcutStyle = NSLocalizedString("After keys are released", comment: "")
     static let labelPreviewSelectedWindow = NSLocalizedString("Preview selected window", comment: "")
 
@@ -481,7 +485,9 @@ class AppearanceTab: NSObject {
                 ControlsTab.syncOverrideControlsToGlobal()
                 refreshAllOverrideInfoLabels()
             }), makeOverrideIcon("appearanceThemeOverride")])
-        table.addRow(leftText: AppearanceTab.labelColors, rightViews: [ColorThemePicker()])
+        let colors = ColorThemePicker()
+        colorThemePicker = colors
+        table.addRow(leftText: AppearanceTab.labelColors, rightViews: [colors])
         table.addRow(leftText: AppearanceTab.labelPuppy, rightViews: LabelAndControl.makeSwitch("puppyShown", extraAction: { _ in SettingsWindow.shared?.puppy.refreshVisibility() }))
         table.addNewTable()
         addAfterKeysReleasedRow(table)

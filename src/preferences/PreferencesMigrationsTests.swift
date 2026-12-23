@@ -277,6 +277,19 @@ final class PreferencesMigrationsTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: "shortcutCount"), "3")
     }
 
+    func testExistingInstallsKeepOptionTab() {
+        PreferencesMigrations.updateToNewPreferences("11.13.2")
+        XCTAssertEqual(storage("holdShortcut"), Preferences.shortcutStorage(Shortcut(keyEquivalent: "⌥"), "⌥"))
+    }
+
+    func testChosenKeysAndNewInstallsAreLeftAlone() {
+        PreferencesMigrations.updateToNewPreferences("11.14.0")
+        XCTAssertNil(defaults.object(forKey: "holdShortcut"))
+        defaults.set(Preferences.shortcutStorage(Shortcut(keyEquivalent: "⌃"), "⌃"), forKey: "holdShortcut")
+        PreferencesMigrations.updateToNewPreferences("11.13.2")
+        XCTAssertEqual(storage("holdShortcut"), Preferences.shortcutStorage(Shortcut(keyEquivalent: "⌃"), "⌃"))
+    }
+
     // MARK: - O. Shortcuts: key-equivalent strings -> archived storage
 
     func testShortcutKeyEquivalentsBecomeArchivedStorage() {

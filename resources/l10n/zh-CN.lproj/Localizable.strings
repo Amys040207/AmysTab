@@ -62,6 +62,7 @@
 "Auto Size — larger previews with few windows, more at once with many" = "自动大小 — 窗口较少时预览更大,窗口较多时一次显示更多";
 "Auto-install updates periodically" = "定期自动安装更新";
 "Automatic activation failed" = "自动激活失败";
+"Both" = "两者皆可";
 "Breakfast" = "早餐";
 "Brief description of the bug" = "简要描述错误";
 "Brief description of the change" = "简要描述改动";
@@ -195,6 +196,7 @@
 "One-time purchase" = "一次购买";
 "Only 1 shortcut" = "仅 1 个快捷键";
 "Only on different screen" = "仅在不同屏幕上";
+"Open the window list with" = "打开窗口列表的按键";
 "Open Trackpad Settings…" = "打开触控板设置…";
 "Order windows by" = "窗口排序方式";
 "Ordering & Grouping" = "排序与分组";
@@ -379,8 +381,6 @@
 "Pastel" = "粉彩";
 "Midnight" = "午夜";
 "Flowing pastel" = "流动粉彩";
-"Show the puppy" = "显示小狗";
-
 "Group" = "分组";
 
 "Click here to keep this open" = "点按此处可保持打开";
@@ -414,6 +414,12 @@
 "Show in Finder" = "在访达中显示";
 
 "Nothing found" = "未找到任何内容";
+
+"Kind" = "种类";
+
+"Modified" = "修改时间";
+
+"Where" = "位置";
 
 "Deep search" = "深度搜索";
 

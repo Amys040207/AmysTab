@@ -205,6 +205,9 @@
 /* No comment provided by engineer. */
 "Automatic activation failed" = "Automatic activation failed";
 
+/* Both ⌥ Tab and ⌘ Tab */
+"Both" = "Both";
+
 /* Illustration: window.breakfast */
 "Breakfast" = "Breakfast";
 
@@ -536,6 +539,9 @@
 /* Hint in the switcher, once it stays open */
 "Kept open. Click a window to go to it." = "Kept open. Click a window to go to it.";
 
+/* What sort of file it is, before e.g. PDF document */
+"Kind" = "Kind";
+
 /* No comment provided by engineer. */
 "Language" = "Language";
 
@@ -599,6 +605,9 @@
 /* No comment provided by engineer. */
 "Miscellaneous" = "Miscellaneous";
 
+/* Before the date a file was last changed */
+"Modified" = "Modified";
+
 /* LetsMove replacement alert */
 "Move to Applications Folder" = "Move to Applications Folder";
 
@@ -661,6 +670,9 @@
 
 /* Opens the selected file */
 "Open" = "Open";
+
+/* Followed by a choice of keys */
+"Open the window list with" = "Open the window list with";
 
 /* No comment provided by engineer. */
 "Open Trackpad Settings…" = "Open Trackpad Settings…";
@@ -912,9 +924,6 @@
 "Show single window for all tabs" = "Show single window for all tabs";
 
 /* No comment provided by engineer. */
-"Show the puppy" = "Show the puppy";
-
-/* No comment provided by engineer. */
 "Show the search hint" = "Show the search hint";
 
 /* No comment provided by engineer. */
@@ -1129,6 +1138,9 @@
 
 /* No comment provided by engineer. */
 "When no open window" = "When no open window";
+
+/* Before the folder a file is in */
+"Where" = "Where";
 
 /* No comment provided by engineer. */
 "Window is fullscreen" = "Window is fullscreen";

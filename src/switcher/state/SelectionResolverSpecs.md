@@ -52,6 +52,10 @@ window, releases the shortcut before repaint, and checks the window macOS actual
    tab); then the next drawn window, then the previous ones. Closing the frontmost window `[A1, A2, B]` makes
    the app focus A2, before or after the removal lands: focus first used to end on B, removal first on A2.
    Deciding from the list at the press ends on A2 either way. Any selection move by the user drops it.
+   Releasing the shortcut right after hiding or minimizing a window closes the switcher and focuses nothing: focusing
+   would bring back what was just put away, or the neighbor (`SwitcherSession.hasPutAway`). An app hidden this way
+   leaves the list until the switcher opens again (`hiddenHere`). A click, Return, or a
+   selection move still focuses.
 7. **Target gone** otherwise → adapt to the closest visible window.
 
 `selectedTarget` means two different things, split by `userPickedSelection`: while the user hasn't moved the

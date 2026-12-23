@@ -713,4 +713,13 @@ final class SelectionResolverTests: XCTestCase {
         XCTAssertEqual(SelectionResolver.reanchorHover(target: "b", in: ["a", "b", "c"]), 1)
     }
 
+    func testAnAppHiddenFromTheSwitcherLeavesTheListUntilShownAgain() {
+        let session = SwitcherSession()
+        session.willHideOrShow(7, isHiding: true)
+        XCTAssertTrue(session.hasPutAway)
+        XCTAssertEqual(session.hiddenHere, [7])
+        session.willHideOrShow(7, isHiding: false)
+        XCTAssertFalse(session.hasPutAway)
+        XCTAssertEqual(session.hiddenHere, [])
+    }
 }

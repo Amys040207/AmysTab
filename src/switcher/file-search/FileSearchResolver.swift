@@ -41,6 +41,38 @@ enum FileSearchResolver {
     /// `name` is folded already
     static func matches(_ name: String, _ foldedWords: [String]) -> Bool { !foldedWords.isEmpty && foldedWords.allSatisfy { name.contains($0) } }
 
+    /// Whether each word starts a word of the name, "lab" in "FaceLab.swift" included. From four letters on it may also be
+    /// inside one, but never inside a code like "0c9c619aa2eb5ae1686", where anything is found by accident.
+    static func isMeant(_ name: String, _ foldedWords: [String]) -> Bool {
+        let letters = Array(name), whole = Array(fold(name))
+        let folded = whole.count == letters.count ? whole : letters.map { fold(String($0)).first ?? $0 }
+        let isPart = letters.map { $0.isLetter || $0.isNumber }
+        var starts = [Bool](repeating: true, count: letters.count), isCode = [Bool](repeating: false, count: letters.count)
+        var first = 0
+        while first < letters.count {
+            guard isPart[first] else { first += 1; continue }
+            let end = isPart[first...].firstIndex(of: false) ?? letters.count
+            let token = first..<end
+            let changes = token.dropFirst().filter { letters[$0].isNumber != letters[$0 - 1].isNumber }.count
+            for at in token {
+                isCode[at] = changes >= 4
+                let before = at > first ? letters[at - 1] : nil, after = at + 1 < end ? letters[at + 1] : nil
+                starts[at] = before.map { before in
+                    changes < 4 && (letters[at].isNumber != before.isNumber
+                        || letters[at].isUppercase && (before.isLowercase || before.isUppercase && after?.isLowercase == true))
+                } ?? true
+            }
+            first = end
+        }
+        return foldedWords.allSatisfy { word in
+            let word = Array(word)
+            guard !word.isEmpty, word.count <= folded.count else { return false }
+            return (0...(folded.count - word.count)).contains { at in
+                (starts[at] || word.count >= 4 && !isCode[at]) && folded[at..<(at + word.count)].elementsEqual(word)
+            }
+        }
+    }
+
     static func fold(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil).replacingOccurrences(of: "đ", with: "d")
     }
@@ -86,6 +118,8 @@ enum FileSearchResolver {
 
     static func shortFolder(_ path: String, home: String) -> String {
         let folder = (path as NSString).deletingLastPathComponent
+        // where macOS really keeps Safari
+        if folder.hasSuffix("/App/System/Applications") { return "/Applications" }
         return folder == home ? "~" : folder.hasPrefix(home + "/") ? "~" + folder.dropFirst(home.count) : folder
     }
 }

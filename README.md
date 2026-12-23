@@ -15,7 +15,10 @@
 
 <img src="docs/images/search.svg" width="100%" alt="Mở bảng, bấm ô tìm kiếm rồi gõ. Cửa sổ đang mở và app, file, ảnh trong máy hiện thành hai nhóm, bấm vào là mở"/>
 
-Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra, có xem trước.
+Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra.
+
+- **Ra đúng thứ cần:** gõ `abc` thì ra `abc.vim`, không lẫn những file có tên dài ngoằng tình cờ chứa mấy chữ đó.
+- **Xem trước ngay trong bảng:** ảnh thì hiện ảnh, file chữ và code thì hiện mấy dòng đầu, kèm loại file, dung lượng, ngày sửa, chỗ lưu.
 
 ### ✨ Tìm sâu: quên tên file vẫn tìm ra
 
@@ -65,9 +68,27 @@ Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn 
 
 Kéo hẳn **ra ngoài bảng** rồi thả thì cửa sổ đó đóng lại. Đổi ý thì kéo vào trong, hoặc bấm **Esc**.
 
-## 🐶 Hai bé cún biết buồn vui
+## 🐶 Hai bé biết buồn vui
 
 <img src="docs/images/moods.svg" width="100%" alt="Tám biểu cảm của cún"/>
+
+- Bảng cao sát mép màn hình thì hai bé tự nhảy sang đứng **hai bên bảng**.
+- Cửa sổ nào cả ngày không đụng tới, bé hỏi bạn có muốn **đóng bớt** không. Bạn bấm thì mới đóng. Không thích thì tắt trong Cài đặt.
+
+## 👗 Tủ đồ cho hai bé
+
+<img src="docs/images/wardrobe.svg" width="100%" alt="Cún và mèo mặc đồ dâu tây, dưa hấu, khủng long, phù thuỷ, quả bơ, ong, Noel, áo bà ba nón lá, mỗi bé có tên trên đầu"/>
+
+Vào **Cài đặt > Bé cưng** để mặc đồ cho từng bé:
+
+| | |
+|:--|:--|
+| 🐱 **Cún hoặc mèo** | Đổi qua lại lúc nào cũng được |
+| 🍓 **Hơn 170 món** | Mũ, kính, áo, đồ chơi, màu lông, có sẵn 36 bộ mặc một chạm |
+| 🏷️ **Đặt tên** | Mỗi bé một tên, hiện nhỏ trên đầu |
+| 👒 **Icon cũng mặc đồ** | Icon trên thanh menu (Mac) hoặc cạnh đồng hồ (Windows) mặc giống bé bạn chọn |
+| 🎁 **Món đặc biệt** | Cún mở thêm món mới theo số ngày ở bên bạn, mèo thì mở sẵn hết |
+| 🎄 **Ngày lễ** | Tết, Trung thu, Noel hai bé tự thay đồ |
 
 ## 🎨 Đổi màu theo ý bạn
 
@@ -88,7 +109,9 @@ Kéo hẳn **ra ngoài bảng** rồi thả thì cửa sổ đó đóng lại. �
 2. Mở app. Nếu máy chặn, vào **Cài đặt > Quyền riêng tư & Bảo mật**, bấm **Vẫn mở**.
 3. Bật quyền **Trợ năng** và **Ghi màn hình** cho AmysTab, rồi mở lại app.
 
-<img src="docs/images/keys.svg" width="100%" alt="Giữ Option và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, W đóng, M thu nhỏ, S toàn màn hình, H ẩn, Q thoát"/>
+<img src="docs/images/keys.svg" width="100%" alt="Giữ Command và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, W đóng, M thu nhỏ, S toàn màn hình, H ẩn, Q thoát"/>
+
+Thích phím khác thì vào **Cài đặt > Điều khiển**, chọn **⌥ Tab**, **⌘ Tab** hoặc **Cả hai**. App đã ẩn bằng **H** nằm ở cuối bảng, không tự hiện lại.
 
 <a name="windows"></a>
 
