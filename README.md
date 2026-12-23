@@ -1,26 +1,27 @@
 <div align="center">
 
+<img src="docs/images/ask.svg" width="100%" alt="Bạn dùng hệ điều hành gì?"/>
+
+<a href="#mac"><img src="docs/images/pick-mac.svg" width="49%" alt="Tôi dùng macOS"/></a>
+<a href="#windows"><img src="docs/images/pick-windows.svg" width="49%" alt="Tôi dùng Windows"/></a>
+
+<br/><br/>
+
 <img src="docs/images/hero.svg" width="100%" alt="AmysTab: bảng chuyển cửa sổ có hai bé cún"/>
 
-<br/>
-
-[![Tải về](https://img.shields.io/badge/Tải_về-8B7CF8?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Amys040207/AmysTab/releases/latest)
-![macOS 12 trở lên](https://img.shields.io/badge/macOS-12_trở_lên-FFB3CF?style=for-the-badge)
-![Miễn phí](https://img.shields.io/badge/Miễn_phí-9ADBC5?style=for-the-badge)
-
 </div>
-
-## ⌨️ Cách dùng
-
-<img src="docs/images/keys.svg" width="100%" alt="Giữ Option và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, W đóng, M thu nhỏ, S toàn màn hình, H ẩn, Q thoát"/>
-
-Thích dùng chuột thì bấm thẳng vào cửa sổ, hoặc bấm ô tìm kiếm rồi gõ tên.
 
 ## 🪟 Chia đôi màn hình thì gom thành một nhóm
 
 <img src="docs/images/split.svg" width="100%" alt="Rê chuột vào ô nhóm để chọn từng cửa sổ, hoặc bấm ô nhóm để mở lại cả hai"/>
 
 Chia 3, chia 4 cũng được.
+
+## 🧩 Hoặc để app xếp giúp
+
+<img src="docs/images/group.svg" width="100%" alt="Bấm nút Nhóm cạnh ô tìm kiếm, chọn kiểu rồi bấm từng cửa sổ, đủ số là các cửa sổ tự xếp cạnh nhau thành một nhóm"/>
+
+Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** để thôi.
 
 ## 🐶 Hai bé cún biết buồn vui
 
@@ -35,11 +36,35 @@ Chia 3, chia 4 cũng được.
 | 🌈 **5 bộ màu** | Mặc định, tím cún, pastel, nửa đêm, pastel tự đổi màu |
 | 🖼️ **3 kiểu hiển thị** | Hình thu nhỏ, biểu tượng, tiêu đề |
 
-## 📦 Cài đặt
+<a name="mac"></a>
 
-1. Tải file `.dmg` ở [**trang tải về**](https://github.com/Amys040207/AmysTab/releases/latest), mở ra rồi kéo **AmysTab** vào thư mục **Ứng dụng**.
+## 💜 Máy Mac
+
+[![Tải cho Mac](https://img.shields.io/badge/Tải_cho_Mac-8B7CF8?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Mac.dmg)
+![macOS 12 trở lên](https://img.shields.io/badge/macOS-12_trở_lên-FFB3CF?style=for-the-badge)
+
+1. Mở file `.dmg` vừa tải, kéo **AmysTab** vào thư mục **Ứng dụng**.
 2. Mở app. Nếu máy chặn, vào **Cài đặt > Quyền riêng tư & Bảo mật**, bấm **Vẫn mở**.
 3. Bật quyền **Trợ năng** và **Ghi màn hình** cho AmysTab, rồi mở lại app.
+
+<img src="docs/images/keys.svg" width="100%" alt="Giữ Option và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, W đóng, M thu nhỏ, S toàn màn hình, H ẩn, Q thoát"/>
+
+<a name="windows"></a>
+
+## 💙 Máy Windows
+
+[![Tải cho Windows](https://img.shields.io/badge/Tải_cho_Windows-4AA3F0?style=for-the-badge&logo=&logoColor=white)](https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Windows.exe)
+![Windows 10 và 11](https://img.shields.io/badge/Windows-10_và_11-9ADBC5?style=for-the-badge)
+
+1. Mở file `.exe` vừa tải, app tự cài và tự chạy cùng Windows.
+2. Nếu Windows hiện bảng xanh, bấm **Thông tin thêm** (More info) rồi **Vẫn chạy** (Run anyway).
+3. Xong! **Alt + Tab** giờ mở AmysTab thay cho bảng có sẵn của Windows.
+
+<img src="docs/images/keys-windows.svg" width="100%" alt="Giữ Alt và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, G nhóm, W đóng, M thu nhỏ, S phóng to, Q thoát"/>
+
+Phím nào cũng đổi được: bấm hình cún cạnh đồng hồ, vào **Phím tắt**.
+
+Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Alt + Tab của Windows trở lại như cũ. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
 
 <details>
 <summary><b>🛠️ Tự build từ mã nguồn</b></summary>
