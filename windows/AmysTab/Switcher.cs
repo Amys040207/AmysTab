@@ -264,12 +264,12 @@ namespace AmysTab
 
         private GridLayout LayOut(double maxWidth, double maxHeight)
         {
-            var step = settings.Size == TileSize.Small ? 0 : settings.Size == TileSize.Medium ? 1 : 2;
+            var step = GridLayout.Step(settings.Size == TileSize.Auto ? (int?)null : (int)settings.Size, items.Count);
             switch (settings.Style)
             {
-                case TileStyle.Icons: return GridLayout.Fit(items.Select(i => 1.15).ToList(), maxWidth, maxHeight, new[] { 60, 80, 100 }[step]);
-                case TileStyle.Titles: return GridLayout.List(items.Count, Math.Min(maxWidth, new[] { 460, 560, 660 }[step]), maxHeight, new[] { 38, 46, 54 }[step]);
-                default: return GridLayout.Fit(items.Select(i => i.Frame.Height > 0 && !i.Main.IsMinimized ? i.Frame.Width / i.Frame.Height : 1.5).ToList(), maxWidth, maxHeight, new[] { 120, 160, 200 }[step]);
+                case TileStyle.Icons: return GridLayout.Fit(items.Select(i => 1.15).ToList(), maxWidth, maxHeight, new[] { 52, 80, 116 }[step]);
+                case TileStyle.Titles: return GridLayout.List(items.Count, Math.Min(maxWidth, new[] { 420, 560, 700 }[step]), maxHeight, new[] { 34, 46, 60 }[step]);
+                default: return GridLayout.Fit(items.Select(i => i.Frame.Height > 0 && !i.Main.IsMinimized ? i.Frame.Width / i.Frame.Height : 1.5).ToList(), maxWidth, maxHeight, new[] { 100, 150, 220 }[step]);
             }
         }
 

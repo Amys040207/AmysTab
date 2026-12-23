@@ -13,7 +13,7 @@ namespace AmysTab
 {
     internal sealed class Theme
     {
-        private const double FlowSeconds = 15;
+        private const double FlowSeconds = 15, DarkPastel = 0.26;
         private static readonly Color[] flowTints = { Rgb(0xFFD0E2), Rgb(0xE2D4FF), Rgb(0xC9E0FF), Rgb(0xC8F2E0), Rgb(0xFFE3C4) };
         private static readonly Color[] flowAccents = { Rgb(0xEE6FA0), Rgb(0x8B7CF8), Rgb(0x4F97EE), Rgb(0x35B58A), Rgb(0xF0935A) };
         public readonly bool IsDark;
@@ -24,17 +24,18 @@ namespace AmysTab
 
         public Theme(Colors colors, Appearance appearance)
         {
-            IsDark = appearance == Appearance.Dark || appearance == Appearance.System && SystemIsDark;
+            // pastels look best light and midnight dark, unless the user says otherwise
+            IsDark = appearance == Appearance.Dark || appearance == Appearance.System && (colors == Colors.Midnight || SystemIsDark && colors != Colors.Pastel && colors != Colors.Flowing);
             Color tintTop = Rgb(0), tintBottom = Rgb(0);
             var share = 0.0;
             Accent = Rgb(0x2F80ED);
             switch (colors)
             {
-                case Colors.Puppy: Accent = Rgb(0x7A6BF5); tintTop = Rgb(0x9C8CFF); tintBottom = Rgb(0xFF93AE); share = 0.32; break;
-                case Colors.Pastel: IsDark = false; Accent = Rgb(0xF27BA5); tintTop = Rgb(0xFFD6E7); tintBottom = Rgb(0xCDE9FF); share = 0.8; break;
-                case Colors.Midnight: IsDark = true; Accent = Rgb(0x6EA8FF); tintTop = Rgb(0x0A1030); tintBottom = Rgb(0x1D1444); share = 0.8; break;
+                case Colors.Puppy: Accent = Rgb(IsDark ? 0x9A8CFF : 0x7A6BF5); tintTop = Rgb(0x9C8CFF); tintBottom = Rgb(0xFF93AE); share = 0.32; break;
+                case Colors.Pastel: Accent = Rgb(0xF27BA5); tintTop = Rgb(0xFFD6E7); tintBottom = Rgb(0xCDE9FF); share = IsDark ? DarkPastel : 0.8; break;
+                case Colors.Midnight: Accent = Rgb(IsDark ? 0x6EA8FF : 0x3D6FD6); tintTop = Rgb(IsDark ? 0x0A1030 : 0xC3D3FA); tintBottom = Rgb(IsDark ? 0x1D1444 : 0xD9CDF7); share = 0.8; break;
                 case Colors.Flowing:
-                    IsDark = false; flows = true;
+                    flows = true;
                     var position = Elapsed / FlowSeconds * flowTints.Length;
                     int from = (int)position % flowTints.Length;
                     Accent = Mix(flowAccents[from], flowAccents[(from + 1) % flowAccents.Length], position - Math.Floor(position));
@@ -54,15 +55,16 @@ namespace AmysTab
         /// <summary>The flowing pastel carries on from the clock, so it doesn't start over each time.</summary>
         public Brush Background()
         {
+            Color Tint(int index) => IsDark ? Mix(Rgb(0x26242E), flowTints[index % flowTints.Length], DarkPastel) : flowTints[index % flowTints.Length];
             var brush = new LinearGradientBrush(top, bottom, new Point(0, 0), new Point(1, 1));
             if (!flows) { brush.Freeze(); return brush; }
             for (var stop = 0; stop < 2; stop++)
             {
-                brush.GradientStops[stop].Color = flowTints[stop * 2];
+                brush.GradientStops[stop].Color = Tint(stop * 2);
                 if (!SystemParameters.ClientAreaAnimation) continue;
                 var animation = new ColorAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(FlowSeconds), RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromSeconds(-Elapsed) };
                 for (var i = 0; i <= flowTints.Length; i++)
-                    animation.KeyFrames.Add(new LinearColorKeyFrame(flowTints[(i + stop * 2) % flowTints.Length], KeyTime.FromPercent(i / (double)flowTints.Length)));
+                    animation.KeyFrames.Add(new LinearColorKeyFrame(Tint(i + stop * 2), KeyTime.FromPercent(i / (double)flowTints.Length)));
                 Timeline.SetDesiredFrameRate(animation, 20);
                 brush.GradientStops[stop].BeginAnimation(GradientStop.ColorProperty, animation);
             }

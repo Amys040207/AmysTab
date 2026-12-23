@@ -142,14 +142,18 @@ namespace AmysTab
         {
             Heading("Giao diện", "Chọn kiểu và màu bạn thích.");
             var styles = new Grid();
+            var theme = new Theme(settings.Colors, settings.Appearance);
+            var scale = new[] { 0.78, 1, 1.22, 1 }[(int)settings.Size];
             var names = new[] { "Hình thu nhỏ", "Biểu tượng ứng dụng", "Tiêu đề" };
             for (var i = 0; i < 3; i++)
             {
                 var style = (TileStyle)i;
                 styles.ColumnDefinitions.Add(new ColumnDefinition());
-                var picture = Ui.Round(12, new LinearGradientBrush(Theme.Rgb(0xFFDCE8), Theme.Rgb(0xD5E6FF), 60), settings.Style == style ? accent : line, 3);
+                var picture = Ui.Round(12, theme.Background(), settings.Style == style ? accent : line, 3);
                 picture.Height = 116;
-                picture.Child = StylePicture(style);
+                picture.Child = StylePicture(style, theme);
+                picture.Child.RenderTransformOrigin = new Point(0.5, 0.5);
+                picture.Child.RenderTransform = new ScaleTransform(scale, scale);
                 var cell = new StackPanel { Margin = new Thickness(6), Cursor = Cursors.Hand, Background = Brushes.Transparent, Children = { picture, new TextBlock { Text = names[i], FontSize = 13.5, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 7, 0, 0), FontWeight = settings.Style == style ? FontWeights.SemiBold : FontWeights.Normal } } };
                 cell.MouseLeftButtonDown += (s, e) => Change(() => settings.Style = style);
                 Grid.SetColumn(cell, i);
@@ -170,9 +174,9 @@ namespace AmysTab
             Card(Row("Xem trước cửa sổ đang chọn", Toggle(settings.Preview, on => settings.Preview = on)), Row("Gom cửa sổ chia đôi thành nhóm", Toggle(settings.Groups, on => settings.Groups = on)));
         }
 
-        private static UIElement StylePicture(TileStyle style)
+        private static UIElement StylePicture(TileStyle style, Theme theme)
         {
-            var panel = Ui.Round(9, Theme.Solid(Theme.Fade(System.Windows.Media.Colors.White, 0.82)));
+            var panel = Ui.Round(9, Theme.Solid(Theme.Fade(System.Windows.Media.Colors.White, theme.IsDark ? 0.14 : 0.6)));
             panel.VerticalAlignment = VerticalAlignment.Center;
             panel.HorizontalAlignment = HorizontalAlignment.Center;
             panel.Padding = new Thickness(7);
@@ -182,12 +186,12 @@ namespace AmysTab
             {
                 if (style == TileStyle.Thumbnails && i == 2) break;
                 var on = i == 1;
-                var cell = Ui.Round(7, on ? Theme.Solid(Theme.Fade(purple, 0.2)) : null, on ? accent : null, on ? 1.5 : 0);
+                var cell = Ui.Round(7, on ? Theme.Solid(Theme.Fade(theme.Accent, 0.3)) : null, on ? Theme.Solid(theme.Accent) : null, on ? 1.5 : 0);
                 cell.Padding = new Thickness(on ? 4 : 5.5);
                 var tint = Theme.Solid(Theme.Rgb(tints[i]));
                 if (style == TileStyle.Thumbnails) cell.Child = new Border { Width = 62, Height = 48, CornerRadius = new CornerRadius(4), Background = Brushes.White, Child = new StackPanel { Children = { new Border { Height = 9, Background = tint, CornerRadius = new CornerRadius(4, 4, 0, 0) }, new Border { Height = 5, Margin = new Thickness(6, 7, 14, 0), Background = tint, CornerRadius = new CornerRadius(2) }, new Border { Height = 5, Margin = new Thickness(6, 5, 26, 0), Background = tint, CornerRadius = new CornerRadius(2) } } } };
                 else if (style == TileStyle.Icons) cell.Child = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(9), Background = tint, BorderBrush = Brushes.White, BorderThickness = new Thickness(2) };
-                else cell.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(4), Background = tint }, new Border { Width = 82, Height = 6, CornerRadius = new CornerRadius(3), Background = Theme.Solid(Theme.Fade(ink, 0.25)), Margin = new Thickness(7, 0, 0, 0) } } };
+                else cell.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(4), Background = tint }, new Border { Width = 82, Height = 6, CornerRadius = new CornerRadius(3), Background = theme.SecondaryText, Opacity = 0.5, Margin = new Thickness(7, 0, 0, 0) } } };
                 inside.Children.Add(cell);
             }
             panel.Child = inside;

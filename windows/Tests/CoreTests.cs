@@ -185,6 +185,15 @@ public class SplitGroupTests
 public class LayoutTests
 {
     [Fact]
+    public void EverySizeLooksDifferent()
+    {
+        var aspects = Enumerable.Repeat(1.5, 6).ToList();
+        var heights = new[] { 0, 1, 2 }.Select(step => GridLayout.Fit(aspects, 1500, 800, new[] { 100, 150, 220 }[GridLayout.Step(step, 6)]).PictureHeight).ToList();
+        Assert.Equal(3, heights.Distinct().Count());
+        Assert.Equal(new[] { 2, 1, 0 }, new[] { 3, 8, 20 }.Select(windows => GridLayout.Step(null, windows)));
+    }
+
+    [Fact]
     public void TilesNeverOverlapAndAlwaysFit()
     {
         foreach (var count in new[] { 1, 2, 7, 20, 45 })

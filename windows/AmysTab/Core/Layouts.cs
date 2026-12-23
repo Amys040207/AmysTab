@@ -15,6 +15,9 @@ namespace AmysTab.Core
         public double Height { get; private set; }
         public double PictureHeight { get; private set; }
 
+        /// <summary>Small, medium or large: what the user chose, or else what suits the number of windows.</summary>
+        public static int Step(int? chosen, int windows) => chosen ?? (windows <= 4 ? 2 : windows <= 10 ? 1 : 0);
+
         public static GridLayout Fit(IReadOnlyList<double> aspects, double maxWidth, double maxHeight, double largest)
         {
             GridLayout? layout = null;

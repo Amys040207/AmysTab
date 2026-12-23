@@ -65,6 +65,25 @@ Check 'it starts with Windows' ((Get-ItemProperty $run).AmysTab -like "*$install
 Check 'it is in the Start menu and among the installed apps' ((Test-Path $link) -and (Test-Path $listed)) ''
 Shot '01-settings'
 Check 'settings open on the first start' ([W]::Of($app.Id, $null) -ne $null) ''
+# every control of the settings window, by mouse: each click must reach the settings file
+$file = "$env:APPDATA\AmysTab\settings.txt"
+$s = [W]::Of($app.Id, 'AmysTab')
+function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
+function Press($x, $y, $line) { At $x $y; $now = if (Test-Path $file) { @(Get-Content $file) } else { @() }; Check "click sets $line" ($now -contains $line) ($now -join ' ') }
+$keysTab = 142; $lookTab = 101
+At 760 172; Down 0xA2; Tap 0x20; Up 0xA2; Start-Sleep -Milliseconds 400
+Check 'a key can be recorded' ((Test-Path $file) -and (@(Get-Content $file) -contains 'key.Open=2:32')) ''
+At 760 172; Down $alt; Tap $tab; Up $alt; Start-Sleep -Milliseconds 400
+Check 'and Alt+Tab recorded back' (@(Get-Content $file) -contains 'key.Open=4:9') ''
+Shot '01b-keys'
+At 70 127; Start-Sleep -Milliseconds 300; Shot '01c-look'
+Press 545 184 'style=Icons'; Press 741 184 'style=Titles'; Press 351 184 'style=Thumbnails'
+Press 626 298 'size=Small'; Press 680 298 'size=Medium'; Press 732 298 'size=Large'; Shot '01d-large'; Press 798 298 'size=Auto'
+Press 710 417 'colors=Puppy'; Press 672 417 'colors=Standard'; Press 784 417 'colors=Midnight'; Press 747 417 'colors=Pastel'; Press 820 417 'colors=Flowing'
+Press 672 369 'appearance=Light'; Press 724 369 'appearance=Dark'; Shot '01e-dark'; Press 793 369 'appearance=System'
+Press 815 467 'puppies=0'; Press 815 467 'puppies=1'
+Press 815 536 'preview=0'; Press 815 536 'preview=1'
+Press 815 585 'groups=0'; Press 815 585 'groups=1'
 $settings = Get-Process -Id $app.Id
 [void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
 
@@ -106,11 +125,12 @@ Tap $esc; Start-Sleep -Milliseconds 400
 Check 'Esc twice closes it' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
 
 # other looks and other keys, set the way the settings window saves them
-$file = "$env:APPDATA\AmysTab\settings.txt"
 New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
 $looks = @(
   @('12-icons', @('style=Icons', 'colors=Midnight')),
   @('13-titles', @('style=Titles', 'colors=Pastel')),
+  @('14a-flowing-dark-small', @('colors=Flowing', 'appearance=Dark', 'size=Small')),
+  @('14b-midnight-light-large', @('colors=Midnight', 'appearance=Light', 'size=Large')),
   @('14-dark', @('style=Thumbnails', 'colors=Puppy', 'appearance=Dark', 'puppies=0')))
 foreach ($look in $looks) {
   Check "still running before $($look[0])" (-not $app.HasExited) ''
