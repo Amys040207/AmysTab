@@ -20,7 +20,8 @@ class LicenseManager {
             clock: SystemClock(),
             keychain: keychain,
             api: RemoteLicenseClient(baseUrl: Endpoints.licenseApiBaseUrl, keychain: keychain),
-            defaults: UserDefaults(suiteName: defaultsSuiteName)!
+            defaults: UserDefaults(suiteName: defaultsSuiteName)!,
+            personalBuild: true
         )
     }()
 
@@ -41,6 +42,9 @@ class LicenseManager {
     let keychain: Keychain
     let api: LicenseAPI
     let defaults: UserDefaults
+    /// This fork is a personal build: every feature is available, no trial runs, and the licence server
+    /// is never contacted. Tests leave it off to keep covering the upstream licensing logic.
+    let personalBuild: Bool
 
     /// Called whenever `state` changes (including the initial `initialize()` assignment).
     /// Production wires this up in App.swift to refresh Menubar, sync Sparkle cookie, and notify ProTransitionManager.
@@ -137,11 +141,12 @@ class LicenseManager {
         return clock.now >= trialEndDate
     }
 
-    init(clock: Clock, keychain: Keychain, api: LicenseAPI, defaults: UserDefaults) {
+    init(clock: Clock, keychain: Keychain, api: LicenseAPI, defaults: UserDefaults, personalBuild: Bool = false) {
         self.clock = clock
         self.keychain = keychain
         self.api = api
         self.defaults = defaults
+        self.personalBuild = personalBuild
     }
 
     func initialize() {
@@ -166,7 +171,7 @@ class LicenseManager {
     }
 
     private func startTrialIfNeeded() {
-        guard appIsUsable, !isMocked, defaults.object(forKey: "trialStartDate") == nil,
+        guard appIsUsable, !personalBuild, !isMocked, defaults.object(forKey: "trialStartDate") == nil,
               keychain.value(account: Self.keychainKeyAccount) == nil else { return }
         defaults.set(clock.now.timeIntervalSince1970, forKey: "trialStartDate")
         refreshState()
@@ -256,6 +261,7 @@ class LicenseManager {
         #if DEBUG
         if hasMockedLicense { return mockedTrialStartDate.map(trialState) ?? state }
         #endif
+        if personalBuild { return .pro }
         if keychain.value(account: Self.keychainKeyAccount) != nil {
             let lastValidationResult = defaults.bool(forKey: "lastValidationResult")
             guard lastValidationResult else { return .trialExpired }
@@ -283,6 +289,7 @@ class LicenseManager {
     }
 
     func scheduleAsyncRevalidationIfNeeded() {
+        guard !personalBuild else { return }
         let lastValidation = defaults.double(forKey: "lastValidation")
         let elapsed = clock.now.timeIntervalSince1970 - lastValidation
         guard elapsed >= Self.revalidationInterval else { return }

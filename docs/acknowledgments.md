@@ -1,5 +1,9 @@
 ## Acknowledgments
 
+**AltTab**
+AmysTab is a modified version of AltTab, by Louis Pontoise and contributors. Modified by Amys since December 2026.
+[Website](https://github.com/lwouis/alt-tab-macos) - [GPL-3.0 License](https://github.com/lwouis/alt-tab-macos/blob/master/LICENCE.md)
+
 These third-party libraries are used:
 
 **ShortcutRecorder**

@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "4 parmakla dikey kaydırma";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "Sorunun tanılanmasına yardımcı olmak için bir hata ayıklama profili (sürümler, ayarlar, donanım) eklendi.";
 "A little time." = "Bir an.";
-"A new version of AltTab is available" = "AltTab’ın yeni bir sürümü mevcut";
+"A new version of AltTab is available" = "AmysTab’ın yeni bir sürümü mevcut";
 "About %@" = "%@ hakkında";
 "Accessibility" = "Erişilebilirlik";
 "Activate" = "Etkinleştir";
@@ -30,16 +30,16 @@
 "All Windows" = "Tüm Pencereler";
 "Allowed" = "İzin verildi";
 "Alphabetical Order" = "Alfabetik sıra";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab en son kullandığınızda çöktü. Bir çökme raporu göndermek sorunun düzeltilmesine yardımcı olacaktır";
-"AltTab is ready" = "AltTab hazır";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab, Ekran Kaydı izinleri olmadan çalışıyor. %@ gösterilmeyecek.";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AltTab tercih dosyası bir sembolik bağlantı. macOS, tercihler için sembolik bağlantıları desteklemez. Lütfen burada sembolik bağlantı yerine geçerli bir dosya kullanın:";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AltTab tercih dosyası hesabın tarafından yazılamıyor. Lütfen burada dosyanın sahibini ve izinlerini düzeltin:";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "AltTab'in bazı izinlere ihtiyacı var";
-"AltTab requires this permission to focus windows for you." = "AltTab'in pencereleri sizin için öne getirmesi için bu izin gerekir.";
-"AltTab requires this permission to show you pictures of each window." = "AltTab'in size her pencerenin görüntüsünü göstermesi için bu izin gerekir.";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab, pencerenin şu anda küçültülmüş veya tam ekran olduğunu bir durum simgesiyle gösterir.";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AmysTab en son kullandığınızda çöktü. Bir çökme raporu göndermek sorunun düzeltilmesine yardımcı olacaktır";
+"AltTab is ready" = "AmysTab hazır";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AmysTab, Ekran Kaydı izinleri olmadan çalışıyor. %@ gösterilmeyecek.";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AmysTab tercih dosyası bir sembolik bağlantı. macOS, tercihler için sembolik bağlantıları desteklemez. Lütfen burada sembolik bağlantı yerine geçerli bir dosya kullanın:";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AmysTab tercih dosyası hesabın tarafından yazılamıyor. Lütfen burada dosyanın sahibini ve izinlerini düzeltin:";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "AmysTab'in bazı izinlere ihtiyacı var";
+"AltTab requires this permission to focus windows for you." = "AmysTab'in pencereleri sizin için öne getirmesi için bu izin gerekir.";
+"AltTab requires this permission to show you pictures of each window." = "AmysTab'in size her pencerenin görüntüsünü göstermesi için bu izin gerekir.";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AmysTab, pencerenin şu anda küçültülmüş veya tam ekran olduğunu bir durum simgesiyle gösterir.";
 "Always" = "Her zaman";
 "Always send crash reports" = "Çökme raporlarını her zaman gönder";
 "and press" = "ve basın";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "Pencereyi tam ekran yap/tam ekrandan çıkar";
 "General" = "Genel";
 "Gesture" = "Hareket";
-"Get more from AltTab with Pro" = "Pro ile AltTab’dan daha fazlasını elde edin";
+"Get more from AltTab with Pro" = "Pro ile AmysTab’dan daha fazlasını elde edin";
 "Get Pro" = "Pro’yu Edinin";
 "Get Pro for this version" = "Bu sürüm için Pro edinin";
 "Get Pro to keep these features" = "Bu özellikleri kullanmaya devam etmek için Pro edinin";
@@ -138,7 +138,7 @@
 "Grant permission" = "İzin ver";
 "Group apps" = "Uygulamaları grupla";
 "Group tabs" = "Sekmeleri grupla";
-"Help improve AltTab" = "AltTab’ın geliştirilmesine yardımcı olun";
+"Help improve AltTab" = "AmysTab’ın geliştirilmesine yardımcı olun";
 "Hide" = "Gizle";
 "Hide colored circles on mouse hover" = "Fare üzerine geldiğinde renkli daireleri gizle";
 "Hide Space number labels" = "Alan numarası etiketlerini gizle";
@@ -165,12 +165,12 @@
 "Large" = "Büyük";
 "Later" = "Daha sonra";
 "License doesn't cover this version" = "Lisans bu sürümü kapsamıyor";
-"License will remain valid and usable to activate AltTab on any machine" = "Lisans geçerli kalmaya devam edecek ve herhangi bir makinede AltTab’ı etkinleştirmek için kullanılabilecek";
+"License will remain valid and usable to activate AltTab on any machine" = "Lisans geçerli kalmaya devam edecek ve herhangi bir makinede AmysTab’ı etkinleştirmek için kullanılabilecek";
 "Light" = "Açık";
 "Lost your license key?" = "Lisans anahtarınızı mı kaybettiniz?";
 "Lunch" = "Öğle yemeği";
 "Machine %@" = "Makine %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS, ⌘⌥⎋, ⌘⌥⇧⎋ ve ⌘⌥⇧⌃⎋ tuşlarını Çıkmaya Zorla için ayırmıştır ve bunların bağlantısı kaldırılamaz. AltTab bunları kullanamaz.\n\nYaptığınız değişiklik bunlardan birini şuna atayacaktır: %@.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS, ⌘⌥⎋, ⌘⌥⇧⎋ ve ⌘⌥⇧⌃⎋ tuşlarını Çıkmaya Zorla için ayırmıştır ve bunların bağlantısı kaldırılamaz. AmysTab bunları kullanamaz.\n\nYaptığınız değişiklik bunlardan birini şuna atayacaktır: %@.";
 "Manage activations, view receipts, etc" = "Etkinleştirmeleri yönetin, makbuzları görüntüleyin vb.";
 "Maybe later" = "Belki daha sonra";
 "Medium" = "Orta";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "Lisans anahtarınızı yapıştırın:";
 "Photos" = "Fotoğraflar";
 "Pick a machine to deactivate so you can activate here." = "Burada etkinleştirebilmek için devre dışı bırakılacak bir makine seçin.";
-"Please drag AltTab into the Applications folder manually." = "Lütfen AltTab’ı el ile Uygulamalar klasörüne sürükleyin.";
+"Please drag AltTab into the Applications folder manually." = "Lütfen AmysTab’ı el ile Uygulamalar klasörüne sürükleyin.";
 "Please fill in the form" = "Lütfen formu doldurun";
 "press" = "bas";
 "Press %@" = "%@ tuşuna basın";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "Menü çubuğunu içeren ekran";
 "Screen including mouse" = "Fareyi içeren ekran";
 "Screen Recording" = "Ekran Kaydı";
-"Screen showing AltTab" = "AltTab’ı gösteren ekran";
+"Screen showing AltTab" = "AmysTab’ı gösteren ekran";
 "Search" = "Ara";
 "Search — find a window by typing" = "Arama — yazarak bir pencere bul";
 "Searches started during your trial: %@" = "Deneme süresinde başlatılan aramalar: %@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "%@ uygulamasına hoş geldiniz";
 "What did you expect? What happened? Steps to reproduce…" = "Ne bekliyordunuz? Ne oldu? Yeniden oluşturma adımları…";
 "What happened, and what did you expect?" = "Ne oldu ve ne olmasını bekliyordunuz?";
-"What would make AltTab more useful for you?" = "AltTab’ı sizin için ne daha kullanışlı yapardı?";
+"What would make AltTab more useful for you?" = "AmysTab’ı sizin için ne daha kullanışlı yapardı?";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "Devre dışı bırakıldığında, macOS’un mor ekran kaydı göstergesinden kaçınır ve DRM video oynatılırken titremeleri önler. Küçük resimler daha az güncel olacaktır.";
 "When fullscreen" = "Tam ekrandayken";
 "When no open window" = "Açık pencere olmadığında";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "İstediğiniz zaman Ayarlar’dan değiştirebilirsiniz";
 "You can’t undo this action." = "Bu eylemi geri alamazsınız.";
 "You may need to disable some conflicting system gestures" = "Çakışan bazı sistem hareketlerini devre dışı bırakmanız gerekebilir";
-"You reached for AltTab Pro this week" = "Bu hafta AltTab Pro'ya ihtiyaç duydunuz";
+"You reached for AltTab Pro this week" = "Bu hafta AmysTab Pro'ya ihtiyaç duydunuz";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "v%1$@ sürümünü çalıştırıyorsunuz. v%2$@ mevcut. Gördüğünüz hata zaten düzeltilmiş olabilir — bildirmeden önce lütfen güncelleyip denetleyin.";
-"Your AltTab Pro trial has ended" = "AltTab Pro deneme süreniz sona erdi";
+"Your AltTab Pro trial has ended" = "AmysTab Pro deneme süreniz sona erdi";
 "Your feedback will be submitted as a public GitHub issue." = "Geri bildiriminiz herkese açık bir GitHub konusu olarak gönderilecek.";
-"Your Pro trial starts when AltTab is ready" = "Pro denemeniz AltTab hazır olduğunda başlar";
-"Your settings reset every time AltTab restarts." = "Ayarların her AltTab yeniden başlatıldığında sıfırlanıyor.";
+"Your Pro trial starts when AltTab is ready" = "Pro denemeniz AmysTab hazır olduğunda başlar";
+"Your settings reset every time AltTab restarts." = "Ayarların her AmysTab yeniden başlatıldığında sıfırlanıyor.";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "AltTab başlatılamadı.";
+"AltTab couldn’t start." = "AmysTab başlatılamadı.";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab klavyeye veya fareye erişemedi. Yeniden deneyebilir veya AltTab’dan çıkabilirsiniz.";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AmysTab klavyeye veya fareye erişemedi. Yeniden deneyebilir veya AmysTab’dan çıkabilirsiniz.";
 
 /* Startup recovery */
 "Try again" = "Yeniden dene";
-"AltTab Pro is still here" = "AltTab Pro hâlâ burada";
+"AltTab Pro is still here" = "AmysTab Pro hâlâ burada";
 "Not now" = "Şimdi değil";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Arama, ek kısayollar ve Uygulama Simgeleri tek seferlik satın alımla kullanılabilir.";
-"You've used AltTab %@ times over the last %d months." = "Son %2$d ayda AltTab’ı %1$@ kez kullandınız.";
+"You've used AltTab %@ times over the last %d months." = "Son %2$d ayda AmysTab’ı %1$@ kez kullandınız.";

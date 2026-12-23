@@ -23,6 +23,28 @@ final class LicenseManagerTests: XCTestCase {
         super.tearDown()
     }
 
+    func testPersonalBuildIsAlwaysProWithoutTrialOrServer() {
+        // a stale trial and a rejected licence, both of which lock the upstream app
+        defaults.set(clock.now.timeIntervalSince1970 - 90 * 86400, forKey: "trialStartDate")
+        keychain.setValue("key", account: LicenseManager.keychainKeyAccount)
+        keychain.setValue("inst", account: LicenseManager.keychainInstanceAccount)
+        defaults.set(false, forKey: "lastValidationResult")
+        manager = LicenseManager(clock: clock, keychain: keychain, api: api, defaults: defaults, personalBuild: true)
+        manager.initialize()
+        manager.refreshState()
+        XCTAssertEqual(manager.state, .pro)
+        XCTAssertFalse(manager.isProLocked)
+        XCTAssertTrue(api.validateCalls.isEmpty)
+    }
+
+    func testPersonalBuildNeverStartsATrial() {
+        manager = LicenseManager(clock: clock, keychain: keychain, api: api, defaults: defaults, personalBuild: true)
+        manager.initialize()
+        manager.onAppBecameUsable(accessibility: .granted, screenRecording: .granted)
+        XCTAssertNil(manager.trialStartDate)
+        XCTAssertEqual(manager.state, .pro)
+    }
+
     func testActivationCelebratesOnceButValidationAndRepeatedActivationDoNot() {
         manager.initialize()
         var celebrations = 0

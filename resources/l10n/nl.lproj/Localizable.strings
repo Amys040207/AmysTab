@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "Verticale veegbeweging met 4 vingers";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "Een debugprofiel (versies, instellingen, hardware) is bijgevoegd om het probleem te diagnosticeren.";
 "A little time." = "Even tijd.";
-"A new version of AltTab is available" = "Er is een nieuwe versie van AltTab beschikbaar";
+"A new version of AltTab is available" = "Er is een nieuwe versie van AmysTab beschikbaar";
 "About %@" = "Over %@";
 "Accessibility" = "Toegankelijkheid";
 "Activate" = "Activeren";
@@ -30,16 +30,16 @@
 "All Windows" = "Alle vensters";
 "Allowed" = "Toegestaan";
 "Alphabetical Order" = "Alfabetische volgorde";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab is de vorige keer gecrasht. Door een crashrapport te versturen help je het probleem op te lossen";
-"AltTab is ready" = "AltTab is klaar";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab werkt zonder toegang voor Schermopname. %@ worden niet weergegeven.";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "Het voorkeurenbestand van AltTab is een symbolische koppeling. macOS ondersteunt geen symbolische koppelingen voor voorkeuren. Gebruik hier een geldig bestand in plaats van een symbolische koppeling:";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "Het voorkeurenbestand van AltTab is niet beschrijfbaar voor je account. Herstel hier de eigenaar en de rechten van het bestand:";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "AltTab heeft enkele toestemmingen nodig";
-"AltTab requires this permission to focus windows for you." = "AltTab heeft deze toestemming nodig om vensters voor je naar voren te halen.";
-"AltTab requires this permission to show you pictures of each window." = "AltTab heeft deze toestemming nodig om je een afbeelding van elk venster te tonen.";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab toont met een statussymbool of het venster momenteel geminimaliseerd of in volledig scherm is.";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AmysTab is de vorige keer gecrasht. Door een crashrapport te versturen help je het probleem op te lossen";
+"AltTab is ready" = "AmysTab is klaar";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AmysTab werkt zonder toegang voor Schermopname. %@ worden niet weergegeven.";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "Het voorkeurenbestand van AmysTab is een symbolische koppeling. macOS ondersteunt geen symbolische koppelingen voor voorkeuren. Gebruik hier een geldig bestand in plaats van een symbolische koppeling:";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "Het voorkeurenbestand van AmysTab is niet beschrijfbaar voor je account. Herstel hier de eigenaar en de rechten van het bestand:";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "AmysTab heeft enkele toestemmingen nodig";
+"AltTab requires this permission to focus windows for you." = "AmysTab heeft deze toestemming nodig om vensters voor je naar voren te halen.";
+"AltTab requires this permission to show you pictures of each window." = "AmysTab heeft deze toestemming nodig om je een afbeelding van elk venster te tonen.";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AmysTab toont met een statussymbool of het venster momenteel geminimaliseerd of in volledig scherm is.";
 "Always" = "Altijd";
 "Always send crash reports" = "Altijd crashrapporten versturen";
 "and press" = "en druk op";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "Venster in/uit volledig scherm";
 "General" = "Algemeen";
 "Gesture" = "Gebaar";
-"Get more from AltTab with Pro" = "Haal meer uit AltTab met Pro";
+"Get more from AltTab with Pro" = "Haal meer uit AmysTab met Pro";
 "Get Pro" = "Pro nemen";
 "Get Pro for this version" = "Neem Pro voor deze versie";
 "Get Pro to keep these features" = "Neem Pro om deze functies te behouden";
@@ -138,7 +138,7 @@
 "Grant permission" = "Toegang verlenen";
 "Group apps" = "Apps groeperen";
 "Group tabs" = "Tabbladen groeperen";
-"Help improve AltTab" = "Help AltTab verbeteren";
+"Help improve AltTab" = "Help AmysTab verbeteren";
 "Hide" = "Verberg";
 "Hide colored circles on mouse hover" = "Gekleurde cirkels verbergen bij aanwijzen met muis";
 "Hide Space number labels" = "Nummerlabels van Spaces verbergen";
@@ -165,12 +165,12 @@
 "Large" = "Groot";
 "Later" = "Later";
 "License doesn't cover this version" = "Licentie geldt niet voor deze versie";
-"License will remain valid and usable to activate AltTab on any machine" = "De licentie blijft geldig en bruikbaar om AltTab op elk apparaat te activeren";
+"License will remain valid and usable to activate AltTab on any machine" = "De licentie blijft geldig en bruikbaar om AmysTab op elk apparaat te activeren";
 "Light" = "Licht";
 "Lost your license key?" = "Licentiesleutel kwijt?";
 "Lunch" = "Lunch";
 "Machine %@" = "Apparaat %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserveert ⌘⌥⎋, ⌘⌥⇧⎋ en ⌘⌥⇧⌃⎋ voor Geforceerd stoppen en deze kunnen niet worden vrijgegeven. AltTab kan ze niet gebruiken.\n\nJe wijziging zou er een toewijzen aan: %@.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserveert ⌘⌥⎋, ⌘⌥⇧⎋ en ⌘⌥⇧⌃⎋ voor Geforceerd stoppen en deze kunnen niet worden vrijgegeven. AmysTab kan ze niet gebruiken.\n\nJe wijziging zou er een toewijzen aan: %@.";
 "Manage activations, view receipts, etc" = "Activeringen beheren, bonnen bekijken, enz.";
 "Maybe later" = "Misschien later";
 "Medium" = "Middelgroot";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "Plak je licentiesleutel:";
 "Photos" = "Foto’s";
 "Pick a machine to deactivate so you can activate here." = "Kies een apparaat om te deactiveren zodat je hier kunt activeren.";
-"Please drag AltTab into the Applications folder manually." = "Sleep AltTab handmatig naar de map Programma's.";
+"Please drag AltTab into the Applications folder manually." = "Sleep AmysTab handmatig naar de map Programma's.";
 "Please fill in the form" = "Vul het formulier in";
 "press" = "drukken";
 "Press %@" = "Druk op %@";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "Scherm met menubalk";
 "Screen including mouse" = "Scherm met muis";
 "Screen Recording" = "Schermopname";
-"Screen showing AltTab" = "Scherm dat AltTab toont";
+"Screen showing AltTab" = "Scherm dat AmysTab toont";
 "Search" = "Zoeken";
 "Search — find a window by typing" = "Zoeken — vind een venster door te typen";
 "Searches started during your trial: %@" = "Gestarte zoekopdrachten tijdens je proefperiode: %@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "Welkom bij %@";
 "What did you expect? What happened? Steps to reproduce…" = "Wat verwachtte je? Wat gebeurde er? Stappen om te reproduceren…";
 "What happened, and what did you expect?" = "Wat gebeurde er en wat verwachtte je?";
-"What would make AltTab more useful for you?" = "Wat zou AltTab nuttiger voor je maken?";
+"What would make AltTab more useful for you?" = "Wat zou AmysTab nuttiger voor je maken?";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "Wanneer uitgeschakeld voorkomt dit de paarse schermopname-indicator van macOS en flikkeringen bij het afspelen van DRM-video. Miniaturen zijn minder actueel.";
 "When fullscreen" = "In volledig scherm";
 "When no open window" = "Bij geen open venster";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "Je kunt dit altijd wijzigen in Instellingen";
 "You can’t undo this action." = "Je kunt deze actie niet ongedaan maken.";
 "You may need to disable some conflicting system gestures" = "Mogelijk moet je enkele conflicterende systeemgebaren uitschakelen";
-"You reached for AltTab Pro this week" = "Je greep deze week naar AltTab Pro";
+"You reached for AltTab Pro this week" = "Je greep deze week naar AmysTab Pro";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "Je gebruikt v%1$@. v%2$@ is beschikbaar. De bug die je ziet is mogelijk al verholpen — werk eerst bij en controleer voordat je rapporteert.";
-"Your AltTab Pro trial has ended" = "Je proefperiode van AltTab Pro is afgelopen";
+"Your AltTab Pro trial has ended" = "Je proefperiode van AmysTab Pro is afgelopen";
 "Your feedback will be submitted as a public GitHub issue." = "Je feedback wordt ingediend als openbare GitHub-issue.";
-"Your Pro trial starts when AltTab is ready" = "Je Pro-proefperiode begint zodra AltTab klaar is";
-"Your settings reset every time AltTab restarts." = "Je instellingen worden bij elke herstart van AltTab teruggezet.";
+"Your Pro trial starts when AltTab is ready" = "Je Pro-proefperiode begint zodra AmysTab klaar is";
+"Your settings reset every time AltTab restarts." = "Je instellingen worden bij elke herstart van AmysTab teruggezet.";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "AltTab kon niet starten.";
+"AltTab couldn’t start." = "AmysTab kon niet starten.";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab kon geen toegang krijgen tot het toetsenbord of de muis. Je kunt het opnieuw proberen of AltTab afsluiten.";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AmysTab kon geen toegang krijgen tot het toetsenbord of de muis. Je kunt het opnieuw proberen of AmysTab afsluiten.";
 
 /* Startup recovery */
 "Try again" = "Opnieuw proberen";
-"AltTab Pro is still here" = "AltTab Pro is er nog steeds";
+"AltTab Pro is still here" = "AmysTab Pro is er nog steeds";
 "Not now" = "Niet nu";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Zoeken, extra sneltoetsen en appiconen zijn beschikbaar met een eenmalige aankoop.";
-"You've used AltTab %@ times over the last %d months." = "Je hebt AltTab de afgelopen %2$d maanden %1$@ keer gebruikt.";
+"You've used AltTab %@ times over the last %d months." = "Je hebt AmysTab de afgelopen %2$d maanden %1$@ keer gebruikt.";

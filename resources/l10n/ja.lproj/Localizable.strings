@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "4 本指の垂直スワイプ";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "問題の診断に役立てるため、デバッグ情報(バージョン、設定、ハードウェア)を添付しています。";
 "A little time." = "ひと手間。";
-"A new version of AltTab is available" = "AltTab の新しいバージョンが利用可能です";
+"A new version of AltTab is available" = "AmysTab の新しいバージョンが利用可能です";
 "About %@" = "%@ について";
 "Accessibility" = "アクセシビリティ";
 "Activate" = "アクティベート";
@@ -30,16 +30,16 @@
 "All Windows" = "すべてのウインドウ";
 "Allowed" = "許可";
 "Alphabetical Order" = "アルファベット順";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "前回の使用時に AltTab がクラッシュしました。クラッシュレポートを送信すると問題の修正に役立ちます";
-"AltTab is ready" = "AltTab の準備ができました";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab は画面収録の権限なしで動作しています。%@は表示されません。";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AltTab の設定ファイルがシンボリックリンクです。macOS は設定にシンボリックリンクをサポートしていません。ここではシンボリックリンクではなく通常のファイルを使用してください:";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AltTab の設定ファイルにあなたのアカウントで書き込みできません。ここでファイルの所有者と権限を修正してください:";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "AltTab にはいくつかのアクセス権が必要です";
-"AltTab requires this permission to focus windows for you." = "ウインドウを前面に表示するために、AltTab にはこのアクセス権が必要です。";
-"AltTab requires this permission to show you pictures of each window." = "各ウインドウの画像を表示するために、AltTab にはこのアクセス権が必要です。";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "ウインドウが現在最小化またはフルスクリーンの場合、AltTab はステータスアイコンで表示します。";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "前回の使用時に AmysTab がクラッシュしました。クラッシュレポートを送信すると問題の修正に役立ちます";
+"AltTab is ready" = "AmysTab の準備ができました";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AmysTab は画面収録の権限なしで動作しています。%@は表示されません。";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AmysTab の設定ファイルがシンボリックリンクです。macOS は設定にシンボリックリンクをサポートしていません。ここではシンボリックリンクではなく通常のファイルを使用してください:";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AmysTab の設定ファイルにあなたのアカウントで書き込みできません。ここでファイルの所有者と権限を修正してください:";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "AmysTab にはいくつかのアクセス権が必要です";
+"AltTab requires this permission to focus windows for you." = "ウインドウを前面に表示するために、AmysTab にはこのアクセス権が必要です。";
+"AltTab requires this permission to show you pictures of each window." = "各ウインドウの画像を表示するために、AmysTab にはこのアクセス権が必要です。";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "ウインドウが現在最小化またはフルスクリーンの場合、AmysTab はステータスアイコンで表示します。";
 "Always" = "常に";
 "Always send crash reports" = "常にクラッシュレポートを送信";
 "and press" = "を押す";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "ウインドウのフルスクリーン切り替え";
 "General" = "一般";
 "Gesture" = "ジェスチャ";
-"Get more from AltTab with Pro" = "Pro で AltTab をさらに活用";
+"Get more from AltTab with Pro" = "Pro で AmysTab をさらに活用";
 "Get Pro" = "Pro を入手";
 "Get Pro for this version" = "このバージョン用のProを購入";
 "Get Pro to keep these features" = "Proを購入してこれらの機能を使い続ける";
@@ -138,7 +138,7 @@
 "Grant permission" = "権限を付与";
 "Group apps" = "App をグループ化";
 "Group tabs" = "タブをグループ化";
-"Help improve AltTab" = "AltTab の改善に協力";
+"Help improve AltTab" = "AmysTab の改善に協力";
 "Hide" = "非表示";
 "Hide colored circles on mouse hover" = "マウスホバー時のカラーサークルを非表示";
 "Hide Space number labels" = "Space 番号ラベルを非表示";
@@ -165,12 +165,12 @@
 "Large" = "大";
 "Later" = "後で";
 "License doesn't cover this version" = "このバージョンはライセンスの対象外です";
-"License will remain valid and usable to activate AltTab on any machine" = "ライセンスは引き続き有効で、任意のマシンで AltTab をアクティベートできます";
+"License will remain valid and usable to activate AltTab on any machine" = "ライセンスは引き続き有効で、任意のマシンで AmysTab をアクティベートできます";
 "Light" = "ライト";
 "Lost your license key?" = "ライセンスキーを紛失しましたか？";
 "Lunch" = "昼食";
 "Machine %@" = "マシン %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS は ⌘⌥⎋、⌘⌥⇧⎋、⌘⌥⇧⌃⎋ を強制終了用に予約しており、解除できません。AltTab では使用できません。\n\n変更しようとしている割り当て: %@。";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS は ⌘⌥⎋、⌘⌥⇧⎋、⌘⌥⇧⌃⎋ を強制終了用に予約しており、解除できません。AmysTab では使用できません。\n\n変更しようとしている割り当て: %@。";
 "Manage activations, view receipts, etc" = "アクティベーションの管理、領収書の表示など";
 "Maybe later" = "後で";
 "Medium" = "中";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "ライセンスキーを貼り付け:";
 "Photos" = "写真";
 "Pick a machine to deactivate so you can activate here." = "ここでアクティベートできるよう、非アクティブ化するマシンを選択してください。";
-"Please drag AltTab into the Applications folder manually." = "AltTab を手動でアプリケーションフォルダにドラッグしてください。";
+"Please drag AltTab into the Applications folder manually." = "AmysTab を手動でアプリケーションフォルダにドラッグしてください。";
 "Please fill in the form" = "フォームを入力してください";
 "press" = "押す";
 "Press %@" = "%@を押す";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "メニューバーを含む画面";
 "Screen including mouse" = "マウスのある画面";
 "Screen Recording" = "画面収録";
-"Screen showing AltTab" = "AltTab を表示する画面";
+"Screen showing AltTab" = "AmysTab を表示する画面";
 "Search" = "検索";
 "Search — find a window by typing" = "検索 — 入力してウインドウを探す";
 "Searches started during your trial: %@" = "トライアル中に開始した検索回数：%@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "%@ へようこそ";
 "What did you expect? What happened? Steps to reproduce…" = "期待した動作、実際に起きたこと、再現手順…";
 "What happened, and what did you expect?" = "何が起きましたか？期待していた動作は何ですか？";
-"What would make AltTab more useful for you?" = "AltTabがどのようになれば、もっと役立ちますか？";
+"What would make AltTab more useful for you?" = "AmysTabがどのようになれば、もっと役立ちますか？";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "無効にすると、macOS の紫色の画面収録インジケータを回避し、DRM ビデオ再生時のちらつきを防げます。サムネイルの更新頻度は低くなります。";
 "When fullscreen" = "フルスクリーン時";
 "When no open window" = "開いているウインドウがないとき";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "スタイルは「設定」でいつでも変更できます";
 "You can’t undo this action." = "この操作は取り消せません。";
 "You may need to disable some conflicting system gestures" = "競合するシステムのジェスチャを一部無効にする必要があるかもしれません";
-"You reached for AltTab Pro this week" = "今週、AltTab Pro の機能を使おうとしました";
+"You reached for AltTab Pro this week" = "今週、AmysTab Pro の機能を使おうとしました";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "現在のバージョンは v%1$@ です。v%2$@ が利用可能です。発生している不具合はすでに修正されている可能性があります — 報告前にまずアップデートしてご確認ください。";
-"Your AltTab Pro trial has ended" = "AltTab Pro のトライアルが終了しました";
+"Your AltTab Pro trial has ended" = "AmysTab Pro のトライアルが終了しました";
 "Your feedback will be submitted as a public GitHub issue." = "フィードバックは公開の GitHub Issue として送信されます。";
-"Your Pro trial starts when AltTab is ready" = "AltTabが使えるようになるとProの試用期間が始まります";
-"Your settings reset every time AltTab restarts." = "AltTab を再起動するたびに設定がリセットされます。";
+"Your Pro trial starts when AltTab is ready" = "AmysTabが使えるようになるとProの試用期間が始まります";
+"Your settings reset every time AltTab restarts." = "AmysTab を再起動するたびに設定がリセットされます。";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "AltTabを起動できませんでした。";
+"AltTab couldn’t start." = "AmysTabを起動できませんでした。";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTabがキーボードまたはマウスにアクセスできませんでした。再試行するか、AltTabを終了してください。";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AmysTabがキーボードまたはマウスにアクセスできませんでした。再試行するか、AmysTabを終了してください。";
 
 /* Startup recovery */
 "Try again" = "再試行";
-"AltTab Pro is still here" = "AltTab Pro はいつでも利用できます";
+"AltTab Pro is still here" = "AmysTab Pro はいつでも利用できます";
 "Not now" = "今はしない";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "検索、追加のショートカット、アプリアイコンは、買い切りで利用できます。";
-"You've used AltTab %@ times over the last %d months." = "過去%2$dか月間に AltTab を%1$@回使用しました。";
+"You've used AltTab %@ times over the last %d months." = "過去%2$dか月間に AmysTab を%1$@回使用しました。";

@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "Deslizar vertical com 4 dedos";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "Um perfil de depuração (versões, ajustes, hardware) é anexado para ajudar a diagnosticar o problema.";
 "A little time." = "Um tempo.";
-"A new version of AltTab is available" = "Uma nova versão do AltTab está disponível";
+"A new version of AltTab is available" = "Uma nova versão do AmysTab está disponível";
 "About %@" = "Sobre o %@";
 "Accessibility" = "Acessibilidade";
 "Activate" = "Ativar";
@@ -30,16 +30,16 @@
 "All Windows" = "Todas as janelas";
 "Allowed" = "Permitido";
 "Alphabetical Order" = "Ordem alfabética";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "O AltTab travou na última vez em que você o usou. Enviar um relatório de falha ajudará a corrigir o problema";
-"AltTab is ready" = "O AltTab está pronto";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "O AltTab está em execução sem permissão de Gravação de Tela. %@ não serão exibidas.";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "O arquivo de preferências do AltTab é um link simbólico. O macOS não oferece suporte a links simbólicos para preferências. Use um arquivo válido em vez de um link simbólico aqui:";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "O arquivo de preferências do AltTab não pode ser gravado pela sua conta. Corrija o proprietário e as permissões do arquivo aqui:";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "O AltTab precisa de algumas permissões";
-"AltTab requires this permission to focus windows for you." = "O AltTab precisa desta permissão para trazer as janelas para a frente.";
-"AltTab requires this permission to show you pictures of each window." = "O AltTab precisa desta permissão para mostrar uma imagem de cada janela.";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "O AltTab mostrará com um ícone de status se a janela está minimizada ou em tela cheia.";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "O AmysTab travou na última vez em que você o usou. Enviar um relatório de falha ajudará a corrigir o problema";
+"AltTab is ready" = "O AmysTab está pronto";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "O AmysTab está em execução sem permissão de Gravação de Tela. %@ não serão exibidas.";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "O arquivo de preferências do AmysTab é um link simbólico. O macOS não oferece suporte a links simbólicos para preferências. Use um arquivo válido em vez de um link simbólico aqui:";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "O arquivo de preferências do AmysTab não pode ser gravado pela sua conta. Corrija o proprietário e as permissões do arquivo aqui:";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "O AmysTab precisa de algumas permissões";
+"AltTab requires this permission to focus windows for you." = "O AmysTab precisa desta permissão para trazer as janelas para a frente.";
+"AltTab requires this permission to show you pictures of each window." = "O AmysTab precisa desta permissão para mostrar uma imagem de cada janela.";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "O AmysTab mostrará com um ícone de status se a janela está minimizada ou em tela cheia.";
 "Always" = "Sempre";
 "Always send crash reports" = "Sempre enviar relatórios de falha";
 "and press" = "e pressione";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "Entrar/sair de tela cheia";
 "General" = "Geral";
 "Gesture" = "Gesto";
-"Get more from AltTab with Pro" = "Aproveite mais o AltTab com o Pro";
+"Get more from AltTab with Pro" = "Aproveite mais o AmysTab com o Pro";
 "Get Pro" = "Obter o Pro";
 "Get Pro for this version" = "Adquira o Pro para esta versão";
 "Get Pro to keep these features" = "Adquira o Pro para manter estes recursos";
@@ -138,7 +138,7 @@
 "Grant permission" = "Conceder permissão";
 "Group apps" = "Agrupar apps";
 "Group tabs" = "Agrupar abas";
-"Help improve AltTab" = "Ajude a melhorar o AltTab";
+"Help improve AltTab" = "Ajude a melhorar o AmysTab";
 "Hide" = "Ocultar";
 "Hide colored circles on mouse hover" = "Ocultar círculos coloridos ao passar o mouse";
 "Hide Space number labels" = "Ocultar rótulos de número dos Espaços";
@@ -165,12 +165,12 @@
 "Large" = "Grande";
 "Later" = "Mais tarde";
 "License doesn't cover this version" = "A licença não cobre esta versão";
-"License will remain valid and usable to activate AltTab on any machine" = "A licença permanecerá válida e poderá ser usada para ativar o AltTab em qualquer máquina";
+"License will remain valid and usable to activate AltTab on any machine" = "A licença permanecerá válida e poderá ser usada para ativar o AmysTab em qualquer máquina";
 "Light" = "Clara";
 "Lost your license key?" = "Perdeu sua chave de licença?";
 "Lunch" = "Almoço";
 "Machine %@" = "Máquina %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "O macOS reserva ⌘⌥⎋, ⌘⌥⇧⎋ e ⌘⌥⇧⌃⎋ para Forçar Encerrar e eles não podem ser desvinculados. O AltTab não pode usá-los.\n\nSua alteração atribuiria um deles a: %@.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "O macOS reserva ⌘⌥⎋, ⌘⌥⇧⎋ e ⌘⌥⇧⌃⎋ para Forçar Encerrar e eles não podem ser desvinculados. O AmysTab não pode usá-los.\n\nSua alteração atribuiria um deles a: %@.";
 "Manage activations, view receipts, etc" = "Gerenciar ativações, ver recibos etc.";
 "Maybe later" = "Talvez mais tarde";
 "Medium" = "Médio";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "Cole sua chave de licença:";
 "Photos" = "Fotos";
 "Pick a machine to deactivate so you can activate here." = "Escolha uma máquina para desativar e poder ativar aqui.";
-"Please drag AltTab into the Applications folder manually." = "Arraste o AltTab para a pasta Aplicativos manualmente.";
+"Please drag AltTab into the Applications folder manually." = "Arraste o AmysTab para a pasta Aplicativos manualmente.";
 "Please fill in the form" = "Preencha o formulário";
 "press" = "pressione";
 "Press %@" = "Pressione %@";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "Tela que contém a barra de menus";
 "Screen including mouse" = "Tela que contém o mouse";
 "Screen Recording" = "Gravação de Tela";
-"Screen showing AltTab" = "Tela exibindo o AltTab";
+"Screen showing AltTab" = "Tela exibindo o AmysTab";
 "Search" = "Buscar";
 "Search — find a window by typing" = "Busca — encontre uma janela digitando";
 "Searches started during your trial: %@" = "Buscas iniciadas durante sua avaliação: %@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "Bem-vindo ao %@";
 "What did you expect? What happened? Steps to reproduce…" = "O que você esperava? O que aconteceu? Passos para reproduzir…";
 "What happened, and what did you expect?" = "O que aconteceu e o que você esperava?";
-"What would make AltTab more useful for you?" = "O que tornaria o AltTab mais útil para você?";
+"What would make AltTab more useful for you?" = "O que tornaria o AmysTab mais útil para você?";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "Quando desativado, evita o indicador roxo de gravação de tela do macOS e evita oscilações ao reproduzir vídeo com DRM. As miniaturas ficarão menos atualizadas.";
 "When fullscreen" = "Em tela cheia";
 "When no open window" = "Sem janelas abertas";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "Você pode alterá-lo a qualquer momento nos Ajustes";
 "You can’t undo this action." = "Você não pode desfazer esta ação.";
 "You may need to disable some conflicting system gestures" = "Talvez seja necessário desativar alguns gestos do sistema em conflito";
-"You reached for AltTab Pro this week" = "Você recorreu ao AltTab Pro esta semana";
+"You reached for AltTab Pro this week" = "Você recorreu ao AmysTab Pro esta semana";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "Você está usando a v%1$@. A v%2$@ está disponível. O bug que você está vendo pode já ter sido corrigido — atualize primeiro e verifique antes de relatar.";
-"Your AltTab Pro trial has ended" = "Sua avaliação do AltTab Pro terminou";
+"Your AltTab Pro trial has ended" = "Sua avaliação do AmysTab Pro terminou";
 "Your feedback will be submitted as a public GitHub issue." = "Seu feedback será enviado como uma issue pública no GitHub.";
-"Your Pro trial starts when AltTab is ready" = "Seu teste do Pro começa quando o AltTab está pronto";
-"Your settings reset every time AltTab restarts." = "Suas configurações são redefinidas sempre que o AltTab reinicia.";
+"Your Pro trial starts when AltTab is ready" = "Seu teste do Pro começa quando o AmysTab está pronto";
+"Your settings reset every time AltTab restarts." = "Suas configurações são redefinidas sempre que o AmysTab reinicia.";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "Não foi possível iniciar o AltTab.";
+"AltTab couldn’t start." = "Não foi possível iniciar o AmysTab.";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "O AltTab não conseguiu acessar o teclado ou o mouse. Você pode tentar novamente ou encerrar o AltTab.";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "O AmysTab não conseguiu acessar o teclado ou o mouse. Você pode tentar novamente ou encerrar o AmysTab.";
 
 /* Startup recovery */
 "Try again" = "Tentar novamente";
-"AltTab Pro is still here" = "O AltTab Pro continua aqui";
+"AltTab Pro is still here" = "O AmysTab Pro continua aqui";
 "Not now" = "Agora não";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Busca, atalhos extras e ícones de apps estão disponíveis com uma compra única.";
-"You've used AltTab %@ times over the last %d months." = "Você usou o AltTab %1$@ vezes nos últimos %2$d meses.";
+"You've used AltTab %@ times over the last %d months." = "Você usou o AmysTab %1$@ vezes nos últimos %2$d meses.";

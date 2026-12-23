@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "네 손가락 세로 스와이프";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "문제 진단을 돕기 위해 디버그 프로파일(버전, 설정, 하드웨어)이 첨부됩니다.";
 "A little time." = "조금의 시간.";
-"A new version of AltTab is available" = "AltTab의 새 버전이 출시되었습니다";
+"A new version of AltTab is available" = "AmysTab의 새 버전이 출시되었습니다";
 "About %@" = "%@ 정보";
 "Accessibility" = "손쉬운 사용";
 "Activate" = "활성화";
@@ -30,16 +30,16 @@
 "All Windows" = "모든 윈도우";
 "Allowed" = "허용됨";
 "Alphabetical Order" = "알파벳 순서";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab이 마지막 사용 시 충돌했습니다. 충돌 보고서를 보내면 문제 해결에 도움이 됩니다";
-"AltTab is ready" = "AltTab 준비 완료";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab이 화면 녹화 권한 없이 실행 중입니다. %@이(가) 표시되지 않습니다.";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AltTab 환경설정 파일이 심볼릭 링크입니다. macOS는 환경설정에 심볼릭 링크를 지원하지 않습니다. 여기에서 심볼릭 링크 대신 올바른 파일을 사용하십시오:";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AltTab 환경설정 파일을 사용자 계정에서 쓸 수 없습니다. 여기에서 파일의 소유자와 권한을 수정하십시오:";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "AltTab에 몇 가지 권한이 필요합니다";
-"AltTab requires this permission to focus windows for you." = "윈도우를 앞으로 가져오려면 AltTab에 이 권한이 필요합니다.";
-"AltTab requires this permission to show you pictures of each window." = "각 윈도우의 이미지를 보여 주려면 AltTab에 이 권한이 필요합니다.";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab이 윈도우의 최소화 또는 전체 화면 상태를 상태 아이콘으로 표시합니다.";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AmysTab이 마지막 사용 시 충돌했습니다. 충돌 보고서를 보내면 문제 해결에 도움이 됩니다";
+"AltTab is ready" = "AmysTab 준비 완료";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AmysTab이 화면 녹화 권한 없이 실행 중입니다. %@이(가) 표시되지 않습니다.";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AmysTab 환경설정 파일이 심볼릭 링크입니다. macOS는 환경설정에 심볼릭 링크를 지원하지 않습니다. 여기에서 심볼릭 링크 대신 올바른 파일을 사용하십시오:";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AmysTab 환경설정 파일을 사용자 계정에서 쓸 수 없습니다. 여기에서 파일의 소유자와 권한을 수정하십시오:";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "AmysTab에 몇 가지 권한이 필요합니다";
+"AltTab requires this permission to focus windows for you." = "윈도우를 앞으로 가져오려면 AmysTab에 이 권한이 필요합니다.";
+"AltTab requires this permission to show you pictures of each window." = "각 윈도우의 이미지를 보여 주려면 AmysTab에 이 권한이 필요합니다.";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AmysTab이 윈도우의 최소화 또는 전체 화면 상태를 상태 아이콘으로 표시합니다.";
 "Always" = "항상";
 "Always send crash reports" = "항상 충돌 보고서 보내기";
 "and press" = "그리고 누르기";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "윈도우 전체 화면 전환";
 "General" = "일반";
 "Gesture" = "제스처";
-"Get more from AltTab with Pro" = "Pro로 AltTab을 더 활용하기";
+"Get more from AltTab with Pro" = "Pro로 AmysTab을 더 활용하기";
 "Get Pro" = "Pro 받기";
 "Get Pro for this version" = "이 버전용 Pro 구매";
 "Get Pro to keep these features" = "이 기능을 계속 사용하려면 Pro를 구매하세요";
@@ -138,7 +138,7 @@
 "Grant permission" = "권한 부여";
 "Group apps" = "앱 그룹화";
 "Group tabs" = "탭 그룹화";
-"Help improve AltTab" = "AltTab 개선에 도움 주기";
+"Help improve AltTab" = "AmysTab 개선에 도움 주기";
 "Hide" = "숨기기";
 "Hide colored circles on mouse hover" = "마우스 오버 시 색상 원 숨기기";
 "Hide Space number labels" = "Space 번호 레이블 숨기기";
@@ -165,12 +165,12 @@
 "Large" = "크게";
 "Later" = "나중에";
 "License doesn't cover this version" = "라이선스가 이 버전을 포함하지 않습니다";
-"License will remain valid and usable to activate AltTab on any machine" = "라이선스는 유효하며 어떤 기기에서도 AltTab을 활성화하는 데 사용할 수 있습니다";
+"License will remain valid and usable to activate AltTab on any machine" = "라이선스는 유효하며 어떤 기기에서도 AmysTab을 활성화하는 데 사용할 수 있습니다";
 "Light" = "라이트";
 "Lost your license key?" = "라이선스 키를 잃어버리셨나요?";
 "Lunch" = "점심";
 "Machine %@" = "기기 %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS는 ⌘⌥⎋, ⌘⌥⇧⎋, ⌘⌥⇧⌃⎋를 강제 종료용으로 예약하며 해제할 수 없습니다. AltTab은 이를 사용할 수 없습니다.\n\n변경하면 이 중 하나가 %@에 할당됩니다.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS는 ⌘⌥⎋, ⌘⌥⇧⎋, ⌘⌥⇧⌃⎋를 강제 종료용으로 예약하며 해제할 수 없습니다. AmysTab은 이를 사용할 수 없습니다.\n\n변경하면 이 중 하나가 %@에 할당됩니다.";
 "Manage activations, view receipts, etc" = "활성화 관리, 영수증 보기 등";
 "Maybe later" = "나중에";
 "Medium" = "보통";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "라이선스 키 붙여넣기:";
 "Photos" = "사진";
 "Pick a machine to deactivate so you can activate here." = "여기서 활성화하려면 비활성화할 기기를 선택하세요.";
-"Please drag AltTab into the Applications folder manually." = "AltTab을 응용 프로그램 폴더로 직접 드래그해 주세요.";
+"Please drag AltTab into the Applications folder manually." = "AmysTab을 응용 프로그램 폴더로 직접 드래그해 주세요.";
 "Please fill in the form" = "양식을 작성해 주세요";
 "press" = "누르기";
 "Press %@" = "%@ 누르기";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "메뉴 막대가 있는 화면";
 "Screen including mouse" = "마우스가 있는 화면";
 "Screen Recording" = "화면 녹화";
-"Screen showing AltTab" = "AltTab이 표시되는 화면";
+"Screen showing AltTab" = "AmysTab이 표시되는 화면";
 "Search" = "검색";
 "Search — find a window by typing" = "검색 — 입력하여 윈도우 찾기";
 "Searches started during your trial: %@" = "체험 기간 중 시작한 검색 횟수: %@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "%@에 오신 것을 환영합니다";
 "What did you expect? What happened? Steps to reproduce…" = "예상했던 동작은? 실제로 일어난 일은? 재현 단계…";
 "What happened, and what did you expect?" = "무슨 일이 있었고, 어떤 동작을 기대하셨나요?";
-"What would make AltTab more useful for you?" = "AltTab이 어떻게 바뀌면 더 유용할까요?";
+"What would make AltTab more useful for you?" = "AmysTab이 어떻게 바뀌면 더 유용할까요?";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "비활성화하면 macOS의 보라색 화면 녹화 표시기가 나타나지 않으며 DRM 비디오 재생 시 깜박임을 방지합니다. 썸네일은 최신 상태로 유지되지 않을 수 있습니다.";
 "When fullscreen" = "전체 화면일 때";
 "When no open window" = "열린 윈도우가 없을 때";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "설정에서 언제든지 변경할 수 있습니다";
 "You can’t undo this action." = "이 작업은 되돌릴 수 없습니다.";
 "You may need to disable some conflicting system gestures" = "충돌하는 일부 시스템 제스처를 비활성화해야 할 수 있습니다";
-"You reached for AltTab Pro this week" = "이번 주에 AltTab Pro 기능을 찾으셨어요";
+"You reached for AltTab Pro this week" = "이번 주에 AmysTab Pro 기능을 찾으셨어요";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "현재 v%1$@를 사용 중입니다. v%2$@가 사용 가능합니다. 보고 있는 버그가 이미 수정되었을 수 있습니다 — 신고 전에 먼저 업데이트하고 확인해 주세요.";
-"Your AltTab Pro trial has ended" = "AltTab Pro 체험 기간이 끝났습니다";
+"Your AltTab Pro trial has ended" = "AmysTab Pro 체험 기간이 끝났습니다";
 "Your feedback will be submitted as a public GitHub issue." = "피드백은 공개 GitHub 이슈로 제출됩니다.";
-"Your Pro trial starts when AltTab is ready" = "AltTab을 사용할 준비가 되면 Pro 체험이 시작됩니다";
-"Your settings reset every time AltTab restarts." = "AltTab을 다시 시작할 때마다 설정이 초기화됩니다.";
+"Your Pro trial starts when AltTab is ready" = "AmysTab을 사용할 준비가 되면 Pro 체험이 시작됩니다";
+"Your settings reset every time AltTab restarts." = "AmysTab을 다시 시작할 때마다 설정이 초기화됩니다.";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "AltTab을 시작할 수 없습니다.";
+"AltTab couldn’t start." = "AmysTab을 시작할 수 없습니다.";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab이 키보드 또는 마우스에 접근할 수 없습니다. 다시 시도하거나 AltTab을 종료할 수 있습니다.";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AmysTab이 키보드 또는 마우스에 접근할 수 없습니다. 다시 시도하거나 AmysTab을 종료할 수 있습니다.";
 
 /* Startup recovery */
 "Try again" = "다시 시도";
-"AltTab Pro is still here" = "AltTab Pro는 언제든 이용할 수 있어요";
+"AltTab Pro is still here" = "AmysTab Pro는 언제든 이용할 수 있어요";
 "Not now" = "나중에";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "한 번 구매하면 검색, 추가 단축키 및 앱 아이콘을 사용할 수 있습니다.";
-"You've used AltTab %@ times over the last %d months." = "지난 %2$d개월 동안 AltTab을 %1$@번 사용했습니다.";
+"You've used AltTab %@ times over the last %d months." = "지난 %2$d개월 동안 AmysTab을 %1$@번 사용했습니다.";

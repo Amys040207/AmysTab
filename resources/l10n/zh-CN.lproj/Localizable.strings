@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "四指垂直滑动";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "已附上调试信息（版本、设置、硬件）以协助诊断问题。";
 "A little time." = "花点时间。";
-"A new version of AltTab is available" = "AltTab 有新版本可用";
+"A new version of AltTab is available" = "AmysTab 有新版本可用";
 "About %@" = "关于 %@";
 "Accessibility" = "辅助功能";
 "Activate" = "激活";
@@ -30,16 +30,16 @@
 "All Windows" = "所有窗口";
 "Allowed" = "允许";
 "Alphabetical Order" = "按字母顺序";
-"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AltTab 在您上次使用时崩溃了。发送崩溃报告有助于修复问题";
-"AltTab is ready" = "AltTab 已准备就绪";
-"AltTab is running without Screen Recording permissions. %@ won’t show." = "AltTab 正在运行但未获得屏幕录制权限。%@将无法显示。";
-"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AltTab 的偏好设置文件是一个符号链接。macOS 不支持用符号链接保存偏好设置。请在此处使用正常文件，而不是符号链接：";
-"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AltTab 的偏好设置文件无法被你的账户写入。请在此处修正该文件的所有者和权限：";
-"AltTab Pro" = "AltTab Pro";
-"AltTab requires some permissions" = "AltTab 需要一些权限";
-"AltTab requires this permission to focus windows for you." = "AltTab 需要此权限才能为你将窗口切换到前台。";
-"AltTab requires this permission to show you pictures of each window." = "AltTab 需要此权限才能向你显示每个窗口的画面。";
-"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AltTab 将通过状态图标显示窗口当前是否已最小化或全屏。";
+"AltTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "AmysTab 在您上次使用时崩溃了。发送崩溃报告有助于修复问题";
+"AltTab is ready" = "AmysTab 已准备就绪";
+"AltTab is running without Screen Recording permissions. %@ won’t show." = "AmysTab 正在运行但未获得屏幕录制权限。%@将无法显示。";
+"AltTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "AmysTab 的偏好设置文件是一个符号链接。macOS 不支持用符号链接保存偏好设置。请在此处使用正常文件，而不是符号链接：";
+"AltTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "AmysTab 的偏好设置文件无法被你的账户写入。请在此处修正该文件的所有者和权限：";
+"AltTab Pro" = "AmysTab Pro";
+"AltTab requires some permissions" = "AmysTab 需要一些权限";
+"AltTab requires this permission to focus windows for you." = "AmysTab 需要此权限才能为你将窗口切换到前台。";
+"AltTab requires this permission to show you pictures of each window." = "AmysTab 需要此权限才能向你显示每个窗口的画面。";
+"AltTab will show if the window is currently minimized or fullscreen with a status icon." = "AmysTab 将通过状态图标显示窗口当前是否已最小化或全屏。";
 "Always" = "始终";
 "Always send crash reports" = "始终发送崩溃报告";
 "and press" = "然后按";
@@ -128,7 +128,7 @@
 "Fullscreen/Defullscreen window" = "全屏/退出全屏窗口";
 "General" = "通用";
 "Gesture" = "手势";
-"Get more from AltTab with Pro" = "通过 Pro 获取 AltTab 更多功能";
+"Get more from AltTab with Pro" = "通过 Pro 获取 AmysTab 更多功能";
 "Get Pro" = "获取 Pro";
 "Get Pro for this version" = "获取适用于此版本的 Pro";
 "Get Pro to keep these features" = "获取 Pro 以继续使用这些功能";
@@ -138,7 +138,7 @@
 "Grant permission" = "授予权限";
 "Group apps" = "应用分组";
 "Group tabs" = "标签分组";
-"Help improve AltTab" = "帮助改进 AltTab";
+"Help improve AltTab" = "帮助改进 AmysTab";
 "Hide" = "隐藏";
 "Hide colored circles on mouse hover" = "鼠标悬停时隐藏彩色圆圈";
 "Hide Space number labels" = "隐藏桌面编号标签";
@@ -165,12 +165,12 @@
 "Large" = "大";
 "Later" = "稍后";
 "License doesn't cover this version" = "许可证不包含此版本";
-"License will remain valid and usable to activate AltTab on any machine" = "许可证仍然有效，可在任何设备上激活 AltTab";
+"License will remain valid and usable to activate AltTab on any machine" = "许可证仍然有效，可在任何设备上激活 AmysTab";
 "Light" = "浅色";
 "Lost your license key?" = "遗失许可证密钥？";
 "Lunch" = "午餐";
 "Machine %@" = "设备 %@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS 将 ⌘⌥⎋、⌘⌥⇧⎋ 和 ⌘⌥⇧⌃⎋ 保留用于强制退出，无法解除绑定。AltTab 无法使用它们。\n\n您的更改会将其中之一分配给：%@。";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. AltTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS 将 ⌘⌥⎋、⌘⌥⇧⎋ 和 ⌘⌥⇧⌃⎋ 保留用于强制退出，无法解除绑定。AmysTab 无法使用它们。\n\n您的更改会将其中之一分配给：%@。";
 "Manage activations, view receipts, etc" = "管理激活、查看收据等";
 "Maybe later" = "稍后再说";
 "Medium" = "中";
@@ -202,7 +202,7 @@
 "Paste your license key:" = "粘贴您的许可证密钥：";
 "Photos" = "照片";
 "Pick a machine to deactivate so you can activate here." = "请选择一台设备停用，以便在此处激活。";
-"Please drag AltTab into the Applications folder manually." = "请手动将 AltTab 拖动到应用程序文件夹。";
+"Please drag AltTab into the Applications folder manually." = "请手动将 AmysTab 拖动到应用程序文件夹。";
 "Please fill in the form" = "请填写表单";
 "press" = "按下";
 "Press %@" = "按 %@";
@@ -235,7 +235,7 @@
 "Screen including menu bar" = "包含菜单栏的屏幕";
 "Screen including mouse" = "包含鼠标的屏幕";
 "Screen Recording" = "屏幕录制";
-"Screen showing AltTab" = "显示 AltTab 的屏幕";
+"Screen showing AltTab" = "显示 AmysTab 的屏幕";
 "Search" = "搜索";
 "Search — find a window by typing" = "搜索 — 通过输入查找窗口";
 "Searches started during your trial: %@" = "试用期间开始的搜索次数：%@";
@@ -336,7 +336,7 @@
 "Welcome to %@" = "欢迎使用 %@";
 "What did you expect? What happened? Steps to reproduce…" = "您期望什么？发生了什么？重现步骤…";
 "What happened, and what did you expect?" = "发生了什么？您期望的结果是什么？";
-"What would make AltTab more useful for you?" = "怎样才能让 AltTab 对您更有用？";
+"What would make AltTab more useful for you?" = "怎样才能让 AmysTab 对您更有用？";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "停用后，可避免 macOS 的紫色屏幕录制指示器，并避免播放 DRM 视频时出现闪烁。缩略图的实时性会降低。";
 "When fullscreen" = "全屏时";
 "When no open window" = "无打开窗口时";
@@ -355,22 +355,22 @@
 "You can change it anytime in Settings" = "您可以随时在设置中更改";
 "You can’t undo this action." = "此操作无法撤销。";
 "You may need to disable some conflicting system gestures" = "您可能需要禁用一些冲突的系统手势";
-"You reached for AltTab Pro this week" = "你本周用到了 AltTab Pro";
+"You reached for AltTab Pro this week" = "你本周用到了 AmysTab Pro";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "您当前运行的是 v%1$@。v%2$@ 已可用。您遇到的错误可能已被修复 — 请先更新并检查，再提交报告。";
-"Your AltTab Pro trial has ended" = "您的 AltTab Pro 试用已结束";
+"Your AltTab Pro trial has ended" = "您的 AmysTab Pro 试用已结束";
 "Your feedback will be submitted as a public GitHub issue." = "您的反馈将作为公开的 GitHub issue 提交。";
-"Your Pro trial starts when AltTab is ready" = "AltTab 准备就绪后，Pro 试用期即开始";
-"Your settings reset every time AltTab restarts." = "每次重新启动 AltTab 时，你的设置都会被重置。";
+"Your Pro trial starts when AltTab is ready" = "AmysTab 准备就绪后，Pro 试用期即开始";
+"Your settings reset every time AltTab restarts." = "每次重新启动 AmysTab 时，你的设置都会被重置。";
 
 /* Startup recovery */
-"AltTab couldn’t start." = "AltTab 无法启动。";
+"AltTab couldn’t start." = "AmysTab 无法启动。";
 
 /* Startup recovery */
-"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AltTab 无法访问键盘或鼠标。你可以重试或退出 AltTab。";
+"AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab." = "AmysTab 无法访问键盘或鼠标。你可以重试或退出 AmysTab。";
 
 /* Startup recovery */
 "Try again" = "重试";
-"AltTab Pro is still here" = "AltTab Pro 随时为你准备";
+"AltTab Pro is still here" = "AmysTab Pro 随时为你准备";
 "Not now" = "暂时不用";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "只需一次购买，即可使用搜索、更多快捷键和 App 图标。";
-"You've used AltTab %@ times over the last %d months." = "过去 %2$d 个月里，你使用了 AltTab %1$@ 次。";
+"You've used AltTab %@ times over the last %d months." = "过去 %2$d 个月里，你使用了 AmysTab %1$@ 次。";
