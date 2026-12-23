@@ -79,8 +79,27 @@ namespace AmysTab
                 case Colors.Puppy: return new LinearGradientBrush(Rgb(0x9C8CFF), Rgb(0xFF93AE), 45);
                 case Colors.Pastel: return new LinearGradientBrush(Rgb(0xFFD6E7), Rgb(0xCDE9FF), 45);
                 case Colors.Midnight: return new LinearGradientBrush(Rgb(0x0A1030), Rgb(0x1D1444), 45);
-                default: return new Theme(Colors.Flowing, Appearance.Light).Background();
+                default: return Wheel();
             }
+        }
+
+        /// <summary>Every colour it flows through, around a circle. WPF has no conic gradient, so it is cut in thin slices.</summary>
+        private static Brush Wheel()
+        {
+            const int slices = 90;
+            var wheel = new DrawingGroup();
+            Point At(double slice) => new Point(50 + 71 * Math.Sin(slice / slices * 2 * Math.PI), 50 - 71 * Math.Cos(slice / slices * 2 * Math.PI));
+            for (var i = 0; i < slices; i++)
+            {
+                var position = (double)i / slices * flowAccents.Length;
+                var color = Mix(flowAccents[(int)position], flowAccents[((int)position + 1) % flowAccents.Length], position - Math.Floor(position));
+                // each slice reaches under the next, or hairlines show between them
+                var slice = new PathFigure(new Point(50, 50), new[] { new LineSegment(At(i), false), new LineSegment(At(i + (i == slices - 1 ? 1 : 1.6)), false) }, true);
+                wheel.Children.Add(new GeometryDrawing(Solid(Mix(color, System.Windows.Media.Colors.White, 0.25)), null, new PathGeometry(new[] { slice })));
+            }
+            var brush = new DrawingBrush(wheel) { Viewbox = new Rect(0, 0, 100, 100), ViewboxUnits = BrushMappingMode.Absolute };
+            brush.Freeze();
+            return brush;
         }
 
         public static bool SystemIsDark

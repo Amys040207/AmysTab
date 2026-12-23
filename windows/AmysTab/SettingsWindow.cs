@@ -175,14 +175,14 @@ namespace AmysTab
             Heading("Giao diện", "Chọn kiểu và màu bạn thích.");
             var styles = new Grid();
             var theme = new Theme(settings.Colors, settings.Appearance);
-            var scale = new[] { 0.76, 0.9, 1.05, 0.9 }[(int)settings.Size];
+            var scale = new[] { 0.74, 0.86, 1, 0.86 }[(int)settings.Size];
             var names = new[] { "Hình thu nhỏ", "Biểu tượng ứng dụng", "Tiêu đề" };
             for (var i = 0; i < 3; i++)
             {
                 var style = (TileStyle)i;
                 styles.ColumnDefinitions.Add(new ColumnDefinition());
                 var picture = Ui.Round(12, theme.Background(), settings.Style == style ? accent : line, 3);
-                picture.Height = 116;
+                picture.Height = 124;
                 picture.Child = StylePicture(style, theme);
                 picture.Child.RenderTransformOrigin = new Point(0.5, 0.5);
                 picture.Child.RenderTransform = new ScaleTransform(scale, scale);
@@ -208,33 +208,69 @@ namespace AmysTab
 
         private static UIElement StylePicture(TileStyle style, Theme theme)
         {
-            var panel = Ui.Round(9, Theme.Solid(Theme.Fade(System.Windows.Media.Colors.White, theme.IsDark ? 0.14 : 0.6)));
+            var panel = Ui.Round(9, Theme.Solid(Theme.Fade(System.Windows.Media.Colors.White, theme.IsDark ? 0.12 : 0.72)));
             panel.VerticalAlignment = VerticalAlignment.Center;
             panel.HorizontalAlignment = HorizontalAlignment.Center;
             panel.Padding = new Thickness(7);
             var inside = new StackPanel { Orientation = style == TileStyle.Titles ? Orientation.Vertical : Orientation.Horizontal };
-            var tints = new[] { 0xCFE6FF, 0xFFD9E8, 0xFFE3C9 };
+            var apps = new[] { (0x3D8BFF, "\uE774", "Trình duyệt"), (0xF4558F, "\uEC4F", "Nghe nhạc"), (0xF59A23, "\uE8D5", "Thư mục") };
             for (var i = 0; i < 3; i++)
             {
                 if (style == TileStyle.Thumbnails && i == 2) break;
                 var on = i == 1;
-                var cell = Ui.Round(7, on ? Theme.Solid(Theme.Fade(theme.Accent, 0.3)) : null, on ? Theme.Solid(theme.Accent) : null, on ? 1.5 : 0);
-                cell.Padding = new Thickness(on ? 4 : 5.5);
-                var tint = Theme.Solid(Theme.Rgb(tints[i]));
-                if (style == TileStyle.Thumbnails) cell.Child = new Border { Width = 62, Height = 48, CornerRadius = new CornerRadius(4), Background = Brushes.White, Child = new StackPanel { Children = { new Border { Height = 9, Background = tint, CornerRadius = new CornerRadius(4, 4, 0, 0) }, new Border { Height = 5, Margin = new Thickness(6, 7, 14, 0), Background = tint, CornerRadius = new CornerRadius(2) }, new Border { Height = 5, Margin = new Thickness(6, 5, 26, 0), Background = tint, CornerRadius = new CornerRadius(2) } } } };
-                else if (style == TileStyle.Icons) cell.Child = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(9), Background = tint, BorderBrush = Brushes.White, BorderThickness = new Thickness(2) };
-                else cell.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(4), Background = tint }, new Border { Width = 82, Height = 6, CornerRadius = new CornerRadius(3), Background = theme.SecondaryText, Opacity = 0.5, Margin = new Thickness(7, 0, 0, 0) } } };
+                var (tint, glyph, name) = apps[i];
+                var cell = Ui.Round(8, on ? Theme.Solid(Theme.Fade(theme.Accent, 0.28)) : null, on ? Theme.Solid(theme.Accent) : Brushes.Transparent, 2);
+                cell.Padding = new Thickness(5);
+                if (style == TileStyle.Icons) cell.Child = AppIcon(tint, glyph, 38);
+                else
+                {
+                    var small = style == TileStyle.Thumbnails;
+                    var title = Ui.Text(small ? i == 0 ? "Web" : "Nhạc" : name, small ? 9.5 : 12, theme.Text, FontWeights.SemiBold);
+                    title.Margin = new Thickness(5, 0, 0, 0);
+                    var head = new StackPanel { Orientation = Orientation.Horizontal, Children = { AppIcon(tint, glyph, small ? 13 : 18), title } };
+                    if (small) cell.Child = new StackPanel { Children = { head, WindowPicture(tint, glyph, i == 0) } };
+                    else { head.Width = 118; cell.Child = head; }
+                }
                 inside.Children.Add(cell);
             }
             panel.Child = inside;
             return panel;
         }
 
+        private static Border AppIcon(int tint, string glyph, double size)
+        {
+            var icon = Ui.Round(size * 0.27, Theme.Solid(Theme.Rgb(tint)));
+            icon.Width = icon.Height = size;
+            icon.Child = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = size * 0.55, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            return icon;
+        }
+
+        /// <summary>What a small picture of a window looks like: a page of text, or a player with its cover.</summary>
+        private static Border WindowPicture(int tint, string glyph, bool isPage)
+        {
+            Border Bar(double width, double height, Brush brush, double top) => new Border { Width = width, Height = height, CornerRadius = new CornerRadius(height / 2), Background = brush, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, top, 0, 0) };
+            var gray = Theme.Solid(Theme.Rgb(0xC3C7D3));
+            var color = Theme.Solid(Theme.Rgb(tint));
+            var content = new StackPanel { Margin = new Thickness(6, 5, 6, 0) };
+            if (isPage) foreach (var bar in new[] { Bar(30, 5, color, 0), Bar(46, 3, gray, 5), Bar(40, 3, gray, 3), Bar(44, 3, gray, 3), Bar(26, 3, gray, 3) }) content.Children.Add(bar);
+            else
+            {
+                content.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { AppIcon(tint, glyph, 22), new StackPanel { Margin = new Thickness(5, 3, 0, 0), Children = { Bar(19, 4, gray, 0), Bar(13, 3, gray, 4) } } } });
+                content.Children.Add(new Grid { Margin = new Thickness(0, 5, 0, 0), Children = { Bar(46, 3, gray, 0), Bar(27, 3, color, 0) } });
+            }
+            var window = Ui.Round(4, Brushes.White, Theme.Solid(Theme.Fade(ink, 0.18)), 1);
+            window.Width = 60;
+            window.Height = 46;
+            window.Margin = new Thickness(0, 4, 0, 0);
+            window.Child = content;
+            return window;
+        }
+
         private void KeysPage()
         {
             Heading("Phím tắt", "Bấm vào ô rồi nhấn phím bạn muốn. Esc để bỏ qua, chuột phải để xoá phím.");
             page.Children.Add(message);
-            if (settings.IsFirstRun) message.Text = "Xong rồi! Alt + Tab giờ mở AmysTab thay cho bảng của Windows.";
+            if (settings.IsFirstRun) message.Text = "Xong rồi! Nhấn Win + Tab để mở AmysTab. Muốn phím khác thì đổi ở dưới.";
             Card(KeyRow(KeyAction.Open), KeyRow(KeyAction.OpenSameApp));
             page.Children.Add(new TextBlock { Text = "Khi bảng đang mở, vẫn giữ phím mở rồi nhấn:", FontSize = 13.5, Foreground = soft, Margin = new Thickness(4, 0, 0, 8) });
             Card(new[] { KeyAction.Search, KeyAction.Group, KeyAction.Close, KeyAction.Minimize, KeyAction.Maximize, KeyAction.Quit }.Select(KeyRow).ToArray());
@@ -272,7 +308,7 @@ namespace AmysTab
             var problem = settings.Shortcuts.Check(action, hotkey, out var owner);
             message.Text = problem switch
             {
-                Shortcuts.Problem.NeedsModifier => $"“{KeyText(hotkey)}” cần đi kèm Alt, Ctrl hoặc Win, ví dụ Alt + Tab.",
+                Shortcuts.Problem.NeedsModifier => $"“{KeyText(hotkey)}” cần đi kèm Alt, Ctrl hoặc Win, ví dụ Win + Tab.",
                 Shortcuts.Problem.Reserved => $"“{KeyText(hotkey)}” đã dùng để điều khiển bảng, chọn phím khác nhé.",
                 Shortcuts.Problem.Taken => $"“{KeyText(hotkey)}” đang dùng cho “{keyNames[owner]}”.",
                 _ => ""
@@ -308,7 +344,7 @@ namespace AmysTab
             (updateStatus.Parent as Panel)?.Children.Remove(updateStatus);
             var check = new StackPanel { Orientation = Orientation.Horizontal, Children = { updateStatus, Button("Kiểm tra ngay", async () => await updater.Check(true)) } };
             Card(Row("Phiên bản " + Updater.Current.ToString(3), check), Row("Tự báo khi có bản mới", Toggle(settings.ChecksUpdates, on => settings.ChecksUpdates = on)));
-            if (Setup.IsInstalled) Card(Row("Gỡ app, trả lại Alt + Tab của Windows", Button("Gỡ AmysTab", Setup.AskToUninstall)));
+            if (Setup.IsInstalled) Card(Row("Gỡ app, trả lại Win + Tab của Windows", Button("Gỡ AmysTab", Setup.AskToUninstall)));
             page.Children.Add(new TextBlock { Text = "Làm bởi Amys 💜  Dựa trên AltTab của Louis Pontoise và những người đóng góp. Giấy phép GPL-3.0.", FontSize = 12.5, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 0, 0) });
         }
 

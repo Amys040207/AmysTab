@@ -70,7 +70,7 @@ namespace AmysTab
             {
                 updater.Found += release => tray.ShowBalloonTip(20000, $"AmysTab {release.Version} đã ra", "Bấm vào đây để cập nhật.", System.Windows.Forms.ToolTipIcon.None);
                 tray.BalloonTipClicked += async (s, e) => { if (updater.Available != null) await updater.Install(); else OpenSettings(); };
-                if (Array.IndexOf(args, Setup.Updated) >= 0) tray.ShowBalloonTip(8000, "AmysTab", $"Đã cập nhật lên {Updater.Current.ToString(3)}.", System.Windows.Forms.ToolTipIcon.None);
+                if (Array.IndexOf(args, Setup.Updated) >= 0) tray.ShowBalloonTip(8000, "AmysTab", $"Đã cập nhật lên {Updater.Current.ToString(3)}. Mở bảng bằng {SettingsWindow.KeyText(settings.Shortcuts[KeyAction.Open])}.", System.Windows.Forms.ToolTipIcon.None);
                 tray.MouseClick += (s, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) OpenSettings(); };
                 new Thread(() => { while (showSettings.WaitOne()) app.Dispatcher.BeginInvoke(new System.Action(OpenSettings)); }) { IsBackground = true }.Start();
                 if (Array.IndexOf(args, "--hidden") < 0) app.Dispatcher.BeginInvoke(new System.Action(OpenSettings));

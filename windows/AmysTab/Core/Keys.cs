@@ -31,10 +31,17 @@ namespace AmysTab.Core
     {
         public static readonly Dictionary<KeyAction, Hotkey> Defaults = new Dictionary<KeyAction, Hotkey>
         {
-            [KeyAction.Open] = new Hotkey(Mods.Alt, Vk.Tab), [KeyAction.OpenSameApp] = new Hotkey(Mods.Alt, Vk.Backquote),
+            [KeyAction.Open] = new Hotkey(Mods.Win, Vk.Tab), [KeyAction.OpenSameApp] = new Hotkey(Mods.Win, Vk.Backquote),
             [KeyAction.Search] = new Hotkey(Mods.None, 'F'), [KeyAction.Group] = new Hotkey(Mods.None, 'G'), [KeyAction.Close] = new Hotkey(Mods.None, 'W'), [KeyAction.Minimize] = new Hotkey(Mods.None, 'M'),
             [KeyAction.Maximize] = new Hotkey(Mods.None, 'S'), [KeyAction.Quit] = new Hotkey(Mods.None, 'Q')
         };
+        /// <summary>Alt opened the switcher up to 11.10.2. Whoever still has those keys gets the new ones, once.</summary>
+        public void LeaveOldDefaults()
+        {
+            foreach (var action in new[] { KeyAction.Open, KeyAction.OpenSameApp })
+                if (map[action].Equals(new Hotkey(Mods.Alt, Defaults[action].Key))) map[action] = Defaults[action];
+        }
+
         private readonly Dictionary<KeyAction, Hotkey> map = new Dictionary<KeyAction, Hotkey>(Defaults);
         public Hotkey this[KeyAction action] { get => map[action]; set => map[action] = value; }
         public static bool Opens(KeyAction action) => action == KeyAction.Open || action == KeyAction.OpenSameApp;

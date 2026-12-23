@@ -41,7 +41,7 @@ function Down($k) { [W]::keybd_event($k, 0, 0, [UIntPtr]::Zero); Start-Sleep -Mi
 function Up($k) { [W]::keybd_event($k, 0, 2, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
 function Tap($k) { Down $k; Up $k }
 function Click($x, $y) { [void][W]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120; [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 350 }
-$alt = 0xA4; $tab = 9; $esc = 27; $enter = 13; $right = 0x27
+$win = 0x5B; $tab = 9; $esc = 27; $enter = 13; $right = 0x27
 
 # scratch windows, each its own process
 $scratch = Join-Path $env:TEMP 'scratch.exe'
@@ -62,12 +62,19 @@ $log = "$env:LOCALAPPDATA\AmysTab\log.txt"
 function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
 # an older version finds the one on GitHub by itself, and a click on the notice installs it
 if ($Old) {
+  # how a download looks in its folder
+  $folder = Join-Path $env:TEMP 'downloads'; New-Item -ItemType Directory -Force $folder | Out-Null
+  Copy-Item $Exe "$folder\AmysTab-Windows.exe"
+  Set-Content "$folder\AmysTab-Windows.exe" -Stream Zone.Identifier "[ZoneTransfer]`r`nZoneId=3"
+  Invoke-WebRequest 'https://github.com/Amys040207/AmysTab/releases/latest/download/AmysTab-Windows.exe' -OutFile "$folder\Published.exe" -UseBasicParsing
+  Start-Process explorer.exe $folder; Start-Sleep -Seconds 5; Shot '19-downloads'
   Start-Process $Old; Start-Sleep -Seconds 4
   Check 'the old version runs' ((Get-Item $installed).VersionInfo.FileVersion -like '1.0.0*') (Get-Item $installed).VersionInfo.FileVersion
-  Start-Sleep -Seconds 18
+  Start-Sleep -Seconds 24
   $app = @(Get-Process AmysTab)[0]; $before = $app.Id
   $s = [W]::Of($app.Id, 'AmysTab'); Shot '16-update-notice'
-  At 755 80
+  Check 'the notice alone changes nothing' ((Get-Item $installed).VersionInfo.FileVersion -like '1.0.0*') ''
+  At 775 83
   for ($i = 0; $i -lt 40 -and (Get-Item $installed -ErrorAction SilentlyContinue).VersionInfo.FileVersion -like '1.0.0*'; $i++) { if ($i -eq 1) { Shot '17-updating' }; Start-Sleep -Milliseconds 400 }
   Start-Sleep -Seconds 5; Shot '18-updated'
   $app = @(Get-Process AmysTab -ErrorAction SilentlyContinue)
@@ -89,39 +96,39 @@ $file = "$env:APPDATA\AmysTab\settings.txt"
 $s = [W]::Of($app.Id, 'AmysTab')
 function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
 function Press($x, $y, $line) { At $x $y; $now = if (Test-Path $file) { @(Get-Content $file) } else { @() }; Check "click sets $line" ($now -contains $line) ($now -join ' ') }
-$keysTab = 142; $lookTab = 101
 At 760 172; Down 0xA2; Tap 0x20; Up 0xA2; Start-Sleep -Milliseconds 400
 Check 'a key can be recorded' ((Test-Path $file) -and (@(Get-Content $file) -contains 'key.Open=2:32')) ''
-At 760 172; Down $alt; Tap $tab; Up $alt; Start-Sleep -Milliseconds 400
-Check 'and Alt+Tab recorded back' (@(Get-Content $file) -contains 'key.Open=4:9') ''
+At 760 172; Down $win; Tap $tab; Up $win; Start-Sleep -Milliseconds 400
+Check 'and Win+Tab recorded back' (@(Get-Content $file) -contains 'key.Open=8:9') ''
 Shot '01b-keys'
 At 70 127; Start-Sleep -Milliseconds 300; Shot '01c-look'
 Press 545 184 'style=Icons'; Press 741 184 'style=Titles'; Press 351 184 'style=Thumbnails'
-Press 626 298 'size=Small'; Press 680 298 'size=Medium'; Press 732 298 'size=Large'; Shot '01d-large'; Press 798 298 'size=Auto'
-Press 710 417 'colors=Puppy'; Press 672 417 'colors=Standard'; Press 784 417 'colors=Midnight'; Press 747 417 'colors=Pastel'; Press 820 417 'colors=Flowing'
-Press 672 369 'appearance=Light'; Press 724 369 'appearance=Dark'; Shot '01e-dark'; Press 793 369 'appearance=System'
-Press 815 467 'puppies=0'; Press 815 467 'puppies=1'
-Press 815 536 'preview=0'; Press 815 536 'preview=1'
-Press 815 585 'groups=0'; Press 815 585 'groups=1'
+Press 626 306 'size=Small'; Press 680 306 'size=Medium'; Press 732 306 'size=Large'; Shot '01d-large'; Press 798 306 'size=Auto'
+Press 710 425 'colors=Puppy'; Press 672 425 'colors=Standard'; Press 784 425 'colors=Midnight'; Press 747 425 'colors=Pastel'; Press 820 425 'colors=Flowing'
+Press 672 377 'appearance=Light'; Press 724 377 'appearance=Dark'; Shot '01e-dark'; Press 793 377 'appearance=System'
+Press 815 475 'puppies=0'; Press 815 475 'puppies=1'
+Press 815 544 'preview=0'; Press 815 544 'preview=1'
+Press 815 593 'groups=0'; Press 815 593 'groups=1'
 $settings = Get-Process -Id $app.Id
 [void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
 
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '02-switcher'
+Down $win; Tap $tab; Start-Sleep -Milliseconds 900; Shot '02-switcher'
 $panel = [W]::Of($app.Id, 'AmysTab')
-Check 'Alt+Tab opens the switcher' ($panel -ne $null) ''
+Check 'Win+Tab opens the switcher' ($panel -ne $null) ''
 $was = [W]::Front()
 Tap $tab; Start-Sleep -Milliseconds 500; Shot '03-next'
-Up $alt; Start-Sleep -Milliseconds 900; Shot '04-released'
+Up $win; Start-Sleep -Milliseconds 900; Shot '04-released'
 Check 'letting go changes the window' ([W]::Front() -ne $was) "still $was"
 Check 'letting go closes the switcher' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
 
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x46; Up $alt; Start-Sleep -Milliseconds 300
-Tap 0x48; Tap 0x41; Tap 0x49; Start-Sleep -Milliseconds 700; Shot '05-search'
+Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x46; Start-Sleep -Milliseconds 300
+# the opening key is still down while typing
+Tap 0x48; Tap 0x41; Tap 0x49; Up $win; Start-Sleep -Milliseconds 700; Shot '05-search'
 Tap $enter; Start-Sleep -Milliseconds 900
 Check 'search finds the window' ([W]::Front() -eq 'Hai') ([W]::Front())
 
 # group: the picks go by keyboard, the layout by mouse
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $alt; Start-Sleep -Milliseconds 700; Shot '06-group'
+Down $win; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $win; Start-Sleep -Milliseconds 700; Shot '06-group'
 Check 'the switcher stays open while grouping' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
 Tap $enter; Start-Sleep -Milliseconds 300; Shot '07-picked'
 Tap $right; Tap $enter; Start-Sleep -Milliseconds 1500; Shot '08-arranged'
@@ -129,15 +136,15 @@ $area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 $placed = @($forms | ForEach-Object { , [W]::Of($_.Id, $null) } | Where-Object { [Math]::Abs(($_[3] - $_[1]) - $area.Height) -le 2 -and [Math]::Abs(($_[2] - $_[0]) - $area.Width / 2) -le 2 })
 Check 'two windows fill the halves' ($placed.Count -eq 2) (($forms | ForEach-Object { [W]::Of($_.Id, $null) -join ',' }) -join ' | ')
 Start-Sleep -Seconds 3
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '09-as-a-group'
-Tap $esc; Up $alt; Start-Sleep -Milliseconds 500
+Down $win; Tap $tab; Start-Sleep -Milliseconds 900; Shot '09-as-a-group'
+Tap $esc; Up $win; Start-Sleep -Milliseconds 500
 
 # the Group button itself, by mouse; the pointer first leaves the tiles
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 500
+Down $win; Tap $tab; Start-Sleep -Milliseconds 500
 $p = [W]::Of($app.Id, 'AmysTab')
 $middle = ($p[0] + $p[2]) / 2
 Click ([int]($middle + [Math]::Min(250, ($p[2] - $p[0]) / 2 - 22) - 40)) ($p[1] + 45)
-Up $alt; Start-Sleep -Milliseconds 500; Shot '10-button'
+Up $win; Start-Sleep -Milliseconds 500; Shot '10-button'
 Check 'the Group button keeps the switcher open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
 Tap $esc; Start-Sleep -Milliseconds 300; Shot '11-back'
 Tap $esc; Start-Sleep -Milliseconds 400
@@ -173,8 +180,14 @@ $log = "$env:LOCALAPPDATA\AmysTab\log.txt"
 Check 'nothing was logged' (-not (Test-Path $log)) $(if (Test-Path $log) { Get-Content $log -Raw })
 $defender = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
 if (Test-Path $defender) { & $defender -Scan -ScanType 3 -File $installed -DisableRemediation | Select-Object -Last 3 }
+Stop-Process -Id $app[0].Id -Force; Start-Sleep -Milliseconds 500
+Set-Content $file @('style=Titles', 'key.Open=4:9')
+$app = @(Start-Process $installed -PassThru -ArgumentList '--hidden'); Start-Sleep -Seconds 3
+Down $win; Tap $tab; Start-Sleep -Milliseconds 700
+Check 'the old default key becomes Win+Tab' ([W]::Of($app[0].Id, 'AmysTab') -ne $null) ''
+Tap $esc; Up $win
 Start-Process $installed -ArgumentList '--uninstall', '--quiet'; Start-Sleep -Seconds 6
 Check 'uninstalling leaves nothing' (-not (Get-Process AmysTab -ErrorAction SilentlyContinue) -and -not (Test-Path (Split-Path $installed)) -and -not (Test-Path $link) -and -not (Test-Path $listed) -and -not (Test-Path $file) -and -not (Get-ItemProperty $run).AmysTab) ''
-Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '15-windows-own-alt-tab'; Tap $esc; Up $alt
+Down $win; Tap $tab; Start-Sleep -Milliseconds 900; Shot '15-windows-own'; Tap $esc; Up $win
 $forms | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $failed

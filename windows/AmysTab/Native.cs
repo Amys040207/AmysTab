@@ -124,6 +124,8 @@ namespace AmysTab
             return (Down(0x10) ? Mods.Shift : 0) | (Down(0x11) ? Mods.Ctrl : 0) | (Down(0x12) ? Mods.Alt : 0) | (Down(0x5B) || Down(0x5C) ? Mods.Win : 0);
         }
 
+        public static void LetGo(params int[] keys) { foreach (var vk in keys) if ((GetAsyncKeyState(vk) & 0x8000) != 0) SendKeys((vk, false)); }
+
         /// <summary>Marks the keys we send ourselves, so our own hook lets them through.</summary>
         public static readonly IntPtr OwnInput = new IntPtr(0x414D5953);
 

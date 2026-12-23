@@ -53,6 +53,7 @@ namespace AmysTab
             if (values.TryGetValue("hiddenApps", out var hidden)) settings.HiddenApps = hidden;
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction)))
                 if (values.TryGetValue("key." + action, out var text) && Hotkey.Load(text) is Hotkey hotkey) settings.Shortcuts[action] = hotkey;
+            if (!values.ContainsKey("keys")) settings.Shortcuts.LeaveOldDefaults();
             return settings;
         }
 
@@ -62,7 +63,7 @@ namespace AmysTab
             var lines = new List<string>
             {
                 "style=" + Style, "size=" + Size, "appearance=" + Appearance, "colors=" + Colors, "afterRelease=" + AfterRelease,
-                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "hiddenApps=" + string.Join(", ", HiddenAppList)
+                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "hiddenApps=" + string.Join(", ", HiddenAppList), "keys=2"
             };
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction))) lines.Add($"key.{action}={Shortcuts[action].Save()}");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);

@@ -7,7 +7,7 @@ using AmysTab.Core;
 namespace AmysTab
 {
     /// <summary>
-    /// Watches the keyboard on its own thread: Windows skips a hook that answers late, and the plain Alt+Tab would show.
+    /// Watches the keyboard on its own thread: Windows skips a hook that answers late, and Windows' own switcher would show.
     /// While the switcher is open it also watches for clicks outside.
     /// </summary>
     internal sealed class KeyboardHook
@@ -69,7 +69,7 @@ namespace AmysTab
             // an Alt or Win press with nothing after it opens the app's menu or the Start menu once let go
             if (result.Swallow && isDown && (mods & (Mods.Alt | Mods.Win)) != 0) Native.SendKeys((UnusedKey, true), (UnusedKey, false));
             // typing must work even while the opening key is still down
-            if (result.Command == Command.Search && (mods & Mods.Alt) != 0 && Vk.Modifier(vk) == Mods.None) Native.SendKeys((0x12, false));
+            if (result.Command == Command.Search && Vk.Modifier(vk) == Mods.None) Native.LetGo(0x12, 0x5B, 0x5C);
             if (result.Command != Command.None) onCommand(result.Command, result.Recorded);
             return result.Swallow;
         }

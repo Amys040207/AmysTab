@@ -6,21 +6,29 @@ using Xunit;
 
 public class KeyMachineTests
 {
-    private const int AltKey = 0xA4, ShiftKey = 0xA0, CtrlKey = 0xA2;
+    private const int WinKey = 0x5B, ShiftKey = 0xA0, CtrlKey = 0xA2;
     private readonly KeyMachine machine = new KeyMachine();
-    private Command Press(int vk, Mods mods = Mods.Alt) => machine.Handle(vk, true, mods).Command;
+    private Command Press(int vk, Mods mods = Mods.Win) => machine.Handle(vk, true, mods).Command;
 
     [Fact]
-    public void TabCyclesAndLettingAltGoCommits()
+    public void OldDefaultKeysBecomeTheNewOnes()
     {
-        Assert.Equal(Command.None, machine.Handle(AltKey, true, Mods.None).Command);
-        var open = machine.Handle(Vk.Tab, true, Mods.Alt);
+        var shortcuts = new Shortcuts { [KeyAction.Open] = new Hotkey(Mods.Alt, Vk.Tab), [KeyAction.OpenSameApp] = new Hotkey(Mods.Ctrl, 'J') };
+        shortcuts.LeaveOldDefaults();
+        Assert.Equal((new Hotkey(Mods.Win, Vk.Tab), new Hotkey(Mods.Ctrl, 'J')), (shortcuts[KeyAction.Open], shortcuts[KeyAction.OpenSameApp]));
+    }
+
+    [Fact]
+    public void TabCyclesAndLettingWinGoCommits()
+    {
+        Assert.Equal(Command.None, machine.Handle(WinKey, true, Mods.None).Command);
+        var open = machine.Handle(Vk.Tab, true, Mods.Win);
         Assert.Equal((Command.Open, true), (open.Command, open.Swallow));
-        Assert.True(machine.Handle(Vk.Tab, false, Mods.Alt).Swallow);
+        Assert.True(machine.Handle(Vk.Tab, false, Mods.Win).Swallow);
         Assert.Equal(Command.Next, Press(Vk.Tab));
-        Assert.Equal(Command.Previous, Press(Vk.Tab, Mods.Alt | Mods.Shift));
-        Assert.Equal(Command.None, machine.Handle(ShiftKey, false, Mods.Alt).Command);
-        var release = machine.Handle(AltKey, false, Mods.None);
+        Assert.Equal(Command.Previous, Press(Vk.Tab, Mods.Win | Mods.Shift));
+        Assert.Equal(Command.None, machine.Handle(ShiftKey, false, Mods.Win).Command);
+        var release = machine.Handle(WinKey, false, Mods.None);
         Assert.Equal((Command.Commit, false), (release.Command, release.Swallow));
         Assert.False(machine.IsOpen);
     }
@@ -28,13 +36,13 @@ public class KeyMachineTests
     [Fact]
     public void OtherKeysPassUntouchedWhileClosed()
     {
-        foreach (var (vk, mods) in new[] { ((int)'W', Mods.None), (Vk.Tab, Mods.None), (Vk.Tab, Mods.Ctrl), (Vk.Tab, Mods.Alt | Mods.Ctrl), ('F', Mods.Alt) })
+        foreach (var (vk, mods) in new[] { ((int)'W', Mods.None), (Vk.Tab, Mods.None), (Vk.Tab, Mods.Ctrl), (Vk.Tab, Mods.Win | Mods.Ctrl), ('F', Mods.Win) })
         {
             var result = machine.Handle(vk, true, mods);
             Assert.Equal((Command.None, false), (result.Command, result.Swallow));
             Assert.False(machine.Handle(vk, false, mods).Swallow);
         }
-        Assert.Equal(Command.None, machine.Handle(AltKey, false, Mods.None).Command);
+        Assert.Equal(Command.None, machine.Handle(WinKey, false, Mods.None).Command);
     }
 
     [Fact]
@@ -43,17 +51,17 @@ public class KeyMachineTests
         Press(Vk.Tab);
         Assert.Equal(Command.Close, Press('W'));
         Assert.Equal(Command.None, Press('W'));
-        machine.Handle('W', false, Mods.Alt);
+        machine.Handle('W', false, Mods.Win);
         Assert.Equal(Command.Close, Press('W'));
         Assert.Equal(Command.Minimize, Press('M'));
-        Assert.True(machine.Handle('X', true, Mods.Alt).Swallow);
+        Assert.True(machine.Handle('X', true, Mods.Win).Swallow);
     }
 
     [Fact]
     public void AKeyHeldWhileTheSwitcherClosesNeverReachesTheApp()
     {
         Press(Vk.Tab);
-        machine.Handle(AltKey, false, Mods.None);
+        machine.Handle(WinKey, false, Mods.None);
         Assert.True(machine.Handle(Vk.Tab, true, Mods.None).Swallow);
         Assert.True(machine.Handle(Vk.Tab, false, Mods.None).Swallow);
         Assert.False(machine.Handle(Vk.Tab, true, Mods.None).Swallow);
@@ -64,7 +72,7 @@ public class KeyMachineTests
     {
         Press(Vk.Tab);
         Assert.Equal(Command.Search, Press('F'));
-        Assert.Equal(Command.None, machine.Handle(AltKey, false, Mods.None).Command);
+        Assert.Equal(Command.None, machine.Handle(WinKey, false, Mods.None).Command);
         Assert.True(machine.IsOpen);
         Assert.False(machine.Handle('W', true, Mods.None).Swallow);
         Assert.Equal(Command.Down, Press(Vk.Down, Mods.None));
@@ -77,14 +85,14 @@ public class KeyMachineTests
     {
         machine.AfterRelease = AfterRelease.Stay;
         Press(Vk.Tab);
-        Assert.Equal(Command.None, machine.Handle(AltKey, false, Mods.None).Command);
+        Assert.Equal(Command.None, machine.Handle(WinKey, false, Mods.None).Command);
         Assert.Equal(Command.None, machine.MissedRelease(Mods.None));
         Assert.Equal(Command.Next, Press(Vk.Tab, Mods.None));
         Assert.Equal(Command.Close, Press('W', Mods.None));
         Assert.Equal(Command.Cancel, Press(Vk.Escape, Mods.None));
         machine.AfterRelease = AfterRelease.Search;
         Press(Vk.Tab);
-        Assert.Equal(Command.Search, machine.Handle(AltKey, false, Mods.None).Command);
+        Assert.Equal(Command.Search, machine.Handle(WinKey, false, Mods.None).Command);
         Assert.True(machine.IsOpen);
     }
 
@@ -93,7 +101,7 @@ public class KeyMachineTests
     {
         Press(Vk.Tab);
         Assert.Equal(Command.Group, Press('G'));
-        Assert.Equal(Command.None, machine.Handle(AltKey, false, Mods.None).Command);
+        Assert.Equal(Command.None, machine.Handle(WinKey, false, Mods.None).Command);
         Assert.Equal(Command.None, machine.MissedRelease(Mods.None));
         Assert.Equal(Command.Right, Press(Vk.Right, Mods.None));
         Assert.Equal(Command.Commit, Press(Vk.Enter, Mods.None));
@@ -110,7 +118,7 @@ public class KeyMachineTests
     {
         Assert.Equal(Command.None, machine.MissedRelease(Mods.None));
         Press(Vk.Tab);
-        Assert.Equal(Command.None, machine.MissedRelease(Mods.Alt));
+        Assert.Equal(Command.None, machine.MissedRelease(Mods.Win));
         Assert.Equal(Command.Commit, machine.MissedRelease(Mods.None));
         Assert.False(machine.IsOpen);
     }
@@ -120,7 +128,7 @@ public class KeyMachineTests
     {
         var keys = new Shortcuts { [KeyAction.Open] = new Hotkey(Mods.Ctrl, Vk.Space), [KeyAction.Close] = new Hotkey(Mods.None, 'X'), [KeyAction.Quit] = default };
         machine.Shortcuts = keys;
-        Assert.False(machine.Handle(Vk.Tab, true, Mods.Alt).Swallow);
+        Assert.False(machine.Handle(Vk.Tab, true, Mods.Win).Swallow);
         Assert.Equal(Command.Open, Press(Vk.Space, Mods.Ctrl));
         Assert.Equal(Command.Close, Press('X', Mods.Ctrl));
         Assert.Equal(Command.None, Press('Q', Mods.Ctrl));
@@ -131,10 +139,10 @@ public class KeyMachineTests
     public void RecordingTakesAnyCombination()
     {
         machine.Record(true);
-        Assert.Equal(Command.None, machine.Handle(AltKey, true, Mods.None).Command);
-        var result = machine.Handle(Vk.Tab, true, Mods.Alt);
+        Assert.Equal(Command.None, machine.Handle(WinKey, true, Mods.None).Command);
+        var result = machine.Handle(Vk.Tab, true, Mods.Win);
         Assert.Equal(Command.Recorded, result.Command);
-        Assert.Equal(new Hotkey(Mods.Alt, Vk.Tab), result.Recorded);
+        Assert.Equal(new Hotkey(Mods.Win, Vk.Tab), result.Recorded);
         machine.Record(true);
         Assert.False(machine.Handle(Vk.Escape, true, Mods.None).Recorded.IsSet);
         Assert.False(machine.IsOpen);

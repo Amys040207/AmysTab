@@ -11,7 +11,7 @@ namespace AmysTab
 {
     /// <summary>
     /// The downloaded exe installs itself for this user, without admin rights: opening a newer one updates the app.
-    /// Windows' own Alt+Tab is never changed. The keyboard hook answers first while AmysTab runs, so it is back as soon as AmysTab is gone.
+    /// Windows' own Win+Tab is never changed. The keyboard hook answers first while AmysTab runs, so it is back as soon as AmysTab is gone.
     /// </summary>
     internal static class Setup
     {
@@ -60,7 +60,7 @@ namespace AmysTab
 
         public static void Uninstall(bool isQuiet)
         {
-            if (!isQuiet && MessageBox.Show("Gỡ AmysTab khỏi máy này?\nAlt + Tab của Windows sẽ trở lại như cũ.", "AmysTab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!isQuiet && MessageBox.Show("Gỡ AmysTab khỏi máy này?\nWin + Tab của Windows sẽ trở lại như cũ.", "AmysTab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             StopRunning();
             Settings.SetStartsWithWindows(false, target);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);

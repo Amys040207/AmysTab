@@ -56,13 +56,13 @@ Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** đ�
 
 1. Mở file `.exe` vừa tải, app tự cài và tự chạy cùng Windows.
 2. Nếu Windows hiện bảng xanh, bấm **Thông tin thêm** (More info) rồi **Vẫn chạy** (Run anyway).
-3. Xong! **Alt + Tab** giờ mở AmysTab thay cho bảng có sẵn của Windows.
+3. Xong! Nhấn **Win + Tab** để mở AmysTab. Muốn phím khác thì đổi trong Cài đặt.
 
-<img src="docs/images/keys-windows.svg" width="100%" alt="Giữ Alt và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, G nhóm, W đóng, M thu nhỏ, S phóng to, Q thoát"/>
+<img src="docs/images/keys-windows.svg" width="100%" alt="Giữ Win và bấm Tab, bấm Tab tiếp để chọn, thả tay để mở. F tìm kiếm, G nhóm, W đóng, M thu nhỏ, S phóng to, Q thoát"/>
 
 Phím nào cũng đổi được: bấm hình cún cạnh đồng hồ, vào **Phím tắt**.
 
-Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Alt + Tab của Windows trở lại như cũ. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
+Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Win + Tab của Windows trở lại như cũ. Có bản mới thì app tự báo, bấm **Cập nhật ngay** là xong. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
 
 <details>
 <summary><b>🛠️ Tự build từ mã nguồn</b></summary>
