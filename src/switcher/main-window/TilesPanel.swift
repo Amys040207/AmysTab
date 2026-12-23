@@ -59,6 +59,7 @@ class TilesPanel: NSPanel {
         // prevent further AppKit work
         TilesView.clearNeedsLayout()
         SearchDiscoveryHint.shared.refreshAfterVisibleWork()
+        PuppyCompanion.switcherMoved()
     }
 
 
@@ -150,6 +151,7 @@ class TilesPanel: NSPanel {
     private func beginOrderOut() {
         MainThreadStall.step()
         SearchDiscoveryHint.shared.cancel()
+        PuppyCompanion.switcherHidden()
         TilesView.clearNeedsLayout()
     }
 
@@ -173,6 +175,8 @@ class TilesPanel: NSPanel {
         CursorEvents.toggle(true)
         DispatchQueue.main.async { TilesView.scrollView.flashScrollers() }
         SearchDiscoveryHint.shared.switcherShown()
+        PuppyCompanion.switcherShown()
+        WallpaperColor.refresh()
     }
 
     static func maxThumbnailsWidth(_ screen: NSScreen = NSScreen.preferred) -> CGFloat {

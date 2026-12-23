@@ -330,7 +330,6 @@
 "Vim keys" = "Phím Vim";
 "Vim keys already assigned to other actions:\n%@" = "Phím Vim đã được gán cho các hành động khác:\n%@";
 "Visible Spaces" = "Không gian hiển thị";
-"Website" = "Trang web";
 "Weekend" = "Cuối tuần";
 "Weekend recipes" = "Món ngon";
 "Welcome to %@" = "Chào mừng đến với %@";
@@ -374,3 +373,10 @@
 "Not now" = "Để sau";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Tìm kiếm, phím tắt bổ sung và Biểu tượng ứng dụng có sẵn chỉ với một lần mua.";
 "You've used AltTab %@ times over the last %d months." = "Bạn đã dùng AmysTab %1$@ lần trong %2$d tháng qua.";
+"Colors" = "Bộ màu";
+"Default colors" = "Màu mặc định";
+"Puppy purple" = "Tím cún";
+"Pastel" = "Pastel";
+"Midnight" = "Nửa đêm";
+"Match wallpaper" = "Theo hình nền";
+"Show the puppy" = "Hiện bé cún";

@@ -330,7 +330,6 @@
 "Vim keys" = "Vim 键";
 "Vim keys already assigned to other actions:\n%@" = "Vim 键已分配给其他操作：\n%@";
 "Visible Spaces" = "可见的桌面";
-"Website" = "网站";
 "Weekend" = "周末";
 "Weekend recipes" = "周末食谱";
 "Welcome to %@" = "欢迎使用 %@";
@@ -374,3 +373,10 @@
 "Not now" = "暂时不用";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "只需一次购买，即可使用搜索、更多快捷键和 App 图标。";
 "You've used AltTab %@ times over the last %d months." = "过去 %2$d 个月里，你使用了 AmysTab %1$@ 次。";
+"Colors" = "配色";
+"Default colors" = "默认配色";
+"Puppy purple" = "小狗紫";
+"Pastel" = "粉彩";
+"Midnight" = "午夜";
+"Match wallpaper" = "匹配壁纸";
+"Show the puppy" = "显示小狗";

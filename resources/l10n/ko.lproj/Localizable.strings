@@ -330,7 +330,6 @@
 "Vim keys" = "Vim 키";
 "Vim keys already assigned to other actions:\n%@" = "Vim 키가 이미 다른 동작에 할당되어 있습니다:\n%@";
 "Visible Spaces" = "보이는 Space";
-"Website" = "웹사이트";
 "Weekend" = "주말";
 "Weekend recipes" = "주말 요리법";
 "Welcome to %@" = "%@에 오신 것을 환영합니다";
@@ -374,3 +373,10 @@
 "Not now" = "나중에";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "한 번 구매하면 검색, 추가 단축키 및 앱 아이콘을 사용할 수 있습니다.";
 "You've used AltTab %@ times over the last %d months." = "지난 %2$d개월 동안 AmysTab을 %1$@번 사용했습니다.";
+"Colors" = "색상";
+"Default colors" = "기본 색상";
+"Puppy purple" = "강아지 퍼플";
+"Pastel" = "파스텔";
+"Midnight" = "미드나이트";
+"Match wallpaper" = "배경화면에 맞추기";
+"Show the puppy" = "강아지 표시";

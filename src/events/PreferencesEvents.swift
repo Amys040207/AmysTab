@@ -11,6 +11,7 @@ class PreferencesEvents {
         "appearanceStyle",
         "appearanceSize",
         "appearanceTheme",
+        "colorTheme",
         "showOnScreen",
     ]
 

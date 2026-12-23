@@ -1,0 +1,27 @@
+# Puppy
+
+Two puppies sit on the top edge of the switcher panel, one near each corner, and react to what the user does.
+They live in their own click-through windows, so they cover no tile and never take the mouse or the keyboard.
+
+## Size and place
+- They are drawn at 1.6 times their base size, and shrink (down to the base size) when a tall switcher leaves less room above it
+- The left puppy mirrors the right one and moves at a slightly different pace
+- When the switcher is too narrow for both, only the right one shows
+
+## Mood when the switcher opens (first match wins)
+- No window to show: curious
+- At least 3 fewer windows than last time: love, for tidying up
+- 15 windows or more: sad
+- First summon after a 30 min break, or between 23:00 and 05:00: sleepy
+- Otherwise: happy
+
+## Mood afterwards
+- The selection moves: playful, and it hops toward the new selection
+- 5 moves within 1.5s: excited
+- 1.2s after the last move: back to the mood it had when the switcher opened
+- 5s without any move: asleep, until the next move
+
+## Constraints
+- Everything runs after the panel is on screen, so the puppy never delays the switcher
+- Animations run in the render server and stop when the switcher closes
+- With "Reduce motion" on, the puppy changes expression but doesn't move

@@ -104,9 +104,9 @@ final class StartupRecoveryWindow: NSWindow {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 480, height: 220), styleMask: [.titled], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         title = "AmysTab"
-        let title = NSTextField(wrappingLabelWithString: NSLocalizedString("AmysTab couldn’t start.", comment: ""))
+        let title = NSTextField(wrappingLabelWithString: NSLocalizedString("AltTab couldn’t start.", comment: ""))
         title.font = .boldSystemFont(ofSize: 15)
-        let message = NSTextField(wrappingLabelWithString: NSLocalizedString("AmysTab couldn’t access the keyboard or mouse. You can try again or quit AltTab.", comment: ""))
+        let message = NSTextField(wrappingLabelWithString: NSLocalizedString("AltTab couldn’t access the keyboard or mouse. You can try again or quit AltTab.", comment: ""))
         let retry = NSButton(title: NSLocalizedString("Try again", comment: ""), target: self, action: #selector(retryClicked))
         retry.bezelStyle = .rounded
         retry.keyEquivalent = "\r"

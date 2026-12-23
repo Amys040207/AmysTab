@@ -11,7 +11,7 @@ Chuyển cửa sổ trên Mac bằng phím tắt, có hình xem trước từng 
 
 ## Cài đặt
 
-1. Tải `AmysTab-11.10.2.zip` ở mục [Releases](https://github.com/Amys040207/AmysTab-app/releases), giải nén rồi kéo AmysTab vào thư mục Ứng dụng.
+1. Tải `AmysTab-11.10.2.zip` ở mục [Releases](https://github.com/Amys040207/AmysTab/releases), giải nén rồi kéo AmysTab vào thư mục Ứng dụng.
 2. Mở app. Nếu máy chặn, vào Cài đặt > Quyền riêng tư & Bảo mật, bấm **Vẫn mở**.
 3. Cấp quyền **Trợ năng** và **Ghi màn hình**, rồi mở lại app.
 

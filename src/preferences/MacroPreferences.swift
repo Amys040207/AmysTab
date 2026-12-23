@@ -375,6 +375,34 @@ enum AppearanceThemePreference: CaseIterable, SfSymbolMacroPreference {
     }
 }
 
+enum ColorThemePreference: CaseIterable, MacroPreference {
+    case standard
+    case puppy
+    case pastel
+    case midnight
+    case wallpaper
+
+    var localizedString: LocalizedString {
+        switch self {
+            case .standard: return NSLocalizedString("Default colors", comment: "")
+            case .puppy: return NSLocalizedString("Puppy purple", comment: "")
+            case .pastel: return NSLocalizedString("Pastel", comment: "")
+            case .midnight: return NSLocalizedString("Midnight", comment: "")
+            case .wallpaper: return NSLocalizedString("Match wallpaper", comment: "")
+        }
+    }
+
+    var palette: ColorPalette? {
+        switch self {
+            case .standard: return nil
+            case .puppy: return .puppy
+            case .pastel: return .pastel
+            case .midnight: return .midnight
+            case .wallpaper: return WallpaperColor.current.map { .matching($0) }
+        }
+    }
+}
+
 enum UpdatePolicyPreference: CaseIterable, MacroPreference {
     case manual
     case autoCheck

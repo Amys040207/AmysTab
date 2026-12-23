@@ -24,6 +24,7 @@ class TilesView {
     static var thumbnailsHeight = CGFloat(0.0)
     static var layoutCache = LayoutCache()
     static var thumbnailUnderLayer = TileUnderLayer()
+    private static let tintView = ColorTintView()
     static var thumbnailOverView = TileOverView()
     private static var initialized = false
 
@@ -322,6 +323,7 @@ class TilesView {
         let host = contentView.hostView
         scrollView?.removeFromSuperview()
         scrollView = ScrollView()
+        host.addSubview(tintView)
         if searchMode != .off {
             host.addSubview(searchField)
         } else {
@@ -338,6 +340,7 @@ class TilesView {
         let newView = cachedEffectView(for: desired)
         currentEffectViewKind = desired
         let host = newView.hostView
+        host.addSubview(tintView)
         if searchField.superview === contentView.hostView {
             host.addSubview(searchField)
         }
@@ -395,6 +398,7 @@ class TilesView {
         let underLayer = TilesView.thumbnailUnderLayer
         let selectedIndex = SwitcherSession.current?.selectedIndex ?? 0
         guard selectedIndex >= 0, selectedIndex < recycledViews.count else { return }
+        PuppyCompanion.selectionChanged(to: selectedIndex)
         let focusedView = recycledViews[selectedIndex]
         let hoveredView = SwitcherSession.current?.hoveredIndex.flatMap { $0 >= 0 && $0 < recycledViews.count ? recycledViews[$0] : nil }
         underLayer.updateHighlight(
@@ -593,6 +597,7 @@ class TilesView {
         if host !== contentView {
             host.frame = CGRect(origin: .zero, size: NSSize(width: frameWidth, height: frameHeight))
         }
+        tintView.update(NSSize(width: frameWidth, height: frameHeight))
         let scrollHeight = max(0, min(maxY, heightMax) - appIconsBottomViewportPadding * 2)
         scrollView.frame.size = NSSize(width: TilesView.thumbnailsWidth, height: scrollHeight)
         scrollView.frame.origin = CGPoint(x: originX, y: originY + appIconsBottomViewportPadding * 2)

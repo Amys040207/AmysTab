@@ -330,7 +330,6 @@
 "Vim keys" = "Vim-tangenter";
 "Vim keys already assigned to other actions:\n%@" = "Vim-tangenter är redan tilldelade andra åtgärder:\n%@";
 "Visible Spaces" = "Synliga skrivbord";
-"Website" = "Webbplats";
 "Weekend" = "Helg";
 "Weekend recipes" = "Helgrecept";
 "Welcome to %@" = "Välkommen till %@";
@@ -374,3 +373,10 @@
 "Not now" = "Inte nu";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Sökning, extra kortkommandon och appikoner är tillgängliga med ett engångsköp.";
 "You've used AltTab %@ times over the last %d months." = "Du har använt AmysTab %1$@ gånger under de senaste %2$d månaderna.";
+"Colors" = "Färger";
+"Default colors" = "Standardfärger";
+"Puppy purple" = "Valplila";
+"Pastel" = "Pastell";
+"Midnight" = "Midnatt";
+"Match wallpaper" = "Matcha bakgrundsbilden";
+"Show the puppy" = "Visa valpen";

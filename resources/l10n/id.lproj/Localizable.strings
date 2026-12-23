@@ -330,7 +330,6 @@
 "Vim keys" = "Tombol Vim";
 "Vim keys already assigned to other actions:\n%@" = "Tombol Vim sudah ditetapkan untuk tindakan lain:\n%@";
 "Visible Spaces" = "Ruang terlihat";
-"Website" = "Situs web";
 "Weekend" = "Akhir pekan";
 "Weekend recipes" = "Resep akhir pekan";
 "Welcome to %@" = "Selamat datang di %@";
@@ -374,3 +373,10 @@
 "Not now" = "Tidak sekarang";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Pencarian, pintasan tambahan, dan Ikon App tersedia dengan sekali pembelian.";
 "You've used AltTab %@ times over the last %d months." = "Anda telah menggunakan AmysTab %1$@ kali selama %2$d bulan terakhir.";
+"Colors" = "Warna";
+"Default colors" = "Warna default";
+"Puppy purple" = "Ungu anak anjing";
+"Pastel" = "Pastel";
+"Midnight" = "Tengah malam";
+"Match wallpaper" = "Sesuaikan dengan wallpaper";
+"Show the puppy" = "Tampilkan anak anjing";

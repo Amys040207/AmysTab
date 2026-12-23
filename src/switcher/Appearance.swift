@@ -27,19 +27,22 @@ class Appearance {
     static var imagesShadowColor = NSColor.red // for icon, thumbnail and windowless images
     static var material = LegacyMaterial.ultraDark
     static var highlightBorderWidth = CGFloat(3)
+    private(set) static var palette: ColorPalette?
+    private static var accentColor: NSColor { palette?.accent ?? NSColor.systemAccentColor }
 
     // theme: constants
     static var enablePanelShadow = true
-    static var highlightFocusedBackgroundColor: NSColor { get { NSColor.systemAccentColor.withAlphaComponent(0.2) } }
-    static var highlightHoveredBackgroundColor: NSColor { get { NSColor.systemAccentColor.withAlphaComponent(0.1) } }
-    static var highlightFocusedBorderColor: NSColor { get { NSColor.systemAccentColor } }
-    static var highlightHoveredBorderColor: NSColor { get { NSColor.systemAccentColor.withAlphaComponent(0.7) } }
+    static var highlightFocusedBackgroundColor: NSColor { get { accentColor.withAlphaComponent(0.2) } }
+    static var highlightHoveredBackgroundColor: NSColor { get { accentColor.withAlphaComponent(0.1) } }
+    static var highlightFocusedBorderColor: NSColor { get { accentColor } }
+    static var highlightHoveredBorderColor: NSColor { get { accentColor.withAlphaComponent(0.7) } }
     static var searchMatchHighlightColor: NSColor { get { NSColor.systemYellow.withAlphaComponent(0.5) } }
     static var searchMatchForegroundColor: NSColor { get { NSColor(calibratedWhite: 0.12, alpha: 1) } }
 
     private static var currentStyle: AppearanceStylePreference { Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) }
     private static var currentSize: AppearanceSizePreference { Preferences.effectiveAppearanceSize(SwitcherSession.activeShortcutIndex) }
     static var currentTheme: AppearanceThemePreference {
+        if let isDark = palette?.isDark { return isDark ? .dark : .light }
         let theme = Preferences.effectiveAppearanceTheme(SwitcherSession.activeShortcutIndex)
         return theme == .system ? NSAppearance.currentDrawing().getThemeName() : theme
     }
@@ -75,7 +78,13 @@ class Appearance {
         }
     }
 
+    static func updatePalette() {
+        palette = Preferences.colorTheme.palette
+    }
+
     private static func updateTheme() {
+        updatePalette()
+        WallpaperColor.refresh()
         highlightBorderWidth = currentStyle == .titles ? 2 : 3
         if currentTheme == .dark {
             darkTheme()

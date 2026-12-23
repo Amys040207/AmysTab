@@ -330,7 +330,6 @@
 "Vim keys" = "Touches Vim";
 "Vim keys already assigned to other actions:\n%@" = "Touches Vim déjà affectées à d'autres actions :\n%@";
 "Visible Spaces" = "Bureaux visibles";
-"Website" = "Site web";
 "Weekend" = "Week-end";
 "Weekend recipes" = "Nos recettes";
 "Welcome to %@" = "Bienvenue dans %@";
@@ -374,3 +373,10 @@
 "Not now" = "Pas maintenant";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "La recherche, les raccourcis supplémentaires et les icônes d’apps sont disponibles avec un achat unique.";
 "You've used AltTab %@ times over the last %d months." = "Vous avez utilisé AmysTab %1$@ fois au cours des %2$d derniers mois.";
+"Colors" = "Couleurs";
+"Default colors" = "Couleurs par défaut";
+"Puppy purple" = "Violet chiot";
+"Pastel" = "Pastel";
+"Midnight" = "Minuit";
+"Match wallpaper" = "Assorti au fond d’écran";
+"Show the puppy" = "Afficher le chiot";

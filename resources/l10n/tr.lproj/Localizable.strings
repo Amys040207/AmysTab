@@ -330,7 +330,6 @@
 "Vim keys" = "Vim tuşları";
 "Vim keys already assigned to other actions:\n%@" = "Vim tuşları zaten başka eylemlere atanmış:\n%@";
 "Visible Spaces" = "Görünen Alanlar";
-"Website" = "Web sitesi";
 "Weekend" = "Hafta sonu";
 "Weekend recipes" = "Hafta sonu tarifleri";
 "Welcome to %@" = "%@ uygulamasına hoş geldiniz";
@@ -374,3 +373,10 @@
 "Not now" = "Şimdi değil";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Arama, ek kısayollar ve Uygulama Simgeleri tek seferlik satın alımla kullanılabilir.";
 "You've used AltTab %@ times over the last %d months." = "Son %2$d ayda AmysTab’ı %1$@ kez kullandınız.";
+"Colors" = "Renkler";
+"Default colors" = "Varsayılan renkler";
+"Puppy purple" = "Yavru köpek moru";
+"Pastel" = "Pastel";
+"Midnight" = "Gece yarısı";
+"Match wallpaper" = "Duvar kâğıdına uydur";
+"Show the puppy" = "Yavru köpeği göster";

@@ -368,6 +368,8 @@ class AppearanceTab: NSObject {
     // setting instead of re-`NSLocalizedString`-ing them.
     static let labelSize = NSLocalizedString("Size", comment: "")
     static let labelTheme = NSLocalizedString("Theme", comment: "")
+    static let labelColors = NSLocalizedString("Colors", comment: "")
+    static let labelPuppy = NSLocalizedString("Show the puppy", comment: "")
     static let labelShortcutStyle = NSLocalizedString("After keys are released", comment: "")
     static let labelPreviewSelectedWindow = NSLocalizedString("Preview selected window", comment: "")
 
@@ -477,6 +479,8 @@ class AppearanceTab: NSObject {
                 ControlsTab.syncOverrideControlsToGlobal()
                 refreshAllOverrideInfoLabels()
             }), makeOverrideIcon("appearanceThemeOverride")])
+        table.addRow(leftText: AppearanceTab.labelColors, rightViews: LabelAndControl.makeDropdown("colorTheme", ColorThemePreference.allCases))
+        table.addRow(leftText: AppearanceTab.labelPuppy, rightViews: LabelAndControl.makeSwitch("puppyShown"))
         addAfterKeysReleasedRow(table)
         addPreviewSelectedWindowRow(table)
         table.addRow(rightViews: customizeStyleButton)

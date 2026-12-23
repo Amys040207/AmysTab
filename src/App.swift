@@ -15,7 +15,7 @@ class App: AppCenterApplication {
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as! String
     static let licence = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as! String
     static let author = "Amys"
-    static let repository = "https://github.com/Amys040207/AmysTab-app"
+    static let repository = "https://github.com/Amys040207/AmysTab"
     /// AltTab, which this app is a modified version of
     static let upstreamRepository = "https://github.com/lwouis/alt-tab-macos"
     static let appIcon: CGImage = {

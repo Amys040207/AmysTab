@@ -242,6 +242,9 @@
 "Close window" = "Close window";
 
 /* No comment provided by engineer. */
+"Colors" = "Colors";
+
+/* No comment provided by engineer. */
 "Conflicting shortcut" = "Conflicting shortcut";
 
 /* No comment provided by engineer. */
@@ -300,6 +303,9 @@
 
 /* Menubar option */
 "Debug Logs" = "Debug Logs";
+
+/* No comment provided by engineer. */
+"Default colors" = "Default colors";
 
 /* Name of the Accessibility permission since macOS 27: the first half of \"Device Control and Data Access\", as System Settings shows it */
 "Device Control" = "Device Control";
@@ -531,6 +537,9 @@
 "Manage activations, view receipts, etc" = "Manage activations, view receipts, etc";
 
 /* No comment provided by engineer. */
+"Match wallpaper" = "Match wallpaper";
+
+/* No comment provided by engineer. */
 "Maybe later" = "Maybe later";
 
 /* No comment provided by engineer. */
@@ -541,6 +550,9 @@
 
 /* No comment provided by engineer. */
 "Middle" = "Middle";
+
+/* No comment provided by engineer. */
+"Midnight" = "Midnight";
 
 /* No comment provided by engineer. */
 "Minimize/Deminimize window" = "Minimize/Deminimize window";
@@ -617,6 +629,9 @@
 /* No comment provided by engineer. */
 "Paste your license key:" = "Paste your license key:";
 
+/* No comment provided by engineer. */
+"Pastel" = "Pastel";
+
 /* Illustration: window.photos */
 "Photos" = "Photos";
 
@@ -661,6 +676,9 @@
 
 /* No comment provided by engineer. */
 "Pro Lifetime license activated for %@" = "Pro Lifetime license activated for %@";
+
+/* No comment provided by engineer. */
+"Puppy purple" = "Puppy purple";
 
 /* %@ is AltTab */
 "Quit %@" = "Quit %@";
@@ -826,6 +844,9 @@
 
 /* No comment provided by engineer. */
 "Show single window for all tabs" = "Show single window for all tabs";
+
+/* No comment provided by engineer. */
+"Show the puppy" = "Show the puppy";
 
 /* No comment provided by engineer. */
 "Show the search hint" = "Show the search hint";
@@ -1012,9 +1033,6 @@
 
 /* No comment provided by engineer. */
 "Visible Spaces" = "Visible Spaces";
-
-/* No comment provided by engineer. */
-"Website" = "Website";
 
 /* Illustration: window.weekend */
 "Weekend" = "Weekend";

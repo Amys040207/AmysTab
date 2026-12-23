@@ -330,7 +330,6 @@
 "Vim keys" = "Vim keys";
 "Vim keys already assigned to other actions:\n%@" = "Vim keys already assigned to other actions:\n%@";
 "Visible Spaces" = "Visible Spaces";
-"Website" = "Website";
 "Weekend" = "Weekend";
 "Weekend recipes" = "Weekend recipes";
 "Welcome to %@" = "Welcome to %@";
@@ -374,3 +373,10 @@
 "Not now" = "Not now";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Search, extra shortcuts and App Icons are a one-time purchase away.";
 "You've used AltTab %@ times over the last %d months." = "You've used AmysTab %@ times over the last %d months.";
+"Colors" = "Colors";
+"Default colors" = "Default colors";
+"Puppy purple" = "Puppy purple";
+"Pastel" = "Pastel";
+"Midnight" = "Midnight";
+"Match wallpaper" = "Match wallpaper";
+"Show the puppy" = "Show the puppy";
