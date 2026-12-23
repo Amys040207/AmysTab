@@ -26,7 +26,7 @@ struct SelectionWindow: Equatable {
 
 /// Snapshot of everything the kernel needs to pick the next selection. No globals, no AppKit.
 struct SelectionInputs: Equatable {
-    let list: [SelectionWindow]
+    var list: [SelectionWindow]
     let selectedIndex: Int
     let selectedTarget: String?
     /// True iff `Preferences.windowOrder[shortcutIndex] != .recentlyFocused`
@@ -52,6 +52,8 @@ struct SelectionInputs: Equatable {
     /// Defaults to `true`: the ordinary case, and what every scenario written before #5941 assumes.
     var currentWindowIsDrawn = true
     var removalFallback: SelectionRemovalFallback? = nil
+    /// The ids in their order before the user's dragged tiles were put in place. Empty when there are none.
+    var unpinned = [String]()
 }
 
 /// Who inherits the selection if the window a shortcut action was aimed at leaves the list, recorded at the
@@ -148,6 +150,15 @@ enum SelectionResolver {
 
     /// Mirrors `setInitialSelectedAndHoveredWindowIndex` — picks the index, defers reset to wrapper.
     static func initialPickIndex(_ i: SelectionInputs) -> Int? {
+        // a tile dragged to the front is not the window you are on: pick as if nothing had been dragged
+        if !i.unpinned.isEmpty {
+            let rank = Dictionary(i.unpinned.enumerated().map { ($1, $0) }) { first, _ in first }
+            let order = i.list.indices.sorted { (rank[i.list[$0].id] ?? .max, $0) < (rank[i.list[$1].id] ?? .max, $1) }
+            var plain = i
+            plain.list = order.map { i.list[$0] }
+            plain.unpinned = []
+            return initialPickIndex(plain).map { order[$0] }
+        }
         if i.useLastFocusedRule, let idx = getLastFocusedOrderWindowIndex(i.list) {
             return idx
         }

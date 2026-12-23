@@ -42,7 +42,7 @@ class CursorEvents {
     }
 
     static func observe() {
-        let eventMask = [CGEventType.leftMouseDown, CGEventType.leftMouseUp, CGEventType.rightMouseDown, CGEventType.rightMouseUp, CGEventType.otherMouseDown, CGEventType.otherMouseUp, CGEventType.mouseMoved].reduce(CGEventMask(0), { $0 | (1 << $1.rawValue) })
+        let eventMask = [CGEventType.leftMouseDown, CGEventType.leftMouseUp, CGEventType.rightMouseDown, CGEventType.rightMouseUp, CGEventType.otherMouseDown, CGEventType.otherMouseUp, CGEventType.mouseMoved, CGEventType.leftMouseDragged].reduce(CGEventMask(0), { $0 | (1 << $1.rawValue) })
         eventTap = CGEvent.createRequiredTap(control: "mouse",
             tap: .cgSessionEventTap,
             options: .defaultTap,
@@ -64,6 +64,9 @@ class CursorEvents {
             case .otherMouseDown: return handleOtherMouseDown(cgEvent)
             case .otherMouseUp: return handleOtherMouseUp(cgEvent)
             case .mouseMoved: return handleMouseMoved(cgEvent)
+            case .leftMouseDragged:
+                if sawLeftMouseDown { TileDrag.moved() }
+                return Unmanaged.passUnretained(cgEvent)
             case .tapDisabledByUserInput, .tapDisabledByTimeout:
                 if shouldBeEnabled { CGEvent.tapEnable(tap: eventTap!, enable: true) }
                 return Unmanaged.passUnretained(cgEvent)
@@ -100,12 +103,19 @@ class CursorEvents {
         mouseDownInsideSearchField = false
         guard isPointerInsideUi() else { return nil }
         mouseDownTarget = (findButtonUnderPointer() ?? findTileViewUnderPointer()) as AnyObject?
+        if let tile = mouseDownTarget as? TileView { TileDrag.press(tile) }
         return nil
     }
 
     private static func handleLeftMouseUp(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
         let sawDown = sawLeftMouseDown
         sawLeftMouseDown = false
+        if TileDrag.isOn {
+            TileDrag.end()
+            mouseDownTarget = nil
+            return nil
+        }
+        TileDrag.reset()
         if searchHintClick.end(inside: SearchDiscoveryHint.shared.containsMouseLocation) {
             mouseDownTarget = nil
             return Unmanaged.passUnretained(cgEvent)

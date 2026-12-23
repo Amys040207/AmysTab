@@ -124,6 +124,8 @@ namespace AmysTab.Core
         /// <summary>From here the switcher stays open, whatever keys are let go.</summary>
         public void BeginGroup() { lock (gate) if (mode == Mode.Holding || mode == Mode.Searching) mode = Mode.Grouping; }
         public void EndGroup() { lock (gate) if (mode == Mode.Grouping) { mode = Mode.Holding; released = true; } }
+        /// <summary>Letting the keys go no longer closes the switcher.</summary>
+        public void Stay() { lock (gate) if (mode == Mode.Holding) released = true; }
         public void Close() { lock (gate) if (mode != Mode.Recording) mode = Mode.Idle; }
         public void Record(bool on) { lock (gate) mode = on ? Mode.Recording : Mode.Idle; }
 

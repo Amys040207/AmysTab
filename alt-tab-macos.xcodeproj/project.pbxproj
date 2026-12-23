@@ -509,6 +509,10 @@
 		A37500000000000000000D12 /* SplitLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D10 /* SplitLayoutTests.swift */; };
 		A37500000000000000000D21 /* GroupBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D20 /* GroupBuilder.swift */; };
 		A37500000000000000000D31 /* GroupBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D30 /* GroupBar.swift */; };
+		A37500000000000000000D41 /* TilePins.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D40 /* TilePins.swift */; };
+		A37500000000000000000D42 /* TilePins.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D40 /* TilePins.swift */; };
+		A37500000000000000000D52 /* TilePinsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D50 /* TilePinsTests.swift */; };
+		A37500000000000000000D61 /* TileDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000D60 /* TileDrag.swift */; };
 		A37500000000000000000C01 /* SplitGroupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C00 /* SplitGroupResolver.swift */; };
 		A37500000000000000000C02 /* SplitGroupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C00 /* SplitGroupResolver.swift */; };
 		A37500000000000000000C12 /* SplitGroupResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000C10 /* SplitGroupResolverTests.swift */; };
@@ -1013,6 +1017,10 @@
 		A37500000000000000000D10 /* SplitLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitLayoutTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000D20 /* GroupBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBuilder.swift; sourceTree = "<group>"; };
 		A37500000000000000000D30 /* GroupBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBar.swift; sourceTree = "<group>"; };
+		A37500000000000000000D40 /* TilePins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TilePins.swift; sourceTree = "<group>"; };
+		A37500000000000000000D50 /* TilePinsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TilePinsTests.swift; sourceTree = "<group>"; };
+		A37500000000000000000D60 /* TileDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDrag.swift; sourceTree = "<group>"; };
+		A37500000000000000000D70 /* TileDragSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TileDragSpecs.md; sourceTree = "<group>"; };
 		A37500000000000000000C00 /* SplitGroupResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroupResolver.swift; sourceTree = "<group>"; };
 		A37500000000000000000C10 /* SplitGroupResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroupResolverTests.swift; sourceTree = "<group>"; };
 		A37500000000000000000C20 /* SplitGroups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitGroups.swift; sourceTree = "<group>"; };
@@ -1478,6 +1486,7 @@
 				A3750000000000000000F000 /* puppy */,
 				A3750000000000000000F001 /* color-theme */,
 				A3750000000000000000F002 /* split-groups */,
+				A3750000000000000000F003 /* tile-drag */,
 				D04BA62E30174C336E4080FA /* main-window */,
 				F00DCAFE0000000000000002 /* Search.swift */,
 				F00DCAFE0000000000000003 /* SearchTestable.swift */,
@@ -2081,6 +2090,17 @@
 			path = puppy;
 			sourceTree = "<group>";
 		};
+		A3750000000000000000F003 /* tile-drag */ = {
+			isa = PBXGroup;
+			children = (
+				A37500000000000000000D40 /* TilePins.swift */,
+				A37500000000000000000D50 /* TilePinsTests.swift */,
+				A37500000000000000000D60 /* TileDrag.swift */,
+				A37500000000000000000D70 /* TileDragSpecs.md */,
+			);
+			path = "tile-drag";
+			sourceTree = "<group>";
+		};
 		A3750000000000000000F002 /* split-groups */ = {
 			isa = PBXGroup;
 			children = (
@@ -2383,6 +2403,8 @@
 				A37500000000000000000C02 /* SplitGroupResolver.swift in Sources */,
 				A37500000000000000000D12 /* SplitLayoutTests.swift in Sources */,
 				A37500000000000000000D02 /* SplitLayout.swift in Sources */,
+				A37500000000000000000D42 /* TilePins.swift in Sources */,
+				A37500000000000000000D52 /* TilePinsTests.swift in Sources */,
 				A37500000000000000000C12 /* SplitGroupResolverTests.swift in Sources */,
 				A37500000000000000000072 /* ColorPaletteTests.swift in Sources */,
 				5E6010B00000000000000003 /* TileGridLayout.swift in Sources */,
@@ -2552,6 +2574,8 @@
 				A37500000000000000000D31 /* GroupBar.swift in Sources */,
 				A37500000000000000000D21 /* GroupBuilder.swift in Sources */,
 				A37500000000000000000D01 /* SplitLayout.swift in Sources */,
+				A37500000000000000000D41 /* TilePins.swift in Sources */,
+				A37500000000000000000D61 /* TileDrag.swift in Sources */,
 				A37500000000000000000C21 /* SplitGroups.swift in Sources */,
 				A37500000000000000000081 /* FlowingPastel.swift in Sources */,
 				A37500000000000000000091 /* ColorTintView.swift in Sources */,

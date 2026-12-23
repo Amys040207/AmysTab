@@ -57,6 +57,7 @@ class TilesView {
     static func endSearchSession() {
         MainThreadStall.step()
         GroupBuilder.reset()
+        TileDrag.reset()
         Windows.updateSearchQuery("")
         TilesPanel.shared.resetFrozenPosition()
         searchMode = .off

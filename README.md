@@ -23,6 +23,10 @@ Chia 3, chia 4 cũng được.
 
 Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** để thôi.
 
+## ✋ Kéo cửa sổ tới chỗ bạn thích
+
+Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn rồi thả. Lần sau mở bảng nó vẫn nằm đó.
+
 ## 🐶 Hai bé cún biết buồn vui
 
 <img src="docs/images/moods.svg" width="100%" alt="Tám biểu cảm của cún"/>

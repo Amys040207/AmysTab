@@ -88,6 +88,13 @@ final class SelectionResolverTests: XCTestCase {
     }
 
     /// A6. All windows filtered out (e.g. by search). Same as A1 — empty visible list.
+    func testInitialPickIgnoresWhereTilesWereDragged() {
+        let list = [w("old", focusOrder: 2), w("current", focusOrder: 0), w("previous", focusOrder: 1)]
+        var i = inputs(list: list)
+        i.unpinned = ["current", "previous", "old"]
+        XCTAssertEqual(SelectionResolver.initialPickIndex(i), 2)
+    }
+
     func testInitialPickAllInvisible() {
         let list = [w("a", visible: false), w("b", visible: false), w("c", visible: false)]
         let i = inputs(list: list)

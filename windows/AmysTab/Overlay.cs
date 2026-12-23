@@ -31,7 +31,7 @@ namespace AmysTab
     /// <summary>A borderless window above everything, which never takes the keyboard from the app in front.</summary>
     internal class Overlay : Window
     {
-        private readonly List<IntPtr> thumbnails = new List<IntPtr>();
+        private readonly List<(IntPtr id, IntPtr window, Box place)> thumbnails = new List<(IntPtr, IntPtr, Box)>();
         public IntPtr Handle { get; }
         public Box Place { get; private set; }
         protected Screen Screen = null!;
@@ -80,15 +80,27 @@ namespace AmysTab
                 properties.Source = Pixels(window.Frame.MoveTo(window.Frame.X - whole.Left, window.Frame.Y - whole.Top));
             }
             if (Native.DwmUpdateThumbnailProperties(thumbnail, ref properties) != 0) { Native.DwmUnregisterThumbnail(thumbnail); return false; }
-            thumbnails.Add(thumbnail);
+            thumbnails.Add((thumbnail, window.Handle, inWindow));
             return true;
+        }
+
+        /// <summary>Shows the pictures of `windows` this far from their place.</summary>
+        protected void ShiftThumbnails(IEnumerable<AppWindow> windows, double x, double y)
+        {
+            foreach (var window in windows)
+                foreach (var (id, handle, place) in thumbnails)
+                {
+                    if (handle != window.Handle) continue;
+                    var properties = new Native.ThumbnailProperties { Flags = 1, Destination = Pixels(place.MoveTo(place.X + x, place.Y + y).Scale(Screen.Scale)) };
+                    Native.DwmUpdateThumbnailProperties(id, ref properties);
+                }
         }
 
         private static Native.Rect Pixels(Box box) => new Native.Rect { Left = (int)Math.Round(box.X), Top = (int)Math.Round(box.Y), Right = (int)Math.Round(box.Right), Bottom = (int)Math.Round(box.Bottom) };
 
         protected void ClearThumbnails()
         {
-            foreach (var thumbnail in thumbnails) Native.DwmUnregisterThumbnail(thumbnail);
+            foreach (var thumbnail in thumbnails) Native.DwmUnregisterThumbnail(thumbnail.id);
             thumbnails.Clear();
         }
     }

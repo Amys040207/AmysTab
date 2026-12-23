@@ -352,3 +352,50 @@ public class ReleaseTests
         Assert.Null(Release.Parse("<html>"));
     }
 }
+
+public class TilePinsTests
+{
+    private static long[] One(char tile) => new long[] { tile };
+    private static string Order(TilePins pins, string tiles) => string.Concat(pins.Order(tiles, One));
+
+    [Fact]
+    public void ADraggedTileStaysWhileTheOthersKeepFlowing()
+    {
+        var pins = new TilePins();
+        Assert.Equal("BCAD", string.Concat(pins.Move("ABCD".ToList(), 0, 2, One)));
+        Assert.Equal("BCAD", Order(pins, "ABCD"));
+        Assert.Equal("DBAC", Order(pins, "DBCA"));
+        Assert.Equal("DEAB", Order(pins, "DEBA"));
+    }
+
+    [Fact]
+    public void EarlierDragsKeepThePlaceTheyShowAt()
+    {
+        var pins = new TilePins();
+        var order = pins.Move("ABCD".ToList(), 3, 0, One);
+        order = pins.Move(order, 3, 0, One);
+        Assert.Equal("CDAB", string.Concat(order));
+        Assert.Equal("CDBA", Order(pins, "BACD"));
+    }
+
+    [Fact]
+    public void WithFewerWindowsAPinnedTileGoesLastAndComesBack()
+    {
+        var pins = new TilePins();
+        pins.Move("ABCD".ToList(), 0, 3, One);
+        Assert.Equal("BA", Order(pins, "AB"));
+        Assert.Equal("BCDA", Order(pins, "ABCD"));
+        pins.Forget(id => id == 'A');
+        Assert.Equal("ABCD", Order(pins, "ABCD"));
+    }
+
+    [Fact]
+    public void AGroupIsHeldByAnyOfItsWindows()
+    {
+        var pins = new TilePins();
+        long[] Ids(string tile) => tile.Select(c => (long)c).ToArray();
+        pins.Move(new[] { "AB", "C", "D" }, 0, 2, Ids);
+        Assert.Equal(new[] { "C", "D", "BA" }, pins.Order(new[] { "BA", "C", "D" }, Ids));
+        Assert.Equal(new[] { "C", "D", "A", "B" }, pins.Order(new[] { "A", "B", "C", "D" }, Ids));
+    }
+}

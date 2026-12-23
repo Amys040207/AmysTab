@@ -288,7 +288,8 @@ class Windows {
             restoreDefaultOnSearchClear: shouldRestoreDefaultSelectionOnSearchClear,
             bestMatchOnSearchChange: shouldSelectBestMatchOnSearchChange,
             currentWindowIsDrawn: currentWindowIsDrawn(),
-            removalFallback: session.removalFallback)
+            removalFallback: session.removalFallback,
+            unpinned: TileDrag.unpinned)
     }
 
     private static func currentWindowIsDrawn() -> Bool {
@@ -541,7 +542,7 @@ class Windows {
         }
     }
 
-    private static func sort() {
+    static func sort() {
         // Raw, as `shouldDisplay` passes it: smart-case reads its uppercase letters, and `Search` caches per raw query.
         let query = SwitcherSession.current?.searchQuery ?? ""
         let normalizedQuery = Search.normalizedQuery(query)
@@ -564,6 +565,7 @@ class Windows {
                 minimizedAtEnd: minimizedAtEnd,
                 sortType: sortType)
         }
+        list = TileDrag.arrange(list)
     }
 
     private static func orderWindow(_ window: Window, _ query: String, _ searchActive: Bool) -> OrderWindow {

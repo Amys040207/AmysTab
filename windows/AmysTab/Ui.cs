@@ -9,6 +9,8 @@ namespace AmysTab
 {
     internal static class Ui
     {
+        public static Vector Origin(this Box box) => new Vector(box.X, box.Y);
+
         public static T At<T>(this T element, Box box) where T : FrameworkElement
         {
             Canvas.SetLeft(element, box.X);

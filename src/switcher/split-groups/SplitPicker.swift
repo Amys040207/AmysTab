@@ -11,7 +11,7 @@ enum SplitPicker {
 
     /// Runs whenever the hovered or selected tile may have changed.
     static func update() {
-        guard let (_, group, isHovered) = groupUnderAttention() else { return hide() }
+        guard !TileDrag.isOn, let (_, group, isHovered) = groupUnderAttention() else { return hide() }
         if isShown && owner !== group { hide() }
         pending?.cancel()
         let work = DispatchWorkItem { show() }

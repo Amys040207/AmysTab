@@ -45,6 +45,8 @@ namespace AmysTab
         private readonly List<IntPtr> picked = new List<IntPtr>();
         private SplitLayout layout = SplitLayout.All[0];
         private bool isGrouping;
+        private readonly TileDrag drag = new TileDrag();
+        private TilePins pins = new TilePins();
 
         public Switcher(Settings settings, KeyMachine machine, Action<bool> watchClicks) : base(false, false)
         {
@@ -74,8 +76,10 @@ namespace AmysTab
             watch.Tick += (s, e) => Watch();
             later.Tick += (s, e) => { later.Stop(); ShowPicker(); };
             previewLater.Tick += (s, e) => { previewLater.Stop(); if (isOpen && Current != null) preview.Show(Current, screen, Handle); };
-            MouseMove += (s, e) => OnMouse(e.GetPosition(stage));
-            MouseLeftButtonUp += (s, e) => { if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
+            MouseMove += (s, e) => { if (drag.Item != null && e.LeftButton == MouseButtonState.Pressed) Drag(e.GetPosition(stage)); else OnMouse(e.GetPosition(stage)); };
+            MouseLeftButtonDown += (s, e) => { var at = e.GetPosition(stage); if (CanDrag && TileAt(at) is int index) drag.Press(items[index], index, at, tiles[index].Box); };
+            LostMouseCapture += (s, e) => EndDrag();
+            MouseLeftButtonUp += (s, e) => { if (drag.IsOn) { ReleaseMouseCapture(); return; } drag.Reset(); if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
             MouseDown += (s, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.GetPosition(stage)) is int index) { Select(index, true); Act(Command.Close); } };
             picker.Chosen += window => { machine.Close(); Finish(); WindowList.Focus(window, new AppWindow[0]); };
             HwndSource.FromHwnd(Handle)!.AddHook(NoKeyMenu);
@@ -132,8 +136,12 @@ namespace AmysTab
             query.CaretBrush = theme.Text;
             hint.Foreground = theme.SecondaryText;
             search.Background = theme.Field;
+            pins.Forget(id => Native.GetWindowThreadProcessId(new IntPtr(id), out _) == 0);
+            // the window used before this one, wherever the user keeps it
+            var recent = Filter(false);
             items = Filter();
-            selected = items.Count > 1 && items[0].Windows.Any(w => w.Handle == before) ? 1 : 0;
+            var first = recent.Count > 1 && recent[0].Windows.Any(w => w.Handle == before) ? recent[1] : recent.FirstOrDefault();
+            selected = first == null ? 0 : items.FindIndex(i => i.Main == first.Main);
             Rebuild(false);
             Show();
             Rebuild(false);
@@ -146,6 +154,8 @@ namespace AmysTab
         {
             if (!isOpen) return;
             isOpen = false;
+            drag.Reset();
+            ReleaseMouseCapture();
             watch.Stop();
             later.Stop();
             previewLater.Stop();
@@ -218,11 +228,12 @@ namespace AmysTab
 
         // MARK: tiles
 
-        private List<Item> Filter()
+        private List<Item> Filter(bool usePins = true)
         {
             var shown = onlyApp == null ? windows : windows.Where(w => w.Path == onlyApp).ToList();
             if (query.Text.Trim().Length > 0) return shown.Where(w => Texts.Matches(query.Text, w.Title + " " + w.App)).Select(w => new Item(w)).ToList();
-            return onlyApp == null && settings.Groups && !isGrouping ? WindowList.Group(shown) : shown.Select(w => new Item(w)).ToList();
+            var found = settings.Groups && onlyApp == null && !isGrouping ? WindowList.Group(shown) : shown.Select(w => new Item(w)).ToList();
+            return usePins && onlyApp == null ? pins.Order(found, Ids) : found;
         }
 
         private void Rebuild(bool keepSelection = true)
@@ -249,11 +260,16 @@ namespace AmysTab
             search.BeginAnimation(Canvas.LeftProperty, null);
             stage.Children.Add(search);
             StyleSearch();
-            for (var i = 0; i < items.Count; i++)
+            var dragged = drag.IsOn ? items.FindIndex(drag.IsAbout) : -1;
+            if (drag.IsOn && dragged < 0) drag.Reset();
+            var made = new Tile[items.Count];
+            // the dragged tile comes last, to pass over the others
+            foreach (var i in Enumerable.Range(0, items.Count).OrderBy(i => i == dragged))
             {
                 var box = grid.Tiles[i];
-                tiles.Add(new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + Edge + header), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail));
+                made[i] = new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + Edge + header), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail);
             }
+            tiles.AddRange(made);
             if (items.Count == 0)
                 stage.Children.Add(new Border { Child = new TextBlock { Text = "Không thấy cửa sổ nào", FontSize = 16, Foreground = theme.SecondaryText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }
                     .At(new Box(Edge, Edge + header, width, height)));
@@ -301,11 +317,57 @@ namespace AmysTab
             later.Stop();
             previewLater.Stop();
             preview.Dismiss();
-            if (Current == null) return;
+            if (Current == null || drag.IsOn) return;
             if (settings.Preview) previewLater.Start();
             if (!Current.IsGroup) return;
             later.Interval = TimeSpan.FromMilliseconds(byMouse ? 80 : 300);
             later.Start();
+        }
+
+        // MARK: dragging a tile
+
+        private static IEnumerable<long> Ids(Item item) => item.Windows.Select(w => w.Handle.ToInt64());
+        private bool CanDrag => isOpen && !isGrouping && onlyApp == null && query.Text.Trim().Length == 0 && items.Count > 1;
+
+        private void Drag(Point at)
+        {
+            if (!drag.IsOn)
+            {
+                if (!CanDrag || !drag.Starts(at)) return;
+                drag.Begin(pins.Copy());
+                machine.Stay();
+                CaptureMouse();
+                Cursor = Cursors.SizeAll;
+                selected = items.FindIndex(drag.IsAbout);
+                Rebuild();
+            }
+            var index = items.FindIndex(drag.IsAbout);
+            if (index < 0) return;
+            if (drag.Target(TileAt(at) is int over ? items[over] : null))
+            {
+                var to = TileAt(at)!.Value;
+                items = pins.Move(items, index, to, Ids);
+                selected = to;
+                // the panel may have moved under the pointer
+                var from = Place;
+                Rebuild();
+                at = new Point(at.X + from.X - Place.X, at.Y + from.Y - Place.Y);
+                index = items.FindIndex(drag.IsAbout);
+                drag.Passed(TileAt(at) is int now ? items[now] : null);
+            }
+            var shift = (Vector)at - drag.Grab - tiles[index].Box.Origin();
+            tiles[index].Lift(shift);
+            ShiftThumbnails(items[index].Windows, shift.X, shift.Y);
+        }
+
+        private void EndDrag()
+        {
+            if (!drag.IsOn) return;
+            // back where it was: nothing to remember
+            if (items.FindIndex(drag.IsAbout) == drag.Home) pins = drag.Before;
+            drag.Reset();
+            Cursor = null;
+            if (isOpen) Rebuild();
         }
 
         // MARK: the windows of a group
@@ -394,7 +456,7 @@ namespace AmysTab
         private void ShowPicked()
         {
             picked.RemoveAll(p => windows.All(w => w.Handle != p));
-            for (var i = 0; i < tiles.Count; i++) tiles[i].Number(picked.IndexOf(items[i].Main.Handle) + 1, stage);
+            for (var i = 0; i < tiles.Count; i++) tiles[i].Number(picked.IndexOf(items[i].Main.Handle) + 1);
             StyleSearch();
         }
 
@@ -406,9 +468,13 @@ namespace AmysTab
             private readonly TileStyle style;
             private readonly TextBlock name;
             private Border? badge;
+            private readonly Canvas stage = new Canvas();
 
-            public Tile(Item item, Box box, TileStyle style, double picture, Theme theme, Canvas stage, Func<AppWindow, Box, bool> addThumbnail)
+            public void Lift(Vector by) { stage.RenderTransform = new TranslateTransform(by.X, by.Y); stage.Opacity = 0.92; }
+
+            public Tile(Item item, Box box, TileStyle style, double picture, Theme theme, Canvas panel, Func<AppWindow, Box, bool> addThumbnail)
             {
+                panel.Children.Add(stage);
                 Box = box;
                 this.theme = theme;
                 this.style = style;
@@ -440,7 +506,7 @@ namespace AmysTab
             }
 
             /// <summary>The place of this window in the group being made; 0 for none. Never over the live picture, which Windows paints on top of everything here.</summary>
-            public void Number(int number, Canvas stage)
+            public void Number(int number)
             {
                 if (badge != null) { stage.Children.Remove(badge); badge = null; if (style != TileStyle.Icons) name.Width += 30; }
                 if (number == 0) return;
@@ -467,6 +533,33 @@ namespace AmysTab
                 back.BorderBrush = on ? Theme.Solid(theme.Accent) : null;
                 back.BorderThickness = new Thickness(on ? 2.5 : 0);
             }
+        }
+    }
+
+    /// <summary>A tile the mouse holds. It becomes a drag once the pointer has moved a little, so a click stays a click.</summary>
+    internal sealed class TileDrag
+    {
+        private Point start;
+        private Item? passed;
+        public Item? Item { get; private set; }
+        public Vector Grab { get; private set; }
+        public int Home { get; private set; }
+        public bool IsOn { get; private set; }
+        public TilePins Before { get; private set; } = new TilePins();
+
+        public void Press(Item item, int index, Point at, Box tile) { Reset(); Item = item; Home = index; start = at; Grab = (Vector)at - tile.Origin(); }
+        public bool Starts(Point at) => (at - start).Length > 8;
+        public void Begin(TilePins before) { IsOn = true; Before = before; }
+        public void Reset() { IsOn = false; Item = passed = null; }
+        public bool IsAbout(Item other) => Item != null && other.Main.Handle == Item.Main.Handle;
+
+        /// <summary>After trading places, the pointer may still be over the other tile when it is wider: it must leave before they trade again.</summary>
+        public void Passed(Item? under) => passed = under;
+        public bool Target(Item? under)
+        {
+            if (under != null && passed != null && under.Main.Handle == passed.Main.Handle) return false;
+            passed = null;
+            return under != null && !IsAbout(under);
         }
     }
 
