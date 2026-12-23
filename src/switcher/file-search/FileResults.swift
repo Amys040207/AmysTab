@@ -10,6 +10,10 @@ enum FileResults {
     private(set) static var kind: FoundKind?
     private(set) static var state = SearchGroupsState(filesFirst: false)
     private static var pressed: FileResultsView.Target?
+    /// Whether `files` are for what is typed now
+    private static var isAnswered = false
+    /// The answer that waits for a second Return
+    private(set) static var asked: QuickAnswer?
 
     static var isShown: Bool { TilesView.isSearchEditing && !GroupBuilder.isOn && !Search.normalizedQuery(query).isEmpty }
     /// Whether Return opens a file: the tiles then show no selection
@@ -18,9 +22,11 @@ enum FileResults {
 
     static func queryChanged() {
         if Search.normalizedQuery(query).isEmpty { files = []; kind = nil }
-        mixAnswers()
+        isAnswered = false
+        asked = nil
         state.filesFirst = Preferences.searchFilesFirst
         state.hasWindows = Windows.list.contains { Windows.shouldDisplay($0) }
+        mixAnswers()
         state.fileCount = items.count
         state.queryChanged()
         view.scrollToTop()
@@ -31,6 +37,9 @@ enum FileResults {
     private static func mixAnswers() {
         let (first, later) = isShown && kind == nil ? QuickActions.find(query) : ([], [])
         items = FileSearchResolver.merged(files, first: first, later: later)
+        // alone it would take Return away from the windows
+        guard isShown, kind == nil, isAnswered, first.isEmpty, !items.isEmpty || !state.hasWindows, let search = QuickActions.answers.webSearch(query) else { return }
+        items.append(FoundItem(search))
     }
 
     static func answersChanged() {
@@ -43,8 +52,14 @@ enum FileResults {
 
     private static func search() {
         guard isShown else { return FileSearch.cancel() }
-        FileSearch.ask(query, kind, isDeep: Preferences.searchDeep) { found in
+        ask(query, otherwise: QuickActions.answers.withoutVerb(query))
+    }
+
+    private static func ask(_ words: String, otherwise less: String?) {
+        FileSearch.ask(words, kind, isDeep: Preferences.searchDeep) { found in
+            if found.isEmpty, let less { return ask(less, otherwise: nil) }
             files = found
+            isAnswered = true
             answersChanged()
         }
     }
@@ -54,6 +69,8 @@ enum FileResults {
         (items, files) = ([], [])
         kind = nil
         pressed = nil
+        asked = nil
+        isAnswered = false
         state = SearchGroupsState(filesFirst: Preferences.searchFilesFirst)
         view.clear()
     }
@@ -108,6 +125,11 @@ enum FileResults {
     private static func open(_ index: Int, revealing: Bool) {
         guard items.indices.contains(index) else { return }
         let item = items[index], url = URL(fileURLWithPath: item.path)
+        if let answer = item.answer, answer.asksTwice, asked != answer {
+            asked = answer
+            view.needsDisplay = true
+            return
+        }
         App.hideUi()
         if let answer = item.answer { return QuickActions.perform(answer.act) }
         if revealing { NSWorkspace.shared.activateFileViewerSelecting([url]) } else { NSWorkspace.shared.open(url) }
@@ -137,6 +159,7 @@ enum FileResults {
                 return true
             case kVK_Return, kVK_ANSI_KeypadEnter:
                 guard state.isInFiles else { return false }
+                guard !event.isARepeat else { return true }
                 open(state.selected, revealing: event.modifierFlags.contains(.command))
                 return true
             default: return false

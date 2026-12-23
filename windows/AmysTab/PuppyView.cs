@@ -134,11 +134,11 @@ namespace AmysTab
         }
 
         /// <summary>Head to paws with the hat, as a picture with an outline that keeps white fur apart from a light taskbar.</summary>
-        public BitmapSource Portrait(int pixels)
+        public BitmapSource Portrait(int pixels, bool hasOutline = true)
         {
             var hat = worn[Slot.Hat].Children.OfType<Path>().Select(TopOf).DefaultIfEmpty(0).Max();
             // under a very tall hat the paws are left out instead
-            double top = Math.Max(isCat ? 116 : 103, hat), side = Math.Min(126, top - 4), line = pixels / 36.0, scale = (pixels - line * 2) / side;
+            double top = Math.Max(isCat ? 116 : 103, hat), side = Math.Min(126, top - 4), line = hasOutline ? pixels / 36.0 : 0, scale = (pixels - line * 2) / side;
             Effect = null;
             // at 16 pixels its own eyes would be a blur
             if (pixels < 28) for (var i = 0; i < 2; i++) { Fill(eyes[i], Oval(eyeCenters[i].X, eyeCenters[i].Y, 7.5, 9), ink); shines[i].Shape.Data = null; }
@@ -155,6 +155,7 @@ namespace AmysTab
             }
             var place = new Rect(0, 0, pixels, pixels);
             var plain = Draw(to => to.DrawRectangle(new VisualBrush(this) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(W / 2 - side / 2, H - top, side, side) }, null, new Rect(line, line, side * scale, side * scale)));
+            if (!hasOutline) return plain;
             return Draw(to =>
             {
                 for (var step = 0; step < 12; step++)

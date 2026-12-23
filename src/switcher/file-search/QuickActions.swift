@@ -1,19 +1,20 @@
 import Cocoa
-import CoreAudio
-import CoreWLAN
 
 /// Does what a quick answer offers, and keeps the exchange rates. See `FileSearchSpecs.md`.
 enum QuickActions {
     static let answers: QuickAnswers = {
         let file = Bundle.main.url(forResource: "quick-answers", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
         let isVietnamese = Bundle.main.preferredLocalizations.first == "vi"
-        return QuickAnswers(file, isVietnamese: isVietnamese, locale: .current, home: isVietnamese ? "VND" : Locale.current.currencyCode ?? "USD")
+        var answers = QuickAnswers(file, isVietnamese: isVietnamese, locale: .current, home: isVietnamese ? "VND" : Locale.current.currencyCode ?? "USD")
+        answers.findApp = InstalledApps.name
+        return answers
     }()
+    private static let step = Float(0.1)
 
     /// What goes before the files, and what goes after the best of them.
     static func find(_ query: String) -> (first: [QuickAnswer], later: [QuickAnswer]) {
         if let exchange = answers.exchange(query) { return (money(exchange).map { [$0] } ?? [], []) }
-        if let sum = answers.sum(query) { return ([sum], []) }
+        if let answer = answers.conversion(query) ?? answers.sum(query) { return ([answer], []) }
         let (isSure, commands) = answers.command(query)
         return isSure ? (commands, []) : ([], commands)
     }
@@ -23,52 +24,71 @@ enum QuickActions {
             case .copy(let text):
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(text, forType: .string)
-            case .run(let id):
+            case .run(let id, let values):
                 // letting go of Return would wake the screen again
                 let delay = ["screenOff", "sleep", "lock"].contains(id) ? 0.6 : 0
-                DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay) { if !run(id) { DispatchQueue.main.async { NSSound.beep() } } }
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    if !run(id, values) { PetNote.show(answers.text("failed"), mood: .sad) }
+                }
         }
     }
 
-    private static func run(_ id: String) -> Bool {
+    private static func run(_ id: String, _ values: [String]) -> Bool {
+        let value = values.first ?? "", number = Double(value) ?? 0
         switch id {
-            case "wifiOn", "wifiOff": return (try? CWWiFiClient.shared().interface()?.setPower(id == "wifiOn")) != nil
-            case "mute", "unmute": return setMuted(id == "mute")
-            case "dark", "light": return setDark(id == "dark")
-            case "lock": return lock()
-            case "sleep": return power("sleepnow")
-            case "screenOff": return power("displaysleepnow")
+            case "wifiOn", "wifiOff": return QuickSystem.setWifi(id == "wifiOn")
+            case "bluetoothOn", "bluetoothOff": return QuickSystem.setBluetooth(id == "bluetoothOn")
+            case "mute", "unmute": return QuickSystem.setMuted(id == "mute")
+            case "dark", "light": return QuickSystem.setDark(id == "dark")
+            case "lock": return QuickSystem.lock()
+            case "sleep": return QuickSystem.power("sleepnow")
+            case "screenOff": return QuickSystem.power("displaysleepnow")
+            case "volume": return QuickSystem.setVolume(Float(number / 100))
+            case "volumeUp", "volumeDown": return QuickSystem.volume.map { QuickSystem.setVolume($0 + (id == "volumeUp" ? step : -step)) } ?? false
+            case "brightness": return QuickSystem.setBrightness(Float(number / 100))
+            case "brightnessUp", "brightnessDown": return QuickSystem.brightness.map { QuickSystem.setBrightness($0 + (id == "brightnessUp" ? step : -step)) } ?? false
+            case "play": return QuickSystem.pressMediaKey(16)
+            case "next": return QuickSystem.pressMediaKey(17)
+            case "previous": return QuickSystem.pressMediaKey(18)
+            case "showDesktop": return QuickSystem.showDesktop()
+            case "screenshot": return NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app"))
+            case "awake", "awakeAlways": return say("awake", if: QuickSystem.stayAwake(id == "awake" ? number : nil))
+            case "awakeOff":
+                QuickSystem.sleepAsUsual()
+                return say("done", if: true)
+            case "remind":
+                QuickReminders.add(values.last ?? "", after: number)
+                return say("soon", if: true)
+            case "timersOff":
+                QuickReminders.cancelAll()
+                return say("cancelled", if: true)
+            case "openApp": return InstalledApps.open(value)
+            case "quitApp": return InstalledApps.quit(value)
+            case "url", "openSite", "openSiteMaybe": return URL(string: value).map { NSWorkspace.shared.open($0) } ?? false
+            case "settings": return open("x-apple.systempreferences:" + value.split(separator: " ")[0])
+            case "settingsAll": return open("x-apple.systempreferences:")
+            case "openDownloads": return open(.downloadsDirectory)
+            case "openDesktop": return open(.desktopDirectory)
+            case "openDocuments": return open(.documentDirectory)
+            case "openPictures": return open(.picturesDirectory)
+            case "openTrash": return open(.trashDirectory)
+            case "emptyTrash": return QuickSystem.emptyTrash()
+            case "restart": return QuickSystem.tellLoginWindow("rest")
+            case "shutdown": return QuickSystem.tellLoginWindow("shut")
+            case "logout": return QuickSystem.tellLoginWindow("rlgo")
             default: return false
         }
     }
 
-    private static func power(_ what: String) -> Bool { (try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: [what])) != nil }
-
-    private static func symbol<T>(_ framework: String, _ name: String, _ type: T.Type) -> T? {
-        guard let library = dlopen("/System/Library/PrivateFrameworks/" + framework, RTLD_LAZY), let symbol = dlsym(library, name) else { return nil }
-        return unsafeBitCast(symbol, to: type)
+    private static func say(_ text: String, if isDone: Bool) -> Bool {
+        if isDone { PetNote.show(answers.text(text)) }
+        return isDone
     }
 
-    /// What the lock in the Apple menu does. There is no public way.
-    private static func lock() -> Bool {
-        guard let lock = symbol("login.framework/Versions/Current/login", "SACLockScreenImmediate", (@convention(c) () -> Int32).self) else { return false }
-        return lock() == 0
-    }
+    private static func open(_ address: String) -> Bool { URL(string: address).map { NSWorkspace.shared.open($0) } ?? false }
 
-    /// The public way, AppleScript, would first ask for the permission to control System Events.
-    private static func setDark(_ isDark: Bool) -> Bool {
-        guard let set = symbol("SkyLight.framework/SkyLight", "SLSSetAppearanceThemeLegacy", (@convention(c) (Bool) -> Void).self) else { return false }
-        set(isDark)
-        return true
-    }
-
-    private static func setMuted(_ isMuted: Bool) -> Bool {
-        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        var device = AudioDeviceID(0), size = UInt32(MemoryLayout<AudioDeviceID>.size), value = UInt32(isMuted ? 1 : 0)
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr else { return false }
-        address.mSelector = kAudioDevicePropertyMute
-        address.mScope = kAudioDevicePropertyScopeOutput
-        return AudioObjectSetPropertyData(device, &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value) == noErr
+    private static func open(_ folder: FileManager.SearchPathDirectory) -> Bool {
+        FileManager.default.urls(for: folder, in: .userDomainMask).first.map { NSWorkspace.shared.open($0) } ?? false
     }
 
     // MARK: - Exchange rates

@@ -11,56 +11,61 @@
 
 </div>
 
-**AmysTab** thay bảng chuyển cửa sổ có sẵn trên Mac và Windows. Bạn thấy rõ từng cửa sổ đang mở, gõ vài chữ là tìm ra file, làm được phép tính hay tắt wifi ngay tại chỗ. Trên bảng có hai bé cún hoặc mèo ngồi cùng bạn, khuya thì mặc đồ ngủ, bạn làm lâu thì nhắc nghỉ. App miễn phí.
+**AmysTab** thay bảng chuyển cửa sổ có sẵn trên Mac và Windows. Thấy rõ từng cửa sổ, tìm được mọi thứ trong máy, gõ một câu là máy làm theo, và có hai bé cún hoặc mèo ngồi cùng bạn. Miễn phí.
 
-| | |
-|:--|:--|
-| 🪟 **[Chuyển cửa sổ](#keep)** | Xem trước từng cửa sổ, kéo để sắp xếp, kéo ra ngoài để đóng |
-| 🧩 **[Xếp màn hình](#split)** | Chia đôi, chia 3, chia 4, mở lại cả nhóm bằng một cú bấm |
-| 🔎 **[Tìm mọi thứ](#search)** | App, file, ảnh, cả chữ nằm bên trong tài liệu và ảnh |
-| ⚡ **[Gõ là làm](#quick)** | Tính toán, đổi tiền, tắt wifi, khoá máy ngay trong ô tìm kiếm |
-| 🐶 **[Hai bé biết quan tâm](#pets)** | Mặc đồ ngủ khi khuya, nhắc uống nước, xỉu khi pin yếu |
-| 👗 **[Tủ đồ và Khoe đồ](#wardrobe)** | Hơn 170 món, 12 phông nền để chụp ảnh gửi bạn bè |
+<div align="center">
 
-<a name="search"></a>
+**[⚡ Gõ là làm](#quick)** &nbsp;·&nbsp; **[🔎 Tìm kiếm](#search)** &nbsp;·&nbsp; **[🪟 Cửa sổ](#windows-tiles)** &nbsp;·&nbsp; **[🐶 Hai bé](#pets)** &nbsp;·&nbsp; **[👗 Tủ đồ](#wardrobe)** &nbsp;·&nbsp; **[🎨 Giao diện](#looks)** &nbsp;·&nbsp; **[💾 Tải về](#mac)**
 
-## 🔎 Một ô tìm được mọi thứ
-
-<img src="docs/images/search.svg" width="100%" alt="Mở bảng, bấm ô tìm kiếm rồi gõ. Cửa sổ đang mở và app, file, ảnh trong máy hiện thành hai nhóm, bấm vào là mở"/>
-
-Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra.
-
-- **Ra đúng thứ cần:** gõ `abc` thì ra `abc.vim`, không lẫn những file có tên dài ngoằng tình cờ chứa mấy chữ đó.
-- **Xem trước ngay trong bảng:** ảnh thì hiện ảnh, file chữ và code thì hiện mấy dòng đầu, kèm loại file, dung lượng, ngày sửa, chỗ lưu.
+</div>
 
 <a name="quick"></a>
 
-### ⚡ Gõ là làm luôn
+## ⚡ Gõ là làm
 
-Ô tìm kiếm còn biết tính, đổi tiền và nghe lời:
+<img src="docs/images/do.svg" width="100%" alt="Gõ mở zalo giúp t đi, nhắc t uống nước sau 20 phút, âm lượng 50, 100 usd, 25*4, 5 km sang mile, còn mấy ngày tới Tết, youtube nhạc lofi, tắt máy: app làm luôn"/>
 
-| Gõ | Được |
-|:--|:--|
-| `25*4`, `200+10%`, `1tr5*2` | Kết quả hiện ngay, bấm Enter để chép |
-| `100 usd`, `500k sang usd`, `20 bảng anh to yên` | Số tiền đã đổi theo tỷ giá trong ngày |
-| `tắt wifi`, `bật wifi`, `tắt tiếng`, `bật tiếng` | Làm luôn |
-| `chế độ tối`, `chế độ sáng` | Đổi giao diện cả máy |
-| `khoá máy`, `cho máy ngủ`, `tắt màn hình` | Làm luôn |
-
-Có dấu hay không dấu đều được. Tỷ giá lấy từ [exchangerate-api.com](https://www.exchangerate-api.com), mỗi ngày một lần. App tải cả bảng tỷ giá về rồi tự tính trên máy, thứ bạn gõ không gửi đi đâu.
-
-### ✨ Tìm sâu: quên tên file vẫn tìm ra
-
-Bình thường app tìm theo **tên**. Bật **Tìm sâu** thì app tìm cả **chữ nằm bên trong**: Word, Excel, PowerPoint, PDF, file chữ và chữ trong ảnh.
-
-1. Gõ một từ bạn nhớ, ví dụ "sữa tắm".
-2. Bấm thanh **Tìm sâu** ngay dưới chữ "Trong máy".
-3. Đợi app đọc file, có ghi phần trăm. Chỉ lần đầu mới lâu, các lần sau ra ngay.
-
-Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
+Mở bảng, bấm ô tìm kiếm, gõ rồi bấm **Enter**. Câu nào app không hiểu thì có sẵn dòng tìm trên Google.
 
 <details>
-<summary>Phím dùng khi đang tìm</summary>
+<summary><b>Xem hết những gì gõ được</b></summary>
+
+<br/>
+
+| Việc | Ví dụ |
+|:--|:--|
+| 🚀 App | `mở zalo`, `tắt chrome` |
+| 🌐 Trang web | `mở facebook`, `vào youtube`, `shopee.vn` |
+| 🔎 Tra cứu | `tìm quán ăn ngon trên google`, `youtube nhạc lofi`, `dịch xin chào sang tiếng anh`, `chỉ đường tới hồ gươm`, `thời tiết` |
+| ⏰ Nhắc giờ | `nhắc t họp nhóm lúc 3h chiều`, `hẹn giờ 10 phút`, `huỷ hẹn giờ` |
+| 🔊 Âm thanh, độ sáng | `âm lượng 50`, `tắt tiếng`, `tăng độ sáng` |
+| 🎵 Nhạc | `dừng nhạc`, `bài tiếp`, `bài trước` |
+| 📶 Kết nối | `tắt wifi`, `bật bluetooth` |
+| 🖥️ Máy | `khoá máy`, `cho máy ngủ`, `chế độ tối`, `chụp màn hình`, `ẩn hết cửa sổ`, `giữ máy thức 2 tiếng` |
+| 📂 Thư mục | `mở thư mục tải về`, `mở thùng rác` |
+| ⚙️ Cài đặt | `cài đặt âm thanh`, `chỉnh hình nền` |
+| 🧮 Tính, đổi | `200+10%`, `1tr5*2`, `500k sang usd`, `70 kg sang lb`, `37 độ c sang độ f` |
+| 📅 Ngày giờ | `hôm nay thứ mấy`, `còn bao nhiêu ngày tới Tết` |
+| ⚠️ Hỏi lại trước khi làm | `tắt máy`, `khởi động lại`, `đăng xuất`, `dọn thùng rác` |
+
+App tự hiểu ngay trên máy bạn, không gửi câu bạn gõ đi đâu. Chỉ khi bạn chọn mở một trang web hay tìm trên mạng thì trang đó mới nhận được. Tỷ giá lấy từ [exchangerate-api.com](https://www.exchangerate-api.com), mỗi ngày một lần. Chỉnh độ sáng chỉ được với màn hình liền máy.
+
+</details>
+
+<a name="search"></a>
+
+## 🔎 Tìm gì cũng ra
+
+<img src="docs/images/search.svg" width="100%" alt="Mở bảng, bấm ô tìm kiếm rồi gõ. Cửa sổ đang mở và app, file, ảnh trong máy hiện thành hai nhóm, bấm vào là mở"/>
+
+<img src="docs/images/deep.svg" width="100%" alt="Bật Tìm sâu để tìm cả chữ nằm trong Word, Excel, PowerPoint, PDF và ảnh"/>
+
+Lần đầu bật Tìm sâu app cần đọc file một lúc, có hiện phần trăm. Các lần sau ra ngay.
+
+<details>
+<summary><b>Phím dùng khi đang tìm</b></summary>
+
+<br/>
 
 | | Mac | Windows |
 |---|---|---|
@@ -73,79 +78,59 @@ Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
 Trên Mac, lần đầu tìm file máy sẽ hỏi cho AmysTab xem Màn hình nền, Tài liệu, Tải về. Bấm **Cho phép** thì mới tìm được file trong đó. Trên Windows, chữ trong ảnh đọc được nhưng có thể thiếu dấu tiếng Việt, nên gõ không dấu vẫn ra.
 </details>
 
-<a name="keep"></a>
+<a name="windows-tiles"></a>
 
-## 📌 Muốn bảng ở lại?
+## 🪟 Cửa sổ gọn gàng
 
-<img src="docs/images/keep.svg" width="100%" alt="Bấm khung nhỏ dưới các cửa sổ hoặc chỗ trống trong bảng để giữ bảng mở"/>
+<p align="center">
+<img src="docs/images/w-keep.svg" width="49%" alt="Bấm khung nhỏ dưới các cửa sổ để giữ bảng mở"/>
+<img src="docs/images/w-drag.svg" width="49%" alt="Kéo cửa sổ để sắp xếp, kéo hẳn ra ngoài bảng rồi thả để đóng"/>
+<img src="docs/images/w-group.svg" width="49%" alt="Bấm nút Nhóm, chọn 1 trong 7 kiểu, các cửa sổ tự xếp cạnh nhau"/>
+<img src="docs/images/w-split.svg" width="49%" alt="Các cửa sổ chia đôi màn hình gom thành một nhóm, bấm một cái là cùng hiện lại"/>
+</p>
 
-Bấm một cửa sổ để vào, bấm **Esc** hoặc bấm ra ngoài để đóng.
+<details>
+<summary><b>Xem từng bước chia nhóm</b></summary>
 
-<a name="split"></a>
-
-## 🪟 Chia đôi màn hình thì gom thành một nhóm
-
-<img src="docs/images/split.svg" width="100%" alt="Rê chuột vào ô nhóm để chọn từng cửa sổ, hoặc bấm ô nhóm để mở lại cả hai"/>
-
-Chia 3, chia 4 cũng được.
-
-## 🧩 Hoặc để app xếp giúp
+<br/>
 
 <img src="docs/images/group.svg" width="100%" alt="Bấm nút Nhóm cạnh ô tìm kiếm, chọn kiểu rồi bấm từng cửa sổ, đủ số là các cửa sổ tự xếp cạnh nhau thành một nhóm"/>
 
-Bấm nút **Nhóm** cạnh ô tìm kiếm để bắt đầu, bấm **Esc** để thôi.
+<img src="docs/images/split.svg" width="100%" alt="Rê chuột vào ô nhóm để chọn từng cửa sổ, hoặc bấm ô nhóm để mở lại cả hai"/>
 
-## ✋ Kéo cửa sổ tới chỗ bạn thích
-
-Giữ chuột vào một cửa sổ trong bảng, kéo tới chỗ bạn muốn rồi thả. Lần sau mở bảng nó vẫn nằm đó.
-
-Kéo hẳn **ra ngoài bảng** rồi thả thì cửa sổ đó đóng lại. Đổi ý thì kéo vào trong, hoặc bấm **Esc**.
+</details>
 
 <a name="pets"></a>
 
-## 🐶 Hai bé biết buồn vui
+## 🐶 Hai bé biết quan tâm
+
+<img src="docs/images/cares.svg" width="100%" alt="Khuya tự mặc đồ ngủ, làm lâu thì nhắc nghỉ và uống nước, pin còn 20% thì xỉu tới khi cắm sạc, tới giờ bạn dặn thì hiện ra nhắc"/>
 
 <img src="docs/images/moods.svg" width="100%" alt="Tám biểu cảm của cún"/>
 
-- **Khuya rồi:** từ 11 giờ đêm hai bé tự mặc đồ ngủ.
-- **Dùng máy cả tiếng chưa nghỉ:** bé nhắc uống nước, nhìn xa hoặc vươn vai. Bận thì bấm để bé nhắc lại sau.
-- **Pin còn 20%:** bé xỉu, cắm sạc là tỉnh lại.
-- Bảng cao sát mép màn hình thì hai bé tự nhảy sang đứng **hai bên bảng**.
-- Cửa sổ nào cả ngày không đụng tới, bé hỏi bạn có muốn **đóng bớt** không. Bạn bấm thì mới đóng.
-
-Không thích điều nào thì tắt điều đó trong **Cài đặt > Bé cưng**.
+Cửa sổ nào cả ngày không đụng tới, bé còn hỏi bạn có muốn đóng bớt không. Không thích điều nào thì tắt trong **Cài đặt > Bé cưng**.
 
 <a name="wardrobe"></a>
 
-## 👗 Tủ đồ cho hai bé
+## 👗 Tủ đồ hơn 170 món
 
 <img src="docs/images/wardrobe.svg" width="100%" alt="Cún và mèo mặc đồ dâu tây, dưa hấu, khủng long, phù thuỷ, quả bơ, ong, Noel, áo bà ba nón lá, mỗi bé có tên trên đầu"/>
 
-Vào **Cài đặt > Bé cưng** để mặc đồ cho từng bé:
-
-| | |
-|:--|:--|
-| 🐱 **Cún hoặc mèo** | Đổi qua lại lúc nào cũng được |
-| 🍓 **Hơn 170 món** | Mũ, kính, áo, đồ chơi, màu lông, có sẵn 36 bộ mặc một chạm |
-| 🏷️ **Đặt tên** | Mỗi bé một tên, hiện nhỏ trên đầu |
-| 👒 **Icon cũng mặc đồ** | Icon trên thanh menu (Mac) hoặc cạnh đồng hồ (Windows) mặc giống bé bạn chọn |
-| 🎁 **Món đặc biệt** | Cún mở thêm món mới theo số ngày ở bên bạn, mèo thì mở sẵn hết |
-| 🎄 **Ngày lễ** | Tết, Trung thu, Noel hai bé tự thay đồ |
+Chọn cún hoặc mèo, đặt tên, mặc sẵn cả bộ bằng một chạm. Tết, Trung thu, Noel hai bé tự thay đồ. Icon trên thanh menu cũng mặc theo.
 
 ### 📸 Khoe đồ
 
 <img src="docs/images/cards.webp" width="100%" alt="Tám tấm thẻ Khoe đồ: cầu vồng, hoa anh đào, biển, đêm trăng, tuyết, tiệc tùng, vũ trụ, ngày Tết"/>
 
-Bấm **Khoe đồ** trong **Cài đặt > Bé cưng**, chọn một trong 12 phông nền là có tấm ảnh hai bé kèm tên. Chép hoặc lưu lại rồi gửi bạn bè.
+Chọn một trong 12 phông nền là có ảnh hai bé để gửi bạn bè.
 
-## 🎨 Đổi màu theo ý bạn
+<a name="looks"></a>
+
+## 🎨 Giao diện theo ý bạn
+
+<img src="docs/images/looks.svg" width="100%" alt="Năm bộ màu: mặc định, tím cún, pastel, nửa đêm, pastel đổi màu. Ba kiểu hiển thị: hình thu nhỏ, biểu tượng, tiêu đề"/>
 
 <img src="docs/images/settings.png" width="100%" alt="Cửa sổ Cài đặt của AmysTab"/>
-
-| | |
-|:--|:--|
-| 🌈 **5 bộ màu** | Mặc định, tím cún, pastel, nửa đêm, pastel tự đổi màu |
-| 🖼️ **3 kiểu hiển thị** | Hình thu nhỏ, biểu tượng, tiêu đề |
 
 <a name="mac"></a>
 
@@ -177,12 +162,11 @@ Phím nào cũng đổi được: bấm hình cún cạnh đồng hồ, vào **P
 
 Không dùng nữa thì vào **Tổng quát > Gỡ AmysTab**, Win + Tab của Windows trở lại như cũ. Khi đang ở trong app chạy bằng quyền Admin, Windows vẫn hiện bảng gốc.
 
-## 🎁 Có bản mới thì sao?
+## 🎁 Cập nhật một chạm
 
-App tự báo, bấm một cái là tự tải, tự cài rồi mở lại: trên Mac là **Cài đặt cập nhật**, trên Windows là **Cập nhật ngay**. Muốn xem ngay:
+<img src="docs/images/update.svg" width="100%" alt="Có bản mới app tự báo, bấm một cái là tự tải và cài, mở lại là xong"/>
 
-- **Mac:** vào **Cài đặt > Tổng quát**.
-- **Windows:** bấm hình cún cạnh đồng hồ, vào **Cập nhật**, bấm **Kiểm tra cập nhật**. Không thấy mục đó thì bạn đang dùng bản cũ, tải lại file ở trên một lần là có.
+Muốn xem ngay: trên Mac vào **Cài đặt > Tổng quát**, trên Windows bấm hình cún cạnh đồng hồ rồi vào **Cập nhật**.
 
 <details>
 <summary><b>🛠️ Tự build từ mã nguồn</b></summary>

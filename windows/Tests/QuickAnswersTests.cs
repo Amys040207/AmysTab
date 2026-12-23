@@ -39,7 +39,7 @@ public class QuickAnswersTests
     public void Money(string query, string exchange) => Assert.Equal(exchange, Answers().ExchangeOf(query)?.ToString());
 
     [Theory]
-    [InlineData("")] [InlineData("100")] [InlineData("usd")] [InlineData("100 usd usd")] [InlineData("100 file")] [InlineData("báo cáo 100 trang")] [InlineData("0 usd")] [InlineData("100 usd sang")]
+    [InlineData("")] [InlineData("100")] [InlineData("usd")] [InlineData("100 usd usd")] [InlineData("100 file")] [InlineData("báo cáo 100 trang")] [InlineData("0 usd")]
     [InlineData("vnd 5 vnd")] [InlineData("do an 2")] [InlineData("100 usd nhanh")]
     public void WhatIsNotMoney(string query) => Assert.Null(Answers().ExchangeOf(query));
 
@@ -61,7 +61,9 @@ public class QuickAnswersTests
     [Fact]
     public void Commands()
     {
-        foreach (var (query, id) in new[] { ("tắt wifi", "wifiOff"), ("Tắt Wi-Fi", "wifiOff"), ("khoá máy", "lock"), ("khóa  máy ", "lock"), ("dark mode", "dark"), ("cho máy ngủ", "sleep") })
+        foreach (var (query, id) in new[] { ("tắt wifi", "wifiOff"), ("Tắt Wi-Fi", "wifiOff"), ("khoá máy", "lock"), ("khóa  máy ", "lock"), ("dark mode", "dark"), ("cho máy ngủ", "sleep"),
+            ("tắt wifi giúp t đi", "wifiOff"), ("bật bluetooth", "bluetoothOn"), ("tăng âm lượng", "volumeUp"), ("cho nhỏ lại", "volumeDown"), ("tắt nhạc", "play"), ("bài tiếp theo", "next"), ("chụp màn hình", "screenshot"), ("ẩn hết cửa sổ", "showDesktop"),
+            ("tắt nền tối", "light"), ("huỷ hẹn giờ", "timersOff"), ("mở thư mục tải về", "openDownloads"), ("dọn thùng rác", "emptyTrash"), ("tắt máy", "shutdown"), ("khởi động lại máy đi", "restart") })
         {
             var (isSure, found) = Answers().Command(query);
             Assert.True(isSure, query);
@@ -69,9 +71,73 @@ public class QuickAnswersTests
         }
         var (sure, starts) = Answers().Command("tắt");
         Assert.False(sure);
-        Assert.Equal(new[] { "wifiOff", "screenOff", "mute" }, starts.Select(a => a.Command));
-        foreach (var query in new[] { "", "ta", "báo", "wifi password" }) Assert.Empty(Answers().Command(query).answers);
+        Assert.Equal(new[] { "wifiOff", "bluetoothOff", "screenOff", "light", "mute", "play", "awakeOff", "timersOff", "shutdown" }, starts.Select(a => a.Command));
+        foreach (var query in new[] { "", "ta", "báo", "wifi password", "báo cáo tắt máy", "hình ảnh lớp", "mở bài luận văn", "nhạc nền", "nhắc bài" }) Assert.Empty(Answers().Command(query).answers);
     }
+
+    /// <summary>Thursday 24 December 2026, 13:00</summary>
+    private static QuickAnswers Later()
+    {
+        var answers = Answers();
+        answers.Now = () => new System.DateTime(2026, 12, 24, 13, 0, 0);
+        answers.FindApp = (name, isOpen) => name == "zalo" ? "Zalo" : name == "google chrome" || name == "chrome" ? "Google Chrome" : name == "word" && !isOpen ? "Microsoft Word" : null;
+        return answers;
+    }
+
+    private const string Google = "https://www.google.com/search?q=";
+
+    [Theory]
+    [InlineData("âm lượng 50", "volume", "50")] [InlineData("tăng âm lượng lên 80%", "volume", "80")] [InlineData("chỉnh độ sáng 30", "brightness", "30")] [InlineData("mở zalo giúp t đi", "openApp", "Zalo")]
+    [InlineData("tắt chrome", "quitApp", "Google Chrome")] [InlineData("mở app Word", "openApp", "Microsoft Word")] [InlineData("mở facebook", "openSite", "https://www.facebook.com")] [InlineData("vào yt nha", "openSite", "https://www.youtube.com")]
+    [InlineData("facebook.com", "url", "https://facebook.com")] [InlineData("tìm quán ăn ngon trên google", "url", Google + "qu%C3%A1n%20%C4%83n%20ngon")] [InlineData("google a&b=c", "url", Google + "a%26b%3Dc")]
+    [InlineData("dịch xin chào sang tiếng anh", "url", "https://translate.google.com/?sl=auto&tl=en&text=xin%20ch%C3%A0o")] [InlineData("cài đặt âm thanh", "settings", "sound")] [InlineData("chỉnh hình nền", "settings", "personalization-background")]
+    [InlineData("giữ máy thức 2 tiếng", "awake", "7200")] [InlineData("nhắc t uống nước sau 20 phút", "remind", "1200|uống nước")] [InlineData("20 phút nữa nhắc t Uống nước nhé", "remind", "1200|Uống nước")]
+    [InlineData("nhắc tôi 5 phút nữa tắt bếp", "remind", "300|tắt bếp")] [InlineData("nhắc mình họp nhóm lúc 3h chiều", "remind", "7200|họp nhóm")] [InlineData("nhắc đi ngủ lúc 11h", "remind", "36000|đi ngủ")]
+    [InlineData("hẹn giờ 10 phút", "remind", "600|")] [InlineData("báo thức 6h30 sáng", "remind", "63000|")]
+    public void CommandsWithWords(string query, string id, string values)
+    {
+        var (isSure, found) = Later().Command(query);
+        Assert.True(isSure);
+        Assert.Equal((id, values), (found.Single().Command, string.Join("|", found.Single().Values)));
+    }
+
+    [Theory]
+    [InlineData("nhắc t uống nước sau 20 phút", "Nhắc: uống nước")] [InlineData("hẹn giờ 90 phút", "Hẹn giờ 1 tiếng 30 phút")] [InlineData("còn bao nhiêu ngày nữa tới Tết", "Còn 44 ngày tới Tết Nguyên đán")]
+    [InlineData("mấy ngày nữa đến 14/2", "Còn 52 ngày tới 14/02/2027")] [InlineData("còn mấy ngày tới noel", "Mai là Noel")] [InlineData("bao nhiêu ngày nữa đến 24/12", "Hôm nay là 24/12/2026")]
+    public void WhatIsShown(string query, string title) => Assert.Equal(title, Later().Command(query).answers.Single().Title);
+
+    [Fact]
+    public void WhatIsOnlyOffered()
+    {
+        var answers = Later();
+        Assert.True(answers.Command("tắt máy").answers.Single().AsksTwice);
+        Assert.False(answers.Command("tắt wifi").answers.Single().AsksTwice || answers.Command("dịch vụ").isSure || answers.Command("youtube").isSure);
+        Assert.Empty(answers.Command("tắt word").answers);
+        Assert.Equal(Google + "m%C3%A8o", answers.WebSearch("mèo")!.Values[0]);
+        Assert.Equal("báo cáo", answers.WithoutVerb("mở báo cáo giúp t"));
+        Assert.Null(answers.WithoutVerb("báo cáo"));
+        Assert.Equal("Visual Studio Code", QuickAnswers.Best("visual", new[] { "Visual Studio Code 2", "Visual Studio Code", "A Visual" }));
+    }
+
+    [Theory]
+    [InlineData("5 km sang mile", "3,1069 mile")] [InlineData("5km ra m", "5.000 m")] [InlineData("70kg to lb", "154,3236 lb")] [InlineData("37,5 độ c sang độ f", "99,5 °F")] [InlineData("100 f sang c", "37,7778 °C")]
+    [InlineData("1 inch bằng bao nhiêu cm", "2,54 cm")] [InlineData("đổi 2 cây vàng sang gam", "75 g")] [InlineData("90 phút sang giờ", "1,5 giờ")] [InlineData("5 yến ra kg", "50 kg")] [InlineData("2 gb sang mb", "2.048 MB")]
+    [InlineData("5 km", null)] [InlineData("5 km sang kg", null)] [InlineData("10 m m", null)] [InlineData("km sang m", null)] [InlineData("bài 5 m", null)]
+    public void Units(string query, string? title) => Assert.Equal(title, Answers().Conversion(query)?.Title);
+
+    [Fact]
+    public void QuestionsInWords()
+    {
+        Assert.Equal("5 km · Kilômét", Answers().Conversion("5 km sang mile")?.Subtitle);
+        Assert.Equal("= 100", Answers().Sum("25*4 bằng bao nhiêu")?.Title);
+        Assert.Equal("= 100", Answers().Sum("25*4=")?.Title);
+        Assert.Equal("100 USD VND", Answers().ExchangeOf("100 usd là bao nhiêu tiền việt")?.ToString());
+    }
+
+    [Theory]
+    [InlineData("1h30", 5400)] [InlineData("1 tieng ruoi", 5400)] [InlineData("nua tieng", 1800)] [InlineData("30s", 30)] [InlineData("25", 1500)] [InlineData("2 gio 15 phut", 8100)] [InlineData("1,5 gio", 5400)]
+    [InlineData("", null)] [InlineData("phut", null)] [InlineData("5 bai", null)] [InlineData("10 phut 2 gio", null)] [InlineData("0 phut", null)] [InlineData("30 gio", null)] [InlineData("5 phut 3", null)]
+    public void Durations(string text, int? seconds) => Assert.Equal((double?)seconds, QuickTimes.Duration(text));
 
     [Fact]
     public void ACommandThatOnlyLooksLikeOneComesAfterTheBestFiles()

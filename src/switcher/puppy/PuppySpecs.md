@@ -41,3 +41,7 @@ They live in their own click-through windows, so they cover no tile and never ta
 - Everything runs after the panel is on screen, so the puppy never delays the switcher
 - Animations run in the render server and stop when the switcher closes
 - With "Reduce motion" on, the puppy changes expression but doesn't move
+
+## Notes
+- With the switcher closed, the right pet can still tell something, at the top of the screen in what it wears: a reminder stays until it is answered ("Ừ", or again in 5 minutes), news leaves after 2.4s
+- A note never takes the keyboard, and only one shows at a time

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using AmysTab.Core;
-using Microsoft.Win32;
 using Windows.Devices.Radios;
 
 namespace AmysTab
@@ -22,76 +22,81 @@ namespace AmysTab
         {
             var answers = QuickAnswers.Shared;
             if (answers.ExchangeOf(query) is Exchange exchange) return (Money(exchange) is QuickAnswer money ? new List<QuickAnswer> { money } : none, none);
-            if (answers.Sum(query) is QuickAnswer sum) return (new List<QuickAnswer> { sum }, none);
+            if ((answers.Conversion(query) ?? answers.Sum(query)) is QuickAnswer sum) return (new List<QuickAnswer> { sum }, none);
             var (isSure, commands) = answers.Command(query);
             return isSure ? (commands, none) : (none, commands);
         }
 
         public static async void Perform(QuickAnswer answer)
         {
+            var isDone = false;
             try
             {
                 if (answer.Command.Length == 0) { Clipboard.SetDataObject(answer.Copy, true); return; }
                 // letting go of Enter would wake the screen again
                 if (answer.Command == "screenOff" || answer.Command == "sleep" || answer.Command == "lock") await Task.Delay(600);
-                if (!await Run(answer.Command)) System.Media.SystemSounds.Beep.Play();
+                isDone = await Run(answer.Command, answer.Values);
             }
-            catch (Exception e) { Program.Log(e); System.Media.SystemSounds.Beep.Play(); }
+            catch (Exception e) { Program.Log(e); }
+            if (!isDone) PetNote.Show(QuickAnswers.Shared.Text("failed"), Mood.Sad);
         }
 
-        private static async Task<bool> Run(string id)
+        private const double Step = 0.1;
+
+        private static async Task<bool> Run(string id, string[] values)
         {
+            var value = values.FirstOrDefault() ?? "";
+            double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number);
             switch (id)
             {
-                case "wifiOn": case "wifiOff": return await SetWifi(id == "wifiOn");
-                case "mute": case "unmute": return SetMuted(id == "mute");
-                case "dark": case "light": SetDark(id == "dark"); return true;
-                case "lock": return LockWorkStation();
+                case "wifiOn": case "wifiOff": return await QuickSystem.SetRadio(RadioKind.WiFi, id == "wifiOn");
+                case "bluetoothOn": case "bluetoothOff": return await QuickSystem.SetRadio(RadioKind.Bluetooth, id == "bluetoothOn");
+                case "mute": case "unmute": return QuickSystem.SetMuted(id == "mute");
+                case "dark": case "light": return QuickSystem.SetDark(id == "dark");
+                case "lock": return QuickSystem.Lock();
                 case "sleep": return System.Windows.Forms.Application.SetSuspendState(System.Windows.Forms.PowerState.Suspend, false, false);
-                case "screenOff": return SendNotifyMessage(new IntPtr(0xFFFF), 0x112, new IntPtr(0xF170), new IntPtr(2));
+                case "screenOff": return QuickSystem.ScreenOff();
+                case "volume": return QuickSystem.SetVolume(number / 100);
+                case "volumeUp": case "volumeDown": return QuickSystem.SetVolume(id == "volumeUp" ? Step : -Step, true);
+                case "brightness": return QuickSystem.SetBrightness(number / 100);
+                case "brightnessUp": case "brightnessDown": return QuickSystem.SetBrightness(id == "brightnessUp" ? Step : -Step, true);
+                case "play": return QuickSystem.Press(0xB3);
+                case "next": return QuickSystem.Press(0xB0);
+                case "previous": return QuickSystem.Press(0xB1);
+                case "showDesktop": return QuickSystem.ShowDesktop();
+                case "screenshot": return Start("ms-screenclip:");
+                case "awake": case "awakeAlways": return Say("awake", QuickSystem.StayAwake(id == "awake" ? number : (double?)null));
+                case "awakeOff": QuickSystem.SleepAsUsual(); return Say("done", true);
+                case "remind": QuickReminders.Add(values.Last(), number); return Say("soon", true);
+                case "timersOff": QuickReminders.CancelAll(); return Say("cancelled", true);
+                case "openApp": return FileIndex.PathOfApp(value) is string app && Start("explorer.exe", app);
+                case "quitApp":
+                    var windows = WindowList.Read(new string[0]).Where(w => w.App == value).ToList();
+                    windows.ForEach(WindowList.Close);
+                    return windows.Count > 0;
+                case "url": case "openSite": case "openSiteMaybe": return Start(value);
+                case "settings": return Start("ms-settings:" + value);
+                case "settingsAll": return Start("ms-settings:");
+                case "openDownloads": return Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+                case "openDesktop": return Start(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+                case "openDocuments": return Start(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+                case "openPictures": return Start(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+                case "openTrash": return Start("explorer.exe", "shell:RecycleBinFolder");
+                case "emptyTrash": return QuickSystem.EmptyTrash();
+                // without /f, so apps with unsaved work still get to ask about it
+                case "restart": return Start("shutdown.exe", "/r /t 0");
+                case "shutdown": return Start("shutdown.exe", "/s /t 0");
+                case "logout": return Start("shutdown.exe", "/l");
                 default: return false;
             }
         }
 
-        private static async Task<bool> SetWifi(bool isOn)
-        {
-            if (await Radio.RequestAccessAsync() != RadioAccessStatus.Allowed) return false;
-            var radio = (await Radio.GetRadiosAsync()).FirstOrDefault(r => r.Kind == RadioKind.WiFi);
-            return radio != null && await radio.SetStateAsync(isOn ? RadioState.On : RadioState.Off) == RadioAccessStatus.Allowed;
-        }
+        private static bool Say(string text, bool isDone) { if (isDone) PetNote.Show(QuickAnswers.Shared.Text(text), Mood.Love); return isDone; }
 
-        private static void SetDark(bool isDark)
+        private static bool Start(string what, string with = "")
         {
-            using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
-                foreach (var name in new[] { "AppsUseLightTheme", "SystemUsesLightTheme" }) key.SetValue(name, isDark ? 0 : 1, RegistryValueKind.DWord);
-            SendMessageTimeout(new IntPtr(0xFFFF), 0x1A, IntPtr.Zero, "ImmersiveColorSet", 2, 500, out _);
-        }
-
-        private static bool SetMuted(bool isMuted)
-        {
-            var devices = (IDevices)new Devices();
-            if (devices.GetDefault(0, 1, out var device) != 0) return false;
-            var id = typeof(IVolume).GUID;
-            if (device.Activate(ref id, 23, IntPtr.Zero, out var volume) != 0) return false;
-            var context = Guid.Empty;
-            return ((IVolume)volume).SetMute(isMuted, ref context) >= 0;
-        }
-
-        [DllImport("user32.dll")] private static extern bool LockWorkStation();
-        [DllImport("user32.dll")] private static extern bool SendNotifyMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr w, string l, uint flags, uint milliseconds, out IntPtr result);
-        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] private class Devices { }
-        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IDevices { [PreserveSig] int EnumEndpoints(int flow, int states, out IntPtr devices); [PreserveSig] int GetDefault(int flow, int role, out IDevice device); }
-        [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IDevice { [PreserveSig] int Activate(ref Guid id, int context, IntPtr parameters, [MarshalAs(UnmanagedType.IUnknown)] out object made); }
-        [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IVolume
-        {
-            // only here to keep the last one at its place
-            [PreserveSig] int A(); [PreserveSig] int B(); [PreserveSig] int C(); [PreserveSig] int D(); [PreserveSig] int E(); [PreserveSig] int F();
-            [PreserveSig] int G(); [PreserveSig] int H(); [PreserveSig] int I(); [PreserveSig] int J(); [PreserveSig] int K();
-            [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool isMuted, ref Guid context);
+            Process.Start(new ProcessStartInfo(what, with) { UseShellExecute = true, WindowStyle = what == "shutdown.exe" ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal })?.Dispose();
+            return true;
         }
 
         // MARK: exchange rates

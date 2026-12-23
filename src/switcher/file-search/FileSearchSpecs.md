@@ -22,9 +22,17 @@ Typing in the switcher's search box shows two groups: the open windows that matc
 - "1.500" and "1,500" are read the way this computer writes numbers. Everything unclear is left to the file search
 - Money: "100 usd", "$100", "500k sang usd". Without a second currency it becomes Vietnamese dong (or the currency of this Mac when it doesn't speak Vietnamese), and that one becomes US dollars
 - The rates come from exchangerate-api.com, once a day and only when someone asks about money. The whole table is fetched, so the question never leaves this Mac. The last table also works offline, and its date is shown
-- Commands: Wi-Fi, sound, dark and light mode, lock, sleep, screen off. Typed in full they come first. The start of one (from 3 letters on) shows it after the best 4 files, so that looking for a file never runs one by accident
-- Nothing that loses work is offered: no restart, no shutdown, no emptying of the trash
-- `resources/quick-answers.txt` holds every command, currency and text. Both apps read it
+- Units: "5 km sang mile", "70kg to lb". Both units are needed, since "5 m" alone may be anything. Dates: "hôm nay thứ mấy", "còn bao nhiêu ngày tới Tết"
+- Sentences: anything that fits a phrase of `quick-answers.txt` is done, such as "mở zalo giúp t đi", "âm lượng 50", "nhắc t uống nước sau 20 phút". Words that only make it polite are left out first. A phrase must fit from the first word to the last
+- What can only mean one thing comes before the files. What may be the name of a file ("dịch …", "youtube") comes after the best 4 of them, and so does the start of a command (from 3 letters on), so that looking for a file never runs one by accident
+- "Mở X" and "Tắt X" are only offered for an app that is installed, or open
+- What can't be undone (shut down, restart, log out, empty the trash) asks for a second Return, and a held key doesn't count. Apps with unsaved work still get to ask about it
+- "mở báo cáo": when no file has all of it in its name, the search goes on without the verb
+- Searching Google is the last result. It waits for the files, and stays away when it would be the only one next to open windows: Return belongs to them
+- Reminders survive a restart of the app. One that came due while the computer slept is told on waking, as missed. See `PetNote`
+- Nothing is sent anywhere to understand a sentence. Only opening a website does what it says
+- What fails is said by the pet, since the switcher is already closed
+- `resources/quick-answers.txt` holds every phrase, website, settings page, feast, unit, currency and text. Both apps read it
 
 ## Constraints
 - The question is asked off the main thread, 70ms after the last keystroke, and only the latest one is answered

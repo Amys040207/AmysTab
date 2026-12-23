@@ -242,6 +242,29 @@ OpenSearch 'dark mode'; Start-Sleep -Milliseconds 900; Shot '21c-command'; Tap $
 Check 'a command runs' ((Get-ItemProperty $look).AppsUseLightTheme -eq 0) ''
 OpenSearch 'light mode'; Start-Sleep -Milliseconds 900; Tap $enter; Start-Sleep -Milliseconds 1500
 Check 'and the other way' ((Get-ItemProperty $look).AppsUseLightTheme -eq 1) ''
+# whole sentences
+OpenSearch 'mo notepad giup t di'; Start-Sleep -Milliseconds 1200; Shot '21d-open-app'; Tap $enter; Start-Sleep -Seconds 4; Shot '21e-app-opened'
+Check 'a sentence opens an app' ([W]::Front() -like '*Notepad*') ([W]::Front())
+OpenSearch 'tat notepad'; Start-Sleep -Milliseconds 1200; Tap $enter; Start-Sleep -Seconds 2
+Check 'and closes it' (@(Get-Process notepad -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }).Count -eq 0) ''
+OpenSearch 'tat may'; Start-Sleep -Milliseconds 1200; Shot '21f-shutdown'; Tap $enter; Start-Sleep -Milliseconds 700; Shot '21g-asks-again'
+Check 'shutting down asks first' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Tap $esc; Start-Sleep -Milliseconds 400
+Check 'and Esc leaves it' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
+$list = "$env:APPDATA\AmysTab\reminders.txt"
+OpenSearch 'nhac t uong nuoc sau 6 giay'; Start-Sleep -Milliseconds 1200; Shot '21h-remind'; Tap $enter; Start-Sleep -Milliseconds 900; Shot '21i-noted'
+Check 'a reminder is kept' ((Test-Path $list) -and (Get-Content $list -Raw) -like '*uong nuoc*') ''
+Start-Sleep -Milliseconds 5600; Shot '21j-reminded'
+Check 'and told in time' ([W]::Of($app.Id, 'AmysTab') -ne $null -and -not (Get-Content $list -Raw)) ''
+$p = [W]::Of($app.Id, 'AmysTab'); if ($p) { Click ($p[0] + 14 + 14 + 76 + 14 + 16) ($p[3] - 14 - 12 - 14) }
+Check 'a click sends the note away' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
+OpenSearch '5 km sang mile'; Start-Sleep -Milliseconds 900; Shot '21k-units'; Tap $enter; Start-Sleep -Milliseconds 600
+Check 'units are changed' ((Get-Clipboard) -like '3?1069') (Get-Clipboard)
+OpenSearch 'qwxz abc'; Start-Sleep -Milliseconds 1500; Shot '21l-web'; Tap $esc; Start-Sleep -Milliseconds 300
+OpenSearch 'cai dat am thanh'; Start-Sleep -Milliseconds 900; Shot '21m-settings'; Tap $esc; Start-Sleep -Milliseconds 300
+OpenSearch 'an het cua so'; Start-Sleep -Milliseconds 900; Tap $enter; Start-Sleep -Seconds 2
+Check 'the desktop shows' (@($forms | Where-Object { $_.Refresh(); [W]::IsIconic($_.MainWindowHandle) }).Count -gt 0 -or [W]::Front() -notin 'Mot', 'Hai', 'Ba') ([W]::Front()); Shot '21n-desktop'
+OpenSearch 'an het cua so'; Start-Sleep -Milliseconds 900; Tap $enter; Start-Sleep -Seconds 2
 OpenSearch 'letter'; Start-Sleep -Milliseconds 1500; Down 0xA2; Tap $enter; Up 0xA2; Start-Sleep -Seconds 4; Shot '22-in-folder'
 Check 'Ctrl+Enter shows it in its folder' ([W]::Front() -like '*School*') ([W]::Front())
 OpenSearch 'ba'; Start-Sleep -Milliseconds 1200; Shot '23-both'

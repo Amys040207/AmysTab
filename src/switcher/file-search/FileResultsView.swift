@@ -282,6 +282,7 @@ final class FileResultsView: NSView {
         drawFacts(answer.facts.map { ($0.label, $0.value) }, area, stage.maxY + 6, ink)
         var title = "run"
         if case .copy = answer.act { title = "copy" }
+        if FileResults.asked == answer { title = "again" }
         targets.append((ink.button(QuickActions.answers.text(title) + "  ↩", right: area.maxX, midY: area.maxY - 14, filled: true), .open))
     }
 

@@ -77,6 +77,7 @@ namespace AmysTab
             files.Moved += () => { if (isOpen) Highlight(false); };
             files.OrderChanged += () => { if (isOpen) { selected = 0; Rebuild(); } };
             files.Chosen += (item, reveal) => { machine.Close(); Finish(); FileResults.Start(item, reveal); };
+            files.Asked += machine.KeepSearching;
             windowsFirst.MouseLeftButtonDown += (s, e) => e.Handled = true;
             windowsFirst.MouseLeftButtonUp += (s, e) => { e.Handled = true; files.PutFirst(false); };
             picker = new Picker(this);

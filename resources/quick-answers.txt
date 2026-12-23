@@ -1,21 +1,166 @@
 # What the search box understands besides names, read by both apps (QuickAnswers.swift, QuickAnswers.cs). See FileSearchSpecs.md.
-# command <id> <icon> | tên | name | other ways to type it, without accents or hyphens
-# money <code> <decimals> | tên | name | other ways to type it
-# to <words that may stand before the second currency>
+# All ways to type something are without accents or hyphens, with a comma between them.
+# do <id> <icon> <how> | tên | name | phrases     how: now, files (it may be the name of a file, so the best files come first), twice (asks for a second Enter)
+# web <icon> <how> <address> | tên | name | phrases
+#   In a phrase: a/b is either word, word? may be missing. {n} a number, {time} a while, {clock} a time of the day, {day} a date or a feast,
+#   {app} an installed app, {running} an open one, {site} and {page} from below, {text} any words. {0} in a name is what was typed there
+# polite <words at the start or the end that mean nothing>
+# site <address> | name | other ways     page <on the Mac> <on Windows> | tên | name | other ways
+# nickname | what people call an app | its real names
+# day <month-day, or full dates> | tên | name | other ways     unit <group> <size> <short name> | tên | name | other ways
+# money <code> <decimals> | tên | name | other ways     to <words that may stand before the second currency or unit>
 # text <key> | chữ | words
 
-command wifiOff 📶 | Tắt Wi-Fi | Turn Wi-Fi off | tat wifi,wifi off,turn off wifi,turn wifi off
-command wifiOn 📶 | Bật Wi-Fi | Turn Wi-Fi on | bat wifi,mo wifi,wifi on,turn on wifi,turn wifi on
-command lock 🔒 | Khoá máy | Lock the screen | khoa may,khoa man hinh,lock,lock screen,lock the screen
-command sleep 🌙 | Cho máy ngủ | Put the computer to sleep | cho may ngu,ngu may,may ngu,sleep,go to sleep
-command screenOff 🖥 | Tắt màn hình | Turn the screen off | tat man hinh,screen off,turn off screen,turn the screen off
-command dark 🌚 | Bật nền tối | Dark mode | nen toi,bat nen toi,giao dien toi,che do toi,dark mode,dark
-command light 🌞 | Bật nền sáng | Light mode | nen sang,bat nen sang,giao dien sang,che do sang,light mode,light
-command mute 🔇 | Tắt tiếng | Mute | tat tieng,tat am,tat am thanh,mute
-command unmute 🔊 | Bật tiếng | Unmute | bat tieng,bat am,bat am thanh,mo tieng,unmute
+polite giup,giup t,giup toi,giup minh,giup em,giup tui,giup voi,ho t,ho toi,ho minh,ho cai,cho t,cho toi,cho minh,cho em,cho tui,dum,dum t,dum toi,di,nha,nhe,nhen,ne,voi,cai,lun,luon,ngay,ngay di,a,ah,lam on,hay,oi,be oi,m oi,may oi,please,pls,can you,for me,now
+
+do wifiOff 📶 now | Tắt Wi-Fi | Turn Wi-Fi off | tat/ngat/dong wifi,wifi off,turn off wifi,turn wifi off
+do wifiOn 📶 now | Bật Wi-Fi | Turn Wi-Fi on | bat/mo/noi wifi,wifi on,turn on wifi,turn wifi on
+do bluetoothOff 🎧 now | Tắt Bluetooth | Turn Bluetooth off | tat/ngat bluetooth,bluetooth off,turn off bluetooth,turn bluetooth off
+do bluetoothOn 🎧 now | Bật Bluetooth | Turn Bluetooth on | bat/mo bluetooth,bluetooth on,turn on bluetooth,turn bluetooth on
+do lock 🔒 now | Khoá máy | Lock the screen | khoa may/man tinh? hinh?,lock,lock the? screen/computer
+do sleep 🌙 now | Cho máy ngủ | Put the computer to sleep | cho? may tinh? ngu,ngu may,sleep,go to sleep
+do screenOff 🖥 now | Tắt màn hình | Turn the screen off | tat man hinh,screen off,turn off the? screen,turn the? screen off
+do dark 🌚 now | Bật nền tối | Dark mode | bat/mo/chuyen? sang? nen/giao/che dien/do? toi,dark mode?,turn on dark mode
+do light 🌞 now | Bật nền sáng | Light mode | bat/mo/chuyen? sang? nen/giao/che dien/do? sang,tat nen/giao/che dien/do? toi,light mode?,turn off dark mode
+do mute 🔇 now | Tắt tiếng | Mute | tat tieng/am thanh? may?,im lang,mute
+do unmute 🔊 now | Bật tiếng | Unmute | bat/mo tieng/am thanh? may?,unmute
+do volume 🔊 now | Âm lượng {0}% | Volume {0}% | chinh/dat/de/tang/giam? am luong/thanh/tieng len/xuong/con/toi/den? {n},loa {n},set? volume to? {n}
+do volumeUp 🔊 now | Tăng âm lượng | Volume up | tang/to/lon am/tieng/loa luong/thanh/len/hon?,mo to len,cho/van to len,volume up,louder
+do volumeDown 🔉 now | Giảm âm lượng | Volume down | giam/nho/be am/tieng/loa luong/thanh/lai/xuong/bot?,van/cho nho lai/xuong,volume down,quieter
+do brightness 🔆 now | Độ sáng {0}% | Brightness {0}% | chinh/dat/de/tang/giam? do sang man? hinh? len/xuong/con/toi/den? {n},set? brightness to? {n}
+do brightnessUp 🔆 now | Tăng độ sáng | Brighter | tang do? sang man? hinh?,sang hon/len,brightness up,brighter
+do brightnessDown 🔅 now | Giảm độ sáng | Dimmer | giam do? sang man? hinh?,toi bot/xuong,brightness down,dimmer
+do play ⏯️ now | Phát hoặc dừng nhạc | Play or pause | phat/bat/mo/dung/tam/tat/ngung dung? nhac/bai/video hat? nay?,tam dung,play,pause,play/pause/stop music
+do next ⏭️ now | Bài tiếp theo | Next track | bai/chuyen/qua bai? tiep/sau/ke/khac theo?,next,next/skip song/track
+do previous ⏮️ now | Bài trước | Previous track | quay? lai? bai truoc,previous song/track?
+do screenshot 📸 now | Chụp màn hình | Take a screenshot | chup anh? man hinh,screenshot,take a? screenshot
+do showDesktop 🪟 now | Hiện màn hình chính | Show the desktop | hien/ve/ra man hinh chinh/nen,an/thu/ha het/nho tat? ca? het? cua? so?,show the? desktop,minimize all
+do awake ☕ now | Giữ máy thức {0} | Stay awake for {0} | giu/de may thuc/sang trong? {time},dung/khong ngu trong? {time},stay/keep awake for? {time}
+do awakeAlways ☕ now | Giữ máy không ngủ | Stay awake | giu/de may thuc/sang,dung/khong ngu,dung/khong cho may ngu,stay/keep awake
+do awakeOff 💤 now | Cho máy ngủ bình thường lại | Sleep as usual again | thoi/bo/tat giu may? thuc/sang?,cho may ngu binh thuong lai?,stop staying awake
+do remind ⏰ now | Nhắc: {0} | Remind: {0} | dat? nhac/nho t/toi/minh/em/tui? {text} sau/trong {time} nua?,{time} nua nhac/nho t/toi/minh/em/tui? {text},sau {time} nua? nhac/nho t/toi/minh/em/tui? {text},nhac/nho t/toi/minh/em/tui? {time} nua {text},remind me? to? {text} in {time},in {time} remind me? to? {text}
+do remindAt ⏰ now | Nhắc: {0} | Remind: {0} | dat? nhac/nho t/toi/minh/em/tui? {text} luc/vao {clock},luc? {clock} nhac/nho t/toi/minh/em/tui? {text},remind me? to? {text} at {clock}
+do timer ⏳ now | Hẹn giờ {0} | Timer for {0} | hen/dat/bao gio/thuc trong/sau? {time} nua?,dem nguoc {time},set? a? timer for? {time},timer {time}
+do alarm ⏰ now | Báo lúc {0} | Alarm at {0} | hen/dat/bao gio/thuc? luc/vao? {clock},set? an? alarm at/for? {clock},goi t/toi/minh/em/tui? day? luc {clock}
+do timersOff 🔕 now | Huỷ mọi hẹn giờ | Cancel all timers | huy/tat/bo/xoa het? tat? ca? moi? hen/nhac/bao gio/nho/thuc?,cancel/stop all? timers/timer/alarms/reminders
+do openDownloads 📥 now | Mở thư mục Tải về | Open Downloads | mo thu? muc? tai ve/xuong,mo downloads/download,open downloads
+do openDesktop 🗂️ now | Mở thư mục Màn hình nền | Open Desktop | mo thu? muc? man hinh nen,mo desktop,open desktop
+do openDocuments 🗂️ now | Mở thư mục Tài liệu | Open Documents | mo thu? muc? tai lieu,mo documents,open documents
+do openPictures 🖼️ now | Mở thư mục Ảnh | Open Pictures | mo thu? muc? anh/hinh,mo pictures,open pictures
+do openTrash 🗑️ now | Mở thùng rác | Open the trash | mo/xem thung rac,open the? trash
+do emptyTrash 🗑️ twice | Dọn sạch thùng rác | Empty the trash | don/xoa/do/lam sach? thung rac,empty the? trash
+do restart 🔁 twice | Khởi động lại máy | Restart | khoi dong lai may?,restart may?,reboot
+do shutdown ⏻ twice | Tắt máy | Shut down | tat may tinh?,tat nguon may?,shut down,shutdown
+do logout 🚪 twice | Đăng xuất khỏi máy | Log out | dang xuat may? tinh?,log out,logout,sign out
+do askDay 📅 now | {0} | {0} | hom nay la? thu may? ngay? may? bao? nhieu? gi?,hom nay la? ngay? may/bao/gi nhieu?,ngay hom nay,thu may roi?,bua nay thu? ngay? may?,what day is it,what is the date,today
+do askTime 🕐 now | {0} | {0} | bay? gio? la? may gio roi?,what time is it
+do countdown 🎉 now | {0} | {0} | con bao nhieu/lau/may ngay? nua? la/thi/moi? den/toi? {day},con may ngay nua? la/thi/moi? den/toi? {day},may/bao ngay/nhieu/lau ngay? nua la/thi/moi? den/toi {day},bao/may gio/nhieu? la/den/toi {day},how long/many days? until/to/till {day},days until/to {day}
+do settings ⚙️ now | Cài đặt {0} | {0} settings | mo? phan/muc/trang? cai/chinh/thiet dat/lap/sua? {page},cai {page},open? {page} settings,settings {page}
+do settingsAll ⚙️ now | Mở cài đặt máy | Open the settings | mo cai dat may?,cai dat may,system settings,open settings
+do quitApp ✖️ now | Tắt {0} | Quit {0} | tat/dong/thoat/ngung app/ung/phan? dung/mem? {running},quit/close/exit {running}
+do openApp 🚀 now | Mở {0} | Open {0} | mo/bat/chay/vao/khoi/khoidong dong? app/ung/phan? dung/mem? {app},open/launch/start {app}
+do openSite 🌐 now | Mở {0} | Open {0} | mo/vao/len trang/web? web? {site},open/go to? {site}
+do openSiteMaybe 🌐 files | Mở {0} | Open {0} | {site}
+web 🔎 now https://www.google.com/search?q={0} | Tìm “{0}” trên Google | Search Google for “{0}” | tim/tra/search kiem/cuu? {text} tren/bang/o google/mang/web,google tim/search? giup? {text},tra/search google {text},len mang tim {text}
+web ▶️ now https://www.youtube.com/results?search_query={0} | Tìm “{0}” trên YouTube | Search YouTube for “{0}” | tim/mo/xem/nghe/bat/search kiem? {text} tren/o/bang youtube,youtube {text},mo youtube {text},len youtube tim? {text}
+web 🌤️ now https://www.google.com/search?q=thời+tiết+{0} | Thời tiết {0} | Weather in {0} | thoi tiet o/tai? {text},weather in? {text}
+web 🌤️ now https://www.google.com/search?q=thời+tiết | Xem thời tiết | See the weather | xem? thoi tiet hom? nay?,du bao thoi tiet,weather
+web 🗺️ now https://www.google.com/maps/search/{0} | Tìm “{0}” trên bản đồ | Find “{0}” on the map | ban do {text},tim? {text} tren ban do,map of? {text}
+web 🧭 now https://www.google.com/maps/dir//{0} | Chỉ đường tới {0} | Directions to {0} | chi duong/dan den/toi/ra/ve? {text},duong den/toi/ra/ve {text},directions to? {text}
+web 🈯 now https://translate.google.com/?sl=auto&tl=en&text={0} | Dịch “{0}” ra tiếng Anh | Translate “{0}” to English | dich {text} sang/ra/qua tieng anh,{text} tieng anh la gi,translate {text} to? english?
+web 🈯 files https://translate.google.com/?sl=auto&tl=vi&text={0} | Dịch “{0}” ra tiếng Việt | Translate “{0}” to Vietnamese | dich {text} sang/ra/qua tieng viet,dich {text},translate {text} to vietnamese
+web 🛒 now https://shopee.vn/search?keyword={0} | Tìm “{0}” trên Shopee | Search Shopee for “{0}” | tim/mua/xem {text} tren/o shopee,shopee {text}
+
+site https://www.facebook.com | Facebook | facebook,fb,face
+site https://www.messenger.com | Messenger | messenger,mess
+site https://www.instagram.com | Instagram | instagram,insta,ig
+site https://www.tiktok.com | TikTok | tiktok,tik tok
+site https://www.youtube.com | YouTube | youtube,ytb,yt
+site https://chat.zalo.me | Zalo | zalo,zalo web
+site https://mail.google.com | Gmail | gmail,mail,email,hop thu
+site https://drive.google.com | Google Drive | drive,google drive
+site https://docs.google.com | Google Docs | google docs,docs
+site https://sheets.google.com | Google Sheets | google sheets,sheets
+site https://www.google.com/maps | Google Maps | google maps,maps,ban do
+site https://calendar.google.com | Google Calendar | google calendar,lich google
+site https://meet.google.com | Google Meet | google meet,meet
+site https://classroom.google.com | Google Classroom | google classroom,classroom,lop hoc
+site https://www.google.com | Google | google
+site https://translate.google.com | Google Dịch | google dich,google translate
+site https://shopee.vn | Shopee | shopee
+site https://www.lazada.vn | Lazada | lazada
+site https://tiki.vn | Tiki | tiki
+site https://www.netflix.com | Netflix | netflix
+site https://open.spotify.com | Spotify | spotify
+site https://github.com | GitHub | github
+site https://claude.ai | Claude | claude
+site https://chatgpt.com | ChatGPT | chatgpt,chat gpt,gpt
+site https://gemini.google.com | Gemini | gemini
+site https://www.canva.com | Canva | canva
+site https://www.figma.com | Figma | figma
+site https://www.notion.so | Notion | notion
+site https://www.linkedin.com | LinkedIn | linkedin
+site https://x.com | X | twitter
+site https://www.reddit.com | Reddit | reddit
+site https://vi.wikipedia.org | Wikipedia | wikipedia,wiki
+site https://vnexpress.net | VnExpress | vnexpress,doc bao
+
+nickname | may tinh,may tinh bo tui,calc | calculator,may tinh
+nickname | ghi chu,note | notes,ghi chu,sticky notes
+nickname | lich | calendar,lich
+nickname | anh,hinh | photos,anh
+nickname | may anh,cam | camera,photo booth,may anh
+nickname | tin nhan | messages,tin nhan
+nickname | dong ho,bao thuc | clock,dong ho
+nickname | ban do | maps,ban do
+nickname | nhac | music,nhac,media player
+nickname | chrome,gg,trinh duyet | google chrome,microsoft edge,safari
+nickname | edge | microsoft edge
+nickname | word | microsoft word
+nickname | excel | microsoft excel
+nickname | ppt,powerpoint,pp | microsoft powerpoint,powerpoint
+nickname | teams | microsoft teams
+nickname | vscode,vs code,code | visual studio code
+nickname | cai dat | system settings,settings,cai dat he thong,cai dat
+nickname | cua hang,store | app store,microsoft store
+nickname | thu muc,file,explorer | finder,file explorer
+nickname | cmd,dong lenh | terminal,command prompt
+
+page com.apple.wifi-settings-extension network-wifi | Wi-Fi | Wi-Fi | wifi
+page com.apple.BluetoothSettings bluetooth | Bluetooth | Bluetooth | bluetooth
+page com.apple.Network-Settings.extension network | mạng | Network | mang,network,internet
+page com.apple.Sound-Settings.extension sound | âm thanh | Sound | am thanh,loa,tieng,micro,sound
+page com.apple.Displays-Settings.extension display | màn hình | Display | man hinh,do phan giai,do sang,display,screen
+page com.apple.Wallpaper-Settings.extension personalization-background | hình nền | Wallpaper | hinh nen,wallpaper,background
+page com.apple.Appearance-Settings.extension colors | giao diện | Appearance | giao dien,mau sac,appearance,theme
+page com.apple.Battery-Settings.extension batterysaver | pin | Battery | pin,battery,nguon
+page com.apple.Keyboard-Settings.extension typing | bàn phím | Keyboard | ban phim,bo go,phim tat,keyboard
+page com.apple.Mouse-Settings.extension mousetouchpad | chuột | Mouse | chuot,mouse
+page com.apple.Trackpad-Settings.extension devices-touchpad | bàn di chuột | Trackpad | ban di chuot,ban di,touchpad,trackpad
+page com.apple.Notifications-Settings.extension notifications | thông báo | Notifications | thong bao,notifications,notification
+page com.apple.settings.PrivacySecurity.extension privacy | quyền riêng tư | Privacy | quyen rieng tu,bao mat,quyen,privacy,security
+page com.apple.Print-Scan-Settings.extension printers | máy in | Printers | may in,printer,printers
+page com.apple.Software-Update-Settings.extension windowsupdate | cập nhật máy | System update | cap nhat,cap nhat may,update,system update
+page com.apple.settings.Storage storagesense | dung lượng | Storage | dung luong,bo nho,o cung,storage
+page com.apple.Date-Time-Settings.extension dateandtime | ngày giờ | Date and time | ngay gio,gio,date and time,time
+page com.apple.Localization-Settings.extension regionlanguage | ngôn ngữ | Language | ngon ngu,language
+
+day 01-01 | Tết Dương lịch | New Year | tet duong lich,tet tay,nam moi,new year
+day 2027-02-06,2028-01-26,2029-02-13,2030-02-02,2031-01-23,2032-02-11 | Tết Nguyên đán | Lunar New Year | tet,tet am lich,tet nguyen dan,tet ta,mung 1,lunar new year
+day 02-14 | Lễ Tình nhân | Valentine's Day | valentine,le tinh nhan
+day 03-08 | Quốc tế Phụ nữ | Women's Day | quoc te phu nu
+day 04-30 | Giải phóng miền Nam | Reunification Day | giai phong
+day 05-01 | Quốc tế Lao động | Labour Day | quoc te lao dong
+day 06-01 | Quốc tế Thiếu nhi | Children's Day | quoc te thieu nhi
+day 09-02 | Quốc khánh | National Day | quoc khanh
+day 2027-09-15,2028-10-03,2029-09-22,2030-09-12,2031-10-01 | Trung thu | Mid-Autumn Festival | trung thu,mid autumn
+day 10-20 | Phụ nữ Việt Nam | Vietnamese Women's Day | phu nu viet nam
+day 10-31 | Halloween | Halloween | halloween
+day 11-20 | Nhà giáo Việt Nam | Teachers' Day | nha giao,ngay nha giao
+day 12-25 | Noel | Christmas | noel,giang sinh,christmas
 
 to sang qua ra to in into thanh bang = ->
-money VND 0 | Đồng Việt Nam | Vietnamese dong | vnd,d,₫,dong,vietnam dong
+money VND 0 | Đồng Việt Nam | Vietnamese dong | vnd,d,₫,dong,vietnam dong,tien viet,tien viet nam,viet nam dong
 money USD 2 | Đô la Mỹ | US dollar | usd,$,do,do la,do my,dola,dollar,dollars,us dollar,bucks
 money EUR 2 | Euro | Euro | eur,€,euro,euros
 money GBP 2 | Bảng Anh | British pound | gbp,£,bang anh,pound,pounds
@@ -47,6 +192,48 @@ money AED 2 | Dirham UAE | UAE dirham | aed,dirham
 money SAR 2 | Riyal Ả Rập | Saudi riyal | sar
 money ZAR 2 | Rand Nam Phi | South African rand | zar
 
+unit length 1000 km | Kilômét | Kilometres | km,kilomet,cay so
+unit length 1 m | Mét | Metres | m,met,meter,meters
+unit length 0.1 dm | Đêximét | Decimetres | dm
+unit length 0.01 cm | Xentimét | Centimetres | cm,phan,centimet
+unit length 0.001 mm | Milimét | Millimetres | mm,ly
+unit length 1609.344 mile | Dặm | Miles | mile,miles,mi,dam
+unit length 0.9144 yard | Yard | Yards | yard,yards,yd
+unit length 0.3048 ft | Bộ Anh | Feet | ft,feet,foot
+unit length 0.0254 inch | Inch | Inches | inch,inches,in
+unit mass 1000 tấn | Tấn | Tonnes | tan,ton,tonne
+unit mass 100 tạ | Tạ | Quintals | ta
+unit mass 10 yến | Yến | Yến | yen
+unit mass 1 kg | Kilôgam | Kilograms | kg,ky,ki,kilogam,can
+unit mass 0.1 lạng | Lạng | Lạng | lang
+unit mass 0.001 g | Gam | Grams | g,gam,gram,gr
+unit mass 0.000001 mg | Miligam | Milligrams | mg
+unit mass 0.45359237 lb | Pound | Pounds | lb,lbs,pound,pounds
+unit mass 0.028349523125 oz | Ounce | Ounces | oz,ounce,ounces
+unit mass 0.0375 lượng | Lượng vàng | Taels of gold | luong,cay,cay vang,luong vang
+unit mass 0.00375 chỉ | Chỉ vàng | Chỉ of gold | chi,chi vang
+unit volume 1 lít | Lít | Litres | l,lit,liter,litre
+unit volume 0.001 ml | Mililít | Millilitres | ml,cc
+unit volume 1000 m³ | Mét khối | Cubic metres | m3,m³,met khoi,khoi
+unit volume 3.785411784 gallon | Gallon Mỹ | US gallons | gallon,gallons,gal
+unit area 1 m² | Mét vuông | Square metres | m2,m²,met vuong
+unit area 10000 ha | Hecta | Hectares | ha,hecta,hectare
+unit area 1000000 km² | Kilômét vuông | Square kilometres | km2,km²,km vuong
+unit speed 1 km/h | Kilômét trên giờ | Kilometres per hour | km/h,kmh,kph
+unit speed 1.609344 mph | Dặm trên giờ | Miles per hour | mph
+unit speed 3.6 m/s | Mét trên giây | Metres per second | m/s
+unit data 1 KB | Kilobyte | Kilobytes | kb
+unit data 1024 MB | Megabyte | Megabytes | mb
+unit data 1048576 GB | Gigabyte | Gigabytes | gb
+unit data 1073741824 TB | Terabyte | Terabytes | tb
+unit time 1 giây | Giây | Seconds | giay,s,second,seconds
+unit time 60 phút | Phút | Minutes | phut,minute,minutes
+unit time 3600 giờ | Giờ | Hours | gio,tieng,h,hour,hours
+unit time 86400 ngày | Ngày | Days | ngay,day,days
+unit time 604800 tuần | Tuần | Weeks | tuan,week,weeks
+unit heat 1 °C | Độ C | Celsius | c,°c,do c,do
+unit heat 1 °F | Độ F | Fahrenheit | f,°f,do f
+
 text copy | Chép kết quả | Copy the result
 text run | Làm luôn | Do it
 text result | Kết quả | Result
@@ -54,3 +241,22 @@ text rate | Tỷ giá | Rate
 text updated | Cập nhật | Updated
 text source | Nguồn | Source
 text command | Lệnh nhanh | Quick command
+text second | {0} giây | {0} s
+text minute | {0} phút | {0} min
+text hour | {0} tiếng | {0} h
+text at | Lúc {0} | At {0}
+text again | Bấm Enter lần nữa để làm | Press Enter again to do it
+text daysLeft | Còn {0} ngày tới {1} | {0} days until {1}
+text dayToday | Hôm nay là {0} | Today is {0}
+text dayTomorrow | Mai là {0} | {0} is tomorrow
+text online | Mở bằng trình duyệt | Opens in the browser
+text done | Xong rồi nè! | Done!
+text failed | Máy này không cho làm việc đó | This computer does not allow that
+text timesUp | Hết giờ rồi nè! | Time's up!
+text missed | Lúc máy tắt, bé lỡ nhắc: {0} | Missed while the computer was off: {0}
+text reminded | Tới giờ rồi: {0} | It's time: {0}
+text soon | Để bé nhắc cho nha! | I'll remind you!
+text cancelled | Huỷ hết hẹn giờ rồi | All timers cancelled
+text awake | Máy sẽ thức cùng bạn | The computer stays awake
+text okay | Ừ | OK
+text snooze | 5 phút nữa nhắc lại | Again in 5 minutes

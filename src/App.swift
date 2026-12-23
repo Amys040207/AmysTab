@@ -549,6 +549,7 @@ class App: AppCenterApplication {
         Set(Windows.list.map { $0.application }).forEach { $0.fetchAppIcon() }
         Menubar.initialize()
         PuppyCompanion.watchBreaks()
+        QuickReminders.schedule()
         if Pet.isCat { PetIcons.applyToRunningApp() }
         MainMenu.create()
         _ = TilesPanel()

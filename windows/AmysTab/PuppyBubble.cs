@@ -37,22 +37,27 @@ namespace AmysTab
             body.Background = tail.Fill = Theme.Solid(theme.IsDark ? Theme.Rgb(0x332B4D) : System.Windows.Media.Colors.White);
             answers.Children.Clear();
             answers.Margin = new Thickness(0, choices.Length > 0 ? 9 : 0, 0, 0);
-            var accent = Theme.Rgb(0x8B7CF8);
             for (var i = 0; i < choices.Length; i++)
             {
                 var (title, action) = choices[i];
-                Brush calm = Theme.Solid(i == 0 ? accent : Theme.Fade(accent, 0.18)), lit = Theme.Solid(i == 0 ? Theme.Rgb(0x7463E8) : Theme.Fade(accent, 0.34));
-                var button = Ui.Round(14, calm);
-                button.Height = 28;
-                button.Padding = new Thickness(13, 0, 13, 1);
-                button.Margin = new Thickness(0, 0, 8, 0);
-                button.Cursor = Cursors.Hand;
-                button.Child = Ui.Text(title, 13, i == 0 ? Brushes.White : text.Foreground, FontWeights.SemiBold);
-                button.MouseEnter += (s, e) => button.Background = lit;
-                button.MouseLeave += (s, e) => button.Background = calm;
-                button.MouseLeftButtonUp += (s, e) => { e.Handled = true; action(); };
-                answers.Children.Add(button);
+                answers.Children.Add(Answer(title, i == 0, text.Foreground, action));
             }
+        }
+
+        public static Border Answer(string title, bool isFirst, Brush ink, System.Action action)
+        {
+            var accent = Theme.Rgb(0x8B7CF8);
+            Brush calm = Theme.Solid(isFirst ? accent : Theme.Fade(accent, 0.18)), lit = Theme.Solid(isFirst ? Theme.Rgb(0x7463E8) : Theme.Fade(accent, 0.34));
+            var button = Ui.Round(14, calm);
+            button.Height = 28;
+            button.Padding = new Thickness(13, 0, 13, 1);
+            button.Margin = new Thickness(0, 0, 8, 0);
+            button.Cursor = Cursors.Hand;
+            button.Child = Ui.Text(title, 13, isFirst ? Brushes.White : ink, FontWeights.SemiBold);
+            button.MouseEnter += (s, e) => button.Background = lit;
+            button.MouseLeave += (s, e) => button.Background = calm;
+            button.MouseLeftButtonUp += (s, e) => { e.Handled = true; action(); };
+            return button;
         }
 
         /// <summary>Beside the head of the puppy sitting at `seat`, or over it when that would cover the switcher; null hides the bubble for now.</summary>

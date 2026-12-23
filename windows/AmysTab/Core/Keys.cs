@@ -121,6 +121,8 @@ namespace AmysTab.Core
         public bool IsOpen { get { lock (gate) return mode == Mode.Holding || mode == Mode.Searching || mode == Mode.Grouping; } }
 
         public void BeginSearch() { lock (gate) if (mode == Mode.Holding || mode == Mode.Grouping) mode = Mode.Searching; }
+        /// <summary>Enter only asked something: the switcher is still there.</summary>
+        public void KeepSearching() { lock (gate) if (mode == Mode.Idle) mode = Mode.Searching; }
         /// <summary>From here the switcher stays open, whatever keys are let go.</summary>
         public void BeginGroup() { lock (gate) if (mode == Mode.Holding || mode == Mode.Searching) mode = Mode.Grouping; }
         public void EndGroup() { lock (gate) if (mode == Mode.Grouping) { mode = Mode.Holding; released = true; } }
@@ -196,7 +198,7 @@ namespace AmysTab.Core
             {
                 case Mode.Holding: return new KeyResult(Held(vk, mods, isRepeat), true);
                 case Mode.Grouping: return new KeyResult(Grouping(vk, mods, isRepeat), true);
-                case Mode.Searching: return Searching(vk, mods);
+                case Mode.Searching: return isRepeat && vk == Vk.Enter ? new KeyResult(Command.None, true) : Searching(vk, mods);
                 // a key whose press we ate keeps repeating after the switcher closed
                 default: return new KeyResult(Command.None, isRepeat);
             }

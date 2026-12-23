@@ -60,6 +60,9 @@ namespace AmysTab
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Log(e.ExceptionObject);
             var settings = Settings.Load();
             var machine = new KeyMachine();
+            PetNote.Start(settings);
+            QuickAnswers.Shared.FindApp = (name, isOpen) => isOpen ? QuickAnswers.Best(name, WindowList.Read(new string[0]).Select(w => w.App)) : FileIndex.AppName(name);
+            QuickReminders.Start();
             var updater = new Updater(settings);
             void Apply() { machine.Shortcuts = settings.Shortcuts; machine.AfterRelease = settings.AfterRelease; }
             Apply();

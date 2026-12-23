@@ -31,7 +31,7 @@ namespace AmysTab
         private static readonly string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         /// <summary>The user's own folder is read again before each search, the other drives now and then.</summary>
         private static volatile List<Entry>? own;
-        private static volatile List<Entry> others = new List<Entry>();
+        private static volatile List<Entry> others = new List<Entry>(), apps = new List<Entry>();
         private static DateTime ownAt = DateTime.MinValue, othersAt = DateTime.MinValue;
         private static int question, readingOwn, readingOthers;
 
@@ -53,6 +53,8 @@ namespace AmysTab
             });
         }
 
+        public static string? AppName(string asked) => QuickAnswers.Best(asked, apps.Select(a => a.Name));
+        public static string? PathOfApp(string name) => apps.FirstOrDefault(a => a.Name == name)?.Path;
         public static void Cancel() => Interlocked.Increment(ref question);
         public static void Expire() => ownAt = DateTime.MinValue;
 
@@ -66,6 +68,7 @@ namespace AmysTab
                 {
                     var found = new List<Entry>();
                     ReadApps(found);
+                    apps = found.ToList();
                     Walk(home, found);
                     own = found;
                     ownAt = DateTime.UtcNow;

@@ -34,6 +34,11 @@ namespace AmysTab
         public event System.Action? Moved;
         public event System.Action? OrderChanged;
         public event Action<FoundItem, bool>? Chosen;
+        /// <summary>An answer waits for a second Enter.</summary>
+        public event System.Action? Asked;
+        private string asked = "";
+        /// <summary>`found` is for what is typed now.</summary>
+        private bool isAnswered;
 
         public FileResults(Settings settings)
         {
@@ -55,6 +60,8 @@ namespace AmysTab
             FileIndex.Cancel();
             DeepIndex.Release();
             items = found = new List<FoundItem>();
+            asked = "";
+            isAnswered = false;
             query = "";
             kind = null;
             glance = ("", null);
@@ -67,9 +74,11 @@ namespace AmysTab
         {
             query = text.Trim();
             if (query.Length == 0) { found = new List<FoundItem>(); kind = null; }
-            items = WithAnswers();
+            asked = "";
+            isAnswered = false;
             State.FilesFirst = settings.SearchFilesFirst;
             State.HasWindows = hasWindows;
+            items = WithAnswers();
             State.FileCount = items.Count;
             State.QueryChanged();
             first = 0;
@@ -81,7 +90,10 @@ namespace AmysTab
         {
             if (query.Length == 0 || kind != null) return found;
             var (first, later) = QuickActions.Find(query);
-            return FileQuery.Merge(found, first, later);
+            var all = FileQuery.Merge(found, first, later);
+            // alone it would take Enter away from the windows
+            if (isAnswered && first.Count == 0 && (all.Count > 0 || !State.HasWindows) && QuickAnswers.Shared.WebSearch(query) is QuickAnswer web) all.Add(new FoundItem { Path = "", Name = web.Title, Kind = FoundKind.Other, Answer = web });
+            return all;
         }
 
         private void Mix()
@@ -96,8 +108,16 @@ namespace AmysTab
         private void Ask()
         {
             if (query.Length == 0) { FileIndex.Cancel(); return; }
-            FileIndex.Ask(query, kind, settings.SearchDeep, answer => { found = answer; Mix(); });
+            Ask(query, QuickAnswers.Shared.WithoutVerb(query));
         }
+
+        private void Ask(string words, string? otherwise) => FileIndex.Ask(words, kind, settings.SearchDeep, answer =>
+        {
+            if (answer.Count == 0 && otherwise != null) { Ask(otherwise, null); return; }
+            found = answer;
+            isAnswered = true;
+            Mix();
+        });
 
         private void Show()
         {
@@ -109,7 +129,13 @@ namespace AmysTab
         public bool Move(bool down, bool leavesWindows) { if (!State.Move(down, leavesWindows, Rows - 1)) return false; Show(); return true; }
         public void ChangeGroup() { if (State.HasWindows && State.FileCount > 0) { State.Choose(State.IsInFiles ? (int?)null : State.Selected); Show(); } }
         public void LeaveFiles() { if (State.IsInFiles) { State.Choose(null); Show(); } }
-        public void Open(bool reveal) { if (State.Selected < items.Count) Chosen?.Invoke(items[State.Selected], reveal); }
+        public void Open(bool reveal)
+        {
+            if (State.Selected >= items.Count) return;
+            var item = items[State.Selected];
+            if (item.Answer is QuickAnswer answer && answer.AsksTwice && asked != answer.Command) { asked = answer.Command; InvalidateVisual(); Asked?.Invoke(); return; }
+            Chosen?.Invoke(item, reveal);
+        }
 
         public void ToggleDeep()
         {
@@ -349,7 +375,7 @@ namespace AmysTab
             to.DrawText(Write(answer.Title, size, Label, room, true, TextAlignment.Center), new Point(stage.X + 14, middle - size * 0.7));
             to.DrawText(Write(answer.Subtitle, 12.5, theme.SecondaryText, room, false, TextAlignment.Center), new Point(stage.X + 14, middle + size * 0.8));
             DrawFacts(to, answer.Facts, area.X, stage.Bottom + 5, area.Width);
-            Pill(to, QuickAnswers.Shared.Text(answer.Command.Length > 0 ? "run" : "copy") + "  Enter", area.Right, area.Bottom - 14, true, () => Open(false));
+            Pill(to, QuickAnswers.Shared.Text(asked == answer.Command && answer.AsksTwice ? "again" : answer.Command.Length > 0 ? "run" : "copy") + (asked == answer.Command && answer.AsksTwice ? "" : "  Enter"), area.Right, area.Bottom - 14, true, () => Open(false));
         }
 
         private static string TypeOf(FoundItem item)

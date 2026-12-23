@@ -19,7 +19,7 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>11.15.0</Version>
+    <Version>11.16.0</Version>
     <Company>Amys</Company>
     <Product>AmysTab</Product>
     <AssemblyTitle>AmysTab</AssemblyTitle>
@@ -28,6 +28,7 @@
   <ItemGroup>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Management" />
     <!-- only describes what Windows 10 has: reading text on pictures, showing PDF pages. Nothing of it ships -->
     <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.2" />
     <EmbeddedResource Include="Assets/*.png;Assets/*.ico" LogicalName="%(Filename)%(Extension)" />

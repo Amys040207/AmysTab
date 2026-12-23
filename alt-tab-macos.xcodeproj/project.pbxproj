@@ -519,13 +519,18 @@
 		AA0200000000000000000005 /* StartupRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200000000000000000002 /* StartupRecovery.swift */; };
 		AA0200000000000000000009 /* StartupRecoveryPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200000000000000000003 /* StartupRecoveryPolicyTests.swift */; };
 		A37500000000000000010F01 /* QuickAnswers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F00 /* QuickAnswers.swift */; };
+		A37500000000000000010F71 /* QuickPhrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F70 /* QuickPhrases.swift */; };
 		A37500000000000000010F02 /* QuickAnswers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F00 /* QuickAnswers.swift */; };
+		A37500000000000000010F72 /* QuickPhrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F70 /* QuickPhrases.swift */; };
 		A37500000000000000010F12 /* QuickAnswersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F10 /* QuickAnswersTests.swift */; };
 		A37500000000000000010F21 /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F20 /* QuickActions.swift */; };
+		A37500000000000000010F76 /* QuickReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F75 /* QuickReminders.swift */; };
+		A37500000000000000010F74 /* QuickSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F73 /* QuickSystem.swift */; };
 		A37500000000000000010F31 /* PuppyCare.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F30 /* PuppyCare.swift */; };
 		A37500000000000000010F32 /* PuppyCare.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F30 /* PuppyCare.swift */; };
 		A37500000000000000010F42 /* PuppyCareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F40 /* PuppyCareTests.swift */; };
 		A37500000000000000010F51 /* PetCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F50 /* PetCard.swift */; };
+		A37500000000000000010F78 /* PetNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F77 /* PetNote.swift */; };
 		A37500000000000000010F63 /* CardScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F62 /* CardScenes.swift */; };
 		A37500000000000000000011 /* PuppyMood.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000010 /* PuppyMood.swift */; };
 		A37500000000000000000012 /* PuppyMood.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000000010 /* PuppyMood.swift */; };
@@ -1065,11 +1070,15 @@
 		AA0200000000000000000003 /* StartupRecoveryPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupRecoveryPolicyTests.swift; sourceTree = "<group>"; };
 		AA020000000000000000000C /* StartupRecoverySpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = StartupRecoverySpecs.md; sourceTree = "<group>"; };
 		A37500000000000000010F00 /* QuickAnswers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAnswers.swift; sourceTree = "<group>"; };
+		A37500000000000000010F70 /* QuickPhrases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPhrases.swift; sourceTree = "<group>"; };
 		A37500000000000000010F10 /* QuickAnswersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAnswersTests.swift; sourceTree = "<group>"; };
 		A37500000000000000010F20 /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
+		A37500000000000000010F75 /* QuickReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickReminders.swift; sourceTree = "<group>"; };
+		A37500000000000000010F73 /* QuickSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSystem.swift; sourceTree = "<group>"; };
 		A37500000000000000010F30 /* PuppyCare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyCare.swift; sourceTree = "<group>"; };
 		A37500000000000000010F40 /* PuppyCareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyCareTests.swift; sourceTree = "<group>"; };
 		A37500000000000000010F50 /* PetCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetCard.swift; sourceTree = "<group>"; };
+		A37500000000000000010F77 /* PetNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetNote.swift; sourceTree = "<group>"; };
 		A37500000000000000010F62 /* CardScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardScenes.swift; sourceTree = "<group>"; };
 		A37500000000000000000010 /* PuppyMood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyMood.swift; sourceTree = "<group>"; };
 		A37500000000000000000020 /* PuppyMoodTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyMoodTests.swift; sourceTree = "<group>"; };
@@ -2180,6 +2189,7 @@
 				A37500000000000000010F30 /* PuppyCare.swift */,
 				A37500000000000000010F40 /* PuppyCareTests.swift */,
 				A37500000000000000010F50 /* PetCard.swift */,
+				A37500000000000000010F77 /* PetNote.swift */,
 				A37500000000000000010F62 /* CardScenes.swift */,
 				A37500000000000000000010 /* PuppyMood.swift */,
 				A37500000000000000000C80 /* PuppySearchIcon.swift */,
@@ -2214,8 +2224,11 @@
 				A37500000000000000000EC0 /* DeepReader.swift */,
 				A37500000000000000000EA0 /* FileWalk.swift */,
 				A37500000000000000010F00 /* QuickAnswers.swift */,
+				A37500000000000000010F70 /* QuickPhrases.swift */,
 				A37500000000000000010F10 /* QuickAnswersTests.swift */,
 				A37500000000000000010F20 /* QuickActions.swift */,
+				A37500000000000000010F75 /* QuickReminders.swift */,
+				A37500000000000000010F73 /* QuickSystem.swift */,
 				A37500000000000000000E80 /* FileResults.swift */,
 				A37500000000000000000E90 /* FileResultsView.swift */,
 				A37500000000000000000E70 /* FileSearchSpecs.md */,
@@ -2524,6 +2537,7 @@
 				5E6010A00000000000000003 /* WindowTitle.swift in Sources */,
 				5E6010A00000000000000102 /* WindowTitleTests.swift in Sources */,
 				A37500000000000000010F02 /* QuickAnswers.swift in Sources */,
+				A37500000000000000010F72 /* QuickPhrases.swift in Sources */,
 				A37500000000000000010F12 /* QuickAnswersTests.swift in Sources */,
 				A37500000000000000010F32 /* PuppyCare.swift in Sources */,
 				A37500000000000000010F42 /* PuppyCareTests.swift in Sources */,
@@ -2707,9 +2721,13 @@
 				5E5EA12F0000000000000002 /* SearchFieldEditing.swift in Sources */,
 				5E6010A00000000000000002 /* WindowTitle.swift in Sources */,
 				A37500000000000000010F01 /* QuickAnswers.swift in Sources */,
+				A37500000000000000010F71 /* QuickPhrases.swift in Sources */,
 				A37500000000000000010F21 /* QuickActions.swift in Sources */,
+				A37500000000000000010F76 /* QuickReminders.swift in Sources */,
+				A37500000000000000010F74 /* QuickSystem.swift in Sources */,
 				A37500000000000000010F31 /* PuppyCare.swift in Sources */,
 				A37500000000000000010F51 /* PetCard.swift in Sources */,
+				A37500000000000000010F78 /* PetNote.swift in Sources */,
 				A37500000000000000010F63 /* CardScenes.swift in Sources */,
 				A37500000000000000000011 /* PuppyMood.swift in Sources */,
 				A37500000000000000000031 /* PuppyView.swift in Sources */,

@@ -78,5 +78,9 @@
 	<string>$(DOMAIN)</string>
 	<key>ApiDomain</key>
 	<string>$(API_DOMAIN)</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>To restart, shut down, log out or empty the trash when you type it.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>To turn Bluetooth on or off when you type it.</string>
 </dict>
 </plist>

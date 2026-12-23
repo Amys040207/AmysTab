@@ -11,6 +11,10 @@ namespace AmysTab.Core
     public sealed class QuickAnswer
     {
         public string Icon = "", Title = "", Subtitle = "", Copy = "", Command = "";
+        /// <summary>What the command needs to know: how loud, which app.</summary>
+        public string[] Values = new string[0];
+        /// <summary>What can't be undone waits for a second Enter.</summary>
+        public bool AsksTwice;
         public (string label, string value)[] Facts = new (string, string)[0];
     }
 
@@ -42,9 +46,19 @@ namespace AmysTab.Core
     /// <summary>Reads a typed question. The same rules as on the Mac (QuickAnswers.swift), see FileSearchSpecs.md.</summary>
     public sealed class QuickAnswers
     {
-        private const int Longest = 80, ShortestStart = 3;
+        private sealed class Order { public string Id = "", Icon = "", How = "", Link = "", Name = ""; public QuickPhrase[] Phrases = new QuickPhrase[0]; }
+        private sealed class Place { public string Name = ""; public string[] At = new string[0], Ways = new string[0]; }
+        private sealed class Unit { public string Group = "", Short = "", Name = ""; public double Size; }
+        private const int Longest = 120, ShortestStart = 3;
         private const string Home = "VND";
-        private readonly List<(string id, string icon, string name, string[] ways)> commands = new List<(string, string, string, string[])>();
+        private readonly List<Order> commands = new List<Order>();
+        private readonly List<Place> sites = new List<Place>(), pages = new List<Place>(), days = new List<Place>();
+        private readonly Dictionary<string, List<Unit>> units = new Dictionary<string, List<Unit>>();
+        private readonly Dictionary<string, string[]> nicknames = new Dictionary<string, string[]>();
+        private string[][] polite = new string[0][];
+        /// <summary>The name of the app that is meant, among all of them or only the open ones.</summary>
+        public Func<string, bool, string?> FindApp = (name, isOpen) => null;
+        public Func<DateTime> Now = () => DateTime.Now;
         private readonly Dictionary<string, string> ways = new Dictionary<string, string>(), names = new Dictionary<string, string>(), texts = new Dictionary<string, string>();
         private readonly Dictionary<string, int> decimals = new Dictionary<string, int>();
         private HashSet<string> connectors = new HashSet<string>();
@@ -63,11 +77,21 @@ namespace AmysTab.Core
             {
                 var parts = line.Split('|').Select(p => p.Trim()).ToArray();
                 var words = parts[0].Split(' ');
+                if (words[0] == "polite") { polite = parts[0].Substring(7).Split(',').Select(p => p.Split(' ')).OrderByDescending(p => p.Length).ToArray(); continue; }
                 if (words[0] == "to") { connectors = new HashSet<string>(words.Skip(1)); continue; }
                 var others = parts.Length > 3 ? parts[3].Split(',') : new string[0];
                 switch (words[0])
                 {
-                    case "command": commands.Add((words[1], words[2], parts[1], others)); break;
+                    case "do": commands.Add(new Order { Id = words[1], Icon = words[2], How = words[3], Name = parts[1], Phrases = others.Select(o => new QuickPhrase(o)).ToArray() }); break;
+                    case "web": commands.Add(new Order { Id = "url", Icon = words[1], How = words[2], Link = words[3], Name = parts[1], Phrases = others.Select(o => new QuickPhrase(o)).ToArray() }); break;
+                    case "site": sites.Add(new Place { Name = parts[1], At = new[] { words[1] }, Ways = parts[2].Split(',') }); break;
+                    case "page": pages.Add(new Place { Name = parts[1], At = new[] { words[1], words[2] }, Ways = others }); break;
+                    case "day": days.Add(new Place { Name = parts[1], At = words[1].Split(','), Ways = others }); break;
+                    case "nickname": foreach (var way in parts[1].Split(',')) nicknames[way] = parts[2].Split(','); break;
+                    case "unit":
+                        var unit = new Unit { Group = words[1], Size = double.Parse(words[2], CultureInfo.InvariantCulture), Short = words[3], Name = parts[1] };
+                        foreach (var way in others) { if (!units.TryGetValue(way, out var same)) units[way] = same = new List<Unit>(); same.Add(unit); }
+                        break;
                     case "money":
                         names[words[1]] = parts[1];
                         decimals[words[1]] = int.Parse(words[2]);
@@ -78,27 +102,214 @@ namespace AmysTab.Core
             }
         }
 
-        public string Text(string key) => texts[key];
+        public string Text(string key, params string[] values) => Fill(texts[key], values);
+        private static string Fill(string text, IEnumerable<string> values) { var i = 0; foreach (var value in values) text = text.Replace("{" + i++ + "}", value); return text; }
+        private static string Capital(string text) => text.Length == 0 ? text : char.ToUpper(text[0]) + text.Substring(1);
         private static string Clean(string query) => string.Join(" ", FileQuery.Words(query));
+
+        /// <summary>"25*4 bằng bao nhiêu", "25*4=", "đổi 5km sang mile"</summary>
+        private static string Question(string query)
+        {
+            var text = Regex.Replace(Clean(query), @"\s*(\b(la|bang|duoc)|=)?\s*\bbao nhieu\b", " sang");
+            return Regex.Replace(Regex.Replace(text, @"(\s+sang|\s*=|\s*\?)+$", ""), "^(doi|tinh) ", "");
+        }
 
         // MARK: commands
 
-        /// <summary>`isSure`: typed in full, so it may come before the files. What only starts like a command comes after the best of them.</summary>
+        /// <summary>`isSure`: nothing else can be meant, so it may come before the files. The others come after the best of them.</summary>
         public (bool isSure, List<QuickAnswer> answers) Command(string query)
         {
-            query = Clean(query).Replace("-", "");
-            var same = commands.Where(c => c.ways.Contains(query)).Take(1).Select(Answer).ToList();
-            if (same.Count > 0) return (true, same);
-            return (false, query.Length < ShortestStart ? new List<QuickAnswer>() : commands.Where(c => c.ways.Any(w => w.StartsWith(query, StringComparison.Ordinal))).Select(Answer).ToList());
+            var none = new List<QuickAnswer>();
+            var typed = query.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (query.Length > Longest || typed.Length == 0) return (false, none);
+            var words = typed.Select(DeepText.Fold).Select(w => w.Any(IsDigit) || w == "-" ? w : w.Replace("-", "")).ToArray();
+            if (typed.Length == 1 && LinkOf(typed[0]) is string link) return (true, new List<QuickAnswer> { new QuickAnswer { Icon = "🌐", Title = typed[0], Subtitle = Text("online"), Command = "url", Values = new[] { link } } });
+            var meant = WithoutPoliteness(words);
+            foreach (var (from, to) in meant == (0, words.Length) ? new[] { meant } : new[] { meant, (0, words.Length) })
+            {
+                string[] said = typed.Skip(from).Take(to - from).ToArray(), folded = words.Skip(from).Take(to - from).ToArray();
+                foreach (var command in commands)
+                    foreach (var phrase in command.Phrases)
+                        if (Answer(command, phrase, said, folded) is QuickAnswer answer) return (command.How != "files", new List<QuickAnswer> { answer });
+            }
+            if (string.Join(" ", words).Length < ShortestStart) return (false, none);
+            return (false, commands.Where(c => c.Link.Length == 0 && !c.Name.Contains("{0}") && c.Phrases.Any(p => !p.Slots.Any() && p.Match(words, (kind, from, to) => false, true) != null)).Select(c => Answer(c)).ToList());
         }
 
-        private QuickAnswer Answer((string id, string icon, string name, string[] ways) command) => new QuickAnswer { Icon = command.icon, Title = command.name, Subtitle = Text("command"), Command = command.id };
+        /// <summary>Searching the web is always possible: the last thing offered.</summary>
+        public QuickAnswer? WebSearch(string query)
+        {
+            query = query.Trim();
+            return query.Length < 2 ? null : Answer(commands.First(c => c.Link.Contains("google.com/search?q={0}")), (query, query));
+        }
+
+        /// <summary>"mở báo cáo giúp t": what to look for when no file has the whole of it in its name.</summary>
+        public string? WithoutVerb(string query)
+        {
+            var typed = query.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            var words = typed.Select(DeepText.Fold).ToArray();
+            var (from, to) = WithoutPoliteness(words);
+            if (to - from < 2 || Array.IndexOf(new[] { "mo", "tim", "kiem", "xem", "open", "find" }, words[from]) < 0) return null;
+            var verb = words[from + 1] == "kiem" && to - from > 2 ? 2 : 1;
+            return string.Join(" ", typed.Skip(from + verb).Take(to - from - verb));
+        }
+
+        /// <summary>The whole name, else one that starts with it, else one with a word that does. The shortest wins.</summary>
+        public static string? Best(string asked, IEnumerable<string> names)
+        {
+            if (asked.Length < 2) return null;
+            var all = names.Select(n => (name: n, folded: DeepText.Fold(n))).OrderBy(n => n.folded.Length).ToList();
+            foreach (var fits in new Func<string, bool>[] { n => n == asked, n => asked.Length > 2 && n.StartsWith(asked, StringComparison.Ordinal), n => asked.Length > 2 && n.Contains(" " + asked) })
+                if (all.FirstOrDefault(n => fits(n.folded)).name is string best) return best;
+            return null;
+        }
+
+        private (int from, int to) WithoutPoliteness(string[] words)
+        {
+            int from = 0, to = words.Length;
+            for (var isDone = false; !isDone;)
+            {
+                isDone = true;
+                foreach (var some in polite.Where(p => p.Length < to - from))
+                {
+                    if (words.Skip(from).Take(some.Length).SequenceEqual(some)) from += some.Length;
+                    else if (words.Skip(to - some.Length).Take(some.Length).SequenceEqual(some)) to -= some.Length;
+                    else continue;
+                    isDone = false;
+                    break;
+                }
+            }
+            return (from, to);
+        }
+
+        private static string? LinkOf(string word) =>
+            !Regex.IsMatch(word, @"^(https?://\S+|([a-z0-9-]+\.)+(com|vn|net|org|edu|gov|io|dev|me|site|co|tv|info)(/\S*)?)$", RegexOptions.IgnoreCase) ? null : word.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? word : "https://" + word;
+
+        /// <summary>`values`: how each slot is shown, and what the action gets.</summary>
+        private QuickAnswer Answer(Order command, params (string shown, string value)[] values)
+        {
+            var isWeb = command.Link.Length > 0;
+            return new QuickAnswer
+            {
+                Icon = command.Icon, Title = Capital(Fill(command.Name, values.Select(v => v.shown))), Subtitle = Text(isWeb ? "online" : "command"), Command = command.Id, AsksTwice = command.How == "twice",
+                Values = isWeb ? new[] { Fill(command.Link, values.Select(v => Uri.EscapeDataString(v.value))) } : values.Select(v => v.value).ToArray()
+            };
+        }
+
+        private QuickAnswer? Answer(Order command, QuickPhrase phrase, string[] typed, string[] words)
+        {
+            var found = new Dictionary<int, (string shown, string value)>();
+            string Joined(string[] all, int from, int to) => string.Join(" ", all.Skip(from).Take(to - from));
+            var slots = phrase.Match(words, (kind, from, to) =>
+            {
+                if (!(Value(kind, Joined(typed, from, to), Joined(words, from, to)) is (string, string) value)) return false;
+                found[from] = value;
+                return true;
+            });
+            if (slots == null) return null;
+            var values = slots.Select(s => found[s.from]).ToArray();
+            var answer = Answer(command, values);
+            switch (command.Id)
+            {
+                case "askDay": return Copying(answer, Now().ToString("D", culture));
+                case "askTime": return Copying(answer, Now().ToString("t", culture));
+                case "countdown": return Countdown(answer, values[0]);
+                case "remind": case "remindAt": case "timer": case "alarm": return Timed(command, answer, phrase, values);
+                default: return answer;
+            }
+        }
+
+        private (string shown, string value)? Value(string kind, string typed, string folded)
+        {
+            (string, string)? Same(string? text) => text == null ? ((string, string)?)null : (text, text);
+            switch (kind)
+            {
+                case "n": return int.TryParse(folded.TrimEnd('%', ' '), NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number <= 100 ? Same(number.ToString(CultureInfo.InvariantCulture)) : null;
+                case "time": return QuickTimes.Duration(folded) is double seconds ? (Lasting(seconds), Exact(seconds)) : ((string, string)?)null;
+                case "clock": return QuickTimes.Clock(folded, Now()) is DateTime at ? (at.ToString("t", culture), Exact((at - Now()).TotalSeconds)) : ((string, string)?)null;
+                case "app": case "running": return Same(new[] { folded }.Concat(nicknames.TryGetValue(folded, out var real) ? real : new string[0]).Select(n => FindApp(n, kind == "running")).FirstOrDefault(n => n != null));
+                case "site": return sites.FirstOrDefault(s => s.Ways.Contains(folded)) is Place site ? (site.Name, site.At[0]) : ((string, string)?)null;
+                case "page": return pages.FirstOrDefault(p => p.Ways.Contains(folded)) is Place page ? (page.Name, page.At[1]) : ((string, string)?)null;
+                case "day": return DayOf(folded);
+                default: return Same(typed);
+            }
+        }
+
+        private static string Exact(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+        private string Lasting(double seconds)
+        {
+            var all = (int)seconds;
+            return string.Join(" ", new[] { ("hour", all / 3600), ("minute", all / 60 % 60), ("second", all % 60) }.Where(p => p.Item2 > 0).Select(p => Text(p.Item1, p.Item2.ToString(CultureInfo.InvariantCulture))));
+        }
+
+        private (string shown, string value)? DayOf(string folded)
+        {
+            (string, string) Made(string name, DateTime date) => (name, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            if (QuickTimes.Day(folded, Now()) is DateTime typed) return Made(typed.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), typed);
+            if (!(days.FirstOrDefault(d => d.Ways.Contains(folded)) is Place day)) return null;
+            var dates = day.At.Select(a => a.Split('-').Select(int.Parse).ToArray()).Select(p => QuickTimes.Next(p[p.Length - 2], p[p.Length - 1], p.Length == 3 ? p[0] : (int?)null, Now())).Where(d => d != null).ToList();
+            return dates.Count == 0 ? ((string, string)?)null : Made(day.Name, dates.Min()!.Value);
+        }
+
+        private QuickAnswer Copying(QuickAnswer answer, string title, string? subtitle = null) => new QuickAnswer { Icon = answer.Icon, Title = Capital(title), Subtitle = subtitle ?? Text("result"), Copy = Capital(title) };
+
+        private QuickAnswer Countdown(QuickAnswer answer, (string shown, string value) day)
+        {
+            var date = DateTime.ParseExact(day.value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var left = (date - Now().Date).Days;
+            return Copying(answer, left == 0 ? Text("dayToday", day.shown) : left == 1 ? Text("dayTomorrow", day.shown) : Text("daysLeft", left.ToString(CultureInfo.InvariantCulture), day.shown), date.ToString("D", culture));
+        }
+
+        /// <summary>The action gets the seconds, then what to say.</summary>
+        private QuickAnswer Timed(Order command, QuickAnswer answer, QuickPhrase phrase, (string shown, string value)[] values)
+        {
+            var kinds = phrase.Slots.ToList();
+            var said = kinds.IndexOf("text");
+            var seconds = values[said == 0 ? 1 : 0].value;
+            if (said >= 0) answer.Title = Capital(Fill(command.Name, new[] { values[said].shown }));
+            answer.Subtitle = Text("at", Now().AddSeconds(double.Parse(seconds, CultureInfo.InvariantCulture)).ToString("t", culture));
+            answer.Command = "remind";
+            answer.Values = new[] { seconds, said >= 0 ? values[said].value : "" };
+            return answer;
+        }
+
+        // MARK: units
+
+        /// <summary>"5 km sang mile", "37.5 c to f". Both units are needed: "5 m" alone may be anything.</summary>
+        public QuickAnswer? Conversion(string query)
+        {
+            var text = Question(query);
+            if (text.Length > Longest || !text.Any(IsDigit)) return null;
+            // the shortest number first: "5 k" would be 5000, and "m" the unit
+            for (var end = 1; end <= text.Length; end++)
+            {
+                var words = text.Substring(end).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (!(BothUnits(words) is (Unit from, Unit to)) || !(Calculator.Value(text.Substring(0, end), DecimalMark, false) is double amount)) continue;
+                var value = from.Group != "heat" ? amount * from.Size / to.Size : from.Short == "°C" ? amount * 1.8 + 32 : (amount - 32) / 1.8;
+                var digits = Math.Abs(value) >= 1 ? 4 : 8;
+                return new QuickAnswer { Icon = "📏", Title = Number(value, digits) + " " + to.Short, Subtitle = Number(amount, 8) + " " + from.Short + " · " + from.Name, Copy = Number(value, digits, 0, false) };
+            }
+            return null;
+        }
+
+        private (Unit from, Unit to)? BothUnits(string[] words)
+        {
+            for (var count = 1; count < words.Length; count++)
+            {
+                var rest = words.Skip(count).ToArray();
+                if (rest.Length > 1 && connectors.Contains(rest[0])) rest = rest.Skip(1).ToArray();
+                if (!units.TryGetValue(string.Join(" ", words.Take(count)), out var starts) || !units.TryGetValue(string.Join(" ", rest), out var ends)) continue;
+                foreach (var from in starts) if (ends.FirstOrDefault(e => e.Group == from.Group && e.Short != from.Short) is Unit to) return (from, to);
+            }
+            return null;
+        }
 
         // MARK: sums
 
         public QuickAnswer? Sum(string query)
         {
-            var text = Clean(query);
+            var text = Question(query);
             // the names of files are full of dates
             if (text.Length > Longest || Regex.IsMatch(text, @"^([0-9]{1,4}([-/.])[0-9]{1,2}\2[0-9]{1,4}|[0-9]{4}-[0-9]{1,2})$")) return null;
             return Calculator.Value(text, DecimalMark, true) is double value ? new QuickAnswer { Icon = "🧮", Title = "= " + Number(value, 10), Subtitle = query.Trim(), Copy = Number(value, 10, 0, false) } : null;
@@ -116,7 +327,7 @@ namespace AmysTab.Core
 
         public Exchange? ExchangeOf(string query)
         {
-            var text = Clean(query);
+            var text = Question(query);
             if (text.Length > Longest || !text.Any(IsDigit)) return null;
             var first = new string(text.TakeWhile(c => !IsDigit(c) && c != '(').ToArray());
             ways.TryGetValue(first.Trim(), out var leading);
