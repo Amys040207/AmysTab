@@ -318,3 +318,29 @@ public class SplitLayoutTests
         Assert.Equal("", Text(pins.Current(new[] { Tile(2, 0) }, 110)));
     }
 }
+
+public class ReleaseTests
+{
+    private static string Json(string tag, string url = "https://github.com/Amys040207/AmysTab/releases/download/x/AmysTab-Windows.exe", string digest = "sha256:ab12") =>
+        $"{{\"tag_name\":\"{tag}\",\"author\":{{\"login\":\"x\"}},\"assets\":[{{\"name\":\"AmysTab-Mac.dmg\",\"digest\":\"sha256:00\"}},{{\"name\":\"AmysTab-Windows.exe\",\"uploader\":{{\"name\":\"y\"}},\"digest\":\"{digest}\",\"browser_download_url\":\"{url}\"}}]}}";
+
+    [Fact]
+    public void OnlyANewerVersionCounts()
+    {
+        var release = Release.Parse(Json("amystab-11.12.0"))!;
+        Assert.Equal(("ab12", new Version(11, 12, 0)), (release.Sha256, release.Version));
+        Assert.True(release.IsNewerThan(new Version(11, 11, 9, 0)));
+        Assert.False(release.IsNewerThan(new Version(11, 12, 0, 0)));
+        Assert.False(release.IsNewerThan(new Version(12, 0, 0, 0)));
+    }
+
+    [Fact]
+    public void FilesFromElsewhereOrWithoutAChecksumAreRefused()
+    {
+        Assert.Null(Release.Parse(Json("amystab-12.0.0", "https://example.com/AmysTab-Windows.exe")));
+        Assert.Null(Release.Parse(Json("amystab-12.0.0", digest: "")));
+        Assert.Null(Release.Parse(Json("latest")));
+        Assert.Null(Release.Parse("{}"));
+        Assert.Null(Release.Parse("<html>"));
+    }
+}

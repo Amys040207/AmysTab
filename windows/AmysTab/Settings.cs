@@ -22,7 +22,7 @@ namespace AmysTab
         public Appearance Appearance = Appearance.System;
         public Colors Colors = Colors.Flowing;
         public AfterRelease AfterRelease = AfterRelease.Focus;
-        public bool Puppies = true, Preview = true, Groups = true;
+        public bool Puppies = true, Preview = true, Groups = true, ChecksUpdates = true;
         public string HiddenApps = "";
         public bool IsFirstRun { get; private set; }
         public event System.Action? Changed;
@@ -49,6 +49,7 @@ namespace AmysTab
             settings.Puppies = Flag("puppies", true);
             settings.Preview = Flag("preview", true);
             settings.Groups = Flag("groups", true);
+            settings.ChecksUpdates = Flag("checksUpdates", true);
             if (values.TryGetValue("hiddenApps", out var hidden)) settings.HiddenApps = hidden;
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction)))
                 if (values.TryGetValue("key." + action, out var text) && Hotkey.Load(text) is Hotkey hotkey) settings.Shortcuts[action] = hotkey;
@@ -61,7 +62,7 @@ namespace AmysTab
             var lines = new List<string>
             {
                 "style=" + Style, "size=" + Size, "appearance=" + Appearance, "colors=" + Colors, "afterRelease=" + AfterRelease,
-                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "hiddenApps=" + string.Join(", ", HiddenAppList)
+                "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "hiddenApps=" + string.Join(", ", HiddenAppList)
             };
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction))) lines.Add($"key.{action}={Shortcuts[action].Save()}");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);

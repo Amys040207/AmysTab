@@ -1,5 +1,5 @@
 # Drives the real app with real keys and clicks, and takes a picture of each step. Fails when a window isn't where it should be.
-param([string]$Exe, [string]$Out)
+param([string]$Exe, [string]$Out, [string]$Old)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -TypeDefinition @'
@@ -58,6 +58,25 @@ $installed = "$env:LOCALAPPDATA\Programs\AmysTab\AmysTab.exe"
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $listed = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AmysTab'
 $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\AmysTab.lnk"
+$log = "$env:LOCALAPPDATA\AmysTab\log.txt"
+function At($x, $y) { Click ($s[0] + $x) ($s[1] + $y) }
+# an older version finds the one on GitHub by itself, and a click on the notice installs it
+if ($Old) {
+  Start-Process $Old; Start-Sleep -Seconds 4
+  Check 'the old version runs' ((Get-Item $installed).VersionInfo.FileVersion -like '1.0.0*') (Get-Item $installed).VersionInfo.FileVersion
+  Start-Sleep -Seconds 18
+  $app = @(Get-Process AmysTab)[0]; $before = $app.Id
+  $s = [W]::Of($app.Id, 'AmysTab'); Shot '16-update-notice'
+  At 755 80
+  for ($i = 0; $i -lt 40 -and (Get-Item $installed -ErrorAction SilentlyContinue).VersionInfo.FileVersion -like '1.0.0*'; $i++) { if ($i -eq 1) { Shot '17-updating' }; Start-Sleep -Milliseconds 400 }
+  Start-Sleep -Seconds 5; Shot '18-updated'
+  $app = @(Get-Process AmysTab -ErrorAction SilentlyContinue)
+  Check 'one click updates the app and starts it again' ($app.Count -eq 1 -and $app[0].Id -ne $before -and (Get-Item $installed).VersionInfo.FileVersion -notlike '1.0.0*') (Get-Item $installed).VersionInfo.FileVersion
+  Check 'the update logged nothing' (-not (Test-Path $log)) $(if (Test-Path $log) { Get-Content $log -Raw })
+  $forms + $app | Stop-Process -Force
+  exit $failed
+}
+
 Start-Process $Exe; Start-Sleep -Seconds 6
 $app = @(Get-Process AmysTab)[0]
 Check 'the download installs itself' ($app.Path -eq $installed) $app.Path
@@ -145,10 +164,10 @@ foreach ($look in $looks) {
 
 $app.Refresh()
 Check 'the app is still running' (-not $app.HasExited) ''
-$old = $app.Id
+$first = $app.Id
 Start-Process $Exe; Start-Sleep -Seconds 5
 $app = @(Get-Process AmysTab)
-Check 'opening a download again replaces the running app' ($app.Count -eq 1 -and $app[0].Id -ne $old -and $app[0].Path -eq $installed) "$($app.Id)"
+Check 'opening a download again replaces the running app' ($app.Count -eq 1 -and $app[0].Id -ne $first -and $app[0].Path -eq $installed) "$($app.Id)"
 Check 'and keeps the settings' ((Get-Content $file -Raw) -like '*key.Open=2:32*') ''
 $log = "$env:LOCALAPPDATA\AmysTab\log.txt"
 Check 'nothing was logged' (-not (Test-Path $log)) $(if (Test-Path $log) { Get-Content $log -Raw })

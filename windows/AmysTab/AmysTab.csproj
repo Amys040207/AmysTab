@@ -19,13 +19,14 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>11.10.2</Version>
+    <Version>11.11.0</Version>
     <Company>Amys</Company>
     <Product>AmysTab</Product>
     <AssemblyTitle>AmysTab</AssemblyTitle>
     <Copyright>Amys. GPL-3.0</Copyright>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
     <EmbeddedResource Include="Assets/*.png;Assets/*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

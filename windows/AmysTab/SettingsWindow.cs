@@ -25,6 +25,9 @@ namespace AmysTab
         };
         private readonly Settings settings;
         private readonly KeyMachine machine;
+        private readonly Updater updater;
+        private readonly StackPanel news = new StackPanel { Margin = new Thickness(24, 20, 24, 0) };
+        private readonly TextBlock updateStatus = new TextBlock { FontSize = 13, Foreground = soft, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
         private readonly StackPanel page = new StackPanel { Margin = new Thickness(24, 20, 24, 24) };
         private readonly ScrollViewer scroll;
         private readonly List<Border> tabs = new List<Border>();
@@ -33,8 +36,9 @@ namespace AmysTab
         private int tab, cards, treats;
         private KeyAction? recording;
 
-        public SettingsWindow(Settings settings, KeyMachine machine)
+        public SettingsWindow(Settings settings, KeyMachine machine, Updater updater)
         {
+            this.updater = updater;
             this.settings = settings;
             this.machine = machine;
             Title = "AmysTab";
@@ -48,15 +52,43 @@ namespace AmysTab
             Foreground = inkBrush;
             UseLayoutRounding = true;
             Background = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Theme.Rgb(0xFDF2F8), 0), new GradientStop(Theme.Rgb(0xF6F3FF), 0.5), new GradientStop(Theme.Rgb(0xEEF6FF), 1) }, 45);
-            scroll = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            scroll = new ScrollViewer { Content = new StackPanel { Children = { news, page } }, Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             var grid = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(210) }, new ColumnDefinition() } };
             grid.Children.Add(Sidebar());
             Grid.SetColumn(scroll, 1);
             grid.Children.Add(scroll);
             Content = grid;
+            updater.Changed += ShowNews;
+            Closed += (s, e) => updater.Changed -= ShowNews;
+            ShowNews();
             Deactivated += (s, e) => StopRecording();
             // friends set up their own keys first
             Open(settings.IsFirstRun ? 1 : 0);
+        }
+
+        /// <summary>A newer version shows on top of every page; one click installs it.</summary>
+        private void ShowNews()
+        {
+            updateStatus.Text = updater.Available == null ? updater.Status : "";
+            news.Children.Clear();
+            news.Visibility = updater.Available == null ? Visibility.Collapsed : Visibility.Visible;
+            if (updater.Available == null) return;
+            var row = new DockPanel { MinHeight = 52 };
+            var button = Ui.Round(17, Brushes.White);
+            button.Padding = new Thickness(18, 7, 18, 8);
+            button.VerticalAlignment = VerticalAlignment.Center;
+            button.Child = Ui.Text("Cập nhật ngay", 14.5, accent, FontWeights.Bold);
+            button.Cursor = Cursors.Hand;
+            button.Visibility = updater.IsInstalling ? Visibility.Collapsed : Visibility.Visible;
+            button.MouseLeftButtonUp += async (s, e) => await updater.Install();
+            DockPanel.SetDock(button, Dock.Right);
+            row.Children.Add(button);
+            var about = updater.Status.Length > 0 ? updater.Status : "Bấm một cái là app tự tải, tự cài và mở lại.";
+            row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Ui.Text($"✨ Có bản mới {updater.Available.Version}", 16, Brushes.White, FontWeights.Bold), new TextBlock { Text = about, FontSize = 13, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap } } });
+            var card = Ui.Round(14, new LinearGradientBrush(Theme.Rgb(0x8B7CF8), Theme.Rgb(0xE879AE), 0));
+            card.Padding = new Thickness(16, 6, 12, 6);
+            card.Child = row;
+            news.Children.Add(card);
         }
 
         // MARK: sidebar
@@ -143,7 +175,7 @@ namespace AmysTab
             Heading("Giao diện", "Chọn kiểu và màu bạn thích.");
             var styles = new Grid();
             var theme = new Theme(settings.Colors, settings.Appearance);
-            var scale = new[] { 0.78, 1, 1.22, 1 }[(int)settings.Size];
+            var scale = new[] { 0.76, 0.9, 1.05, 0.9 }[(int)settings.Size];
             var names = new[] { "Hình thu nhỏ", "Biểu tượng ứng dụng", "Tiêu đề" };
             for (var i = 0; i < 3; i++)
             {
@@ -273,7 +305,9 @@ namespace AmysTab
         {
             Heading("Tổng quát", "AmysTab nằm ở khay hệ thống, cạnh đồng hồ.");
             Card(Row("Mở cùng Windows", Toggle(Settings.StartsWithWindows, on => Settings.StartsWithWindows = on)));
-            Card(Row("Phiên bản", Ui.Text(typeof(SettingsWindow).Assembly.GetName().Version.ToString(3), 14, soft)), Row("Bản mới", Button("Mở trang tải về", () => Process.Start(Program.Page + "/releases/latest"))));
+            (updateStatus.Parent as Panel)?.Children.Remove(updateStatus);
+            var check = new StackPanel { Orientation = Orientation.Horizontal, Children = { updateStatus, Button("Kiểm tra ngay", async () => await updater.Check(true)) } };
+            Card(Row("Phiên bản " + Updater.Current.ToString(3), check), Row("Tự báo khi có bản mới", Toggle(settings.ChecksUpdates, on => settings.ChecksUpdates = on)));
             if (Setup.IsInstalled) Card(Row("Gỡ app, trả lại Alt + Tab của Windows", Button("Gỡ AmysTab", Setup.AskToUninstall)));
             page.Children.Add(new TextBlock { Text = "Làm bởi Amys 💜  Dựa trên AltTab của Louis Pontoise và những người đóng góp. Giấy phép GPL-3.0.", FontSize = 12.5, Foreground = soft, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 0, 0) });
         }

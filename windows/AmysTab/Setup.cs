@@ -15,7 +15,7 @@ namespace AmysTab
     /// </summary>
     internal static class Setup
     {
-        public const string QuitSignal = "AmysTab.Quit";
+        public const string QuitSignal = "AmysTab.Quit", Updated = "--updated";
         private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AmysTab";
         private static readonly string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AmysTab");
         private static readonly string target = Path.Combine(folder, "AmysTab.exe");
@@ -24,7 +24,7 @@ namespace AmysTab
         public static bool IsInstalled => string.Equals(Self, target, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>False when it could not, and the app should run from where it is.</summary>
-        public static bool Install()
+        public static bool Install(bool isUpdate)
         {
             try
             {
@@ -48,7 +48,7 @@ namespace AmysTab
                     key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                     key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 }
-                Process.Start(new ProcessStartInfo(target) { UseShellExecute = false, WorkingDirectory = folder });
+                Process.Start(new ProcessStartInfo(target, isUpdate ? "--hidden " + Updated : "") { UseShellExecute = false, WorkingDirectory = folder });
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.ComponentModel.Win32Exception || e is System.Security.SecurityException)
