@@ -80,6 +80,19 @@ namespace AmysTab
         [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr handle);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder text, ref uint size);
 
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)] public struct FileData
+        {
+            public int Attributes; public long Created, Accessed; public uint WrittenLow, WrittenHigh, SizeHigh, SizeLow, Tag, Reserved;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string ShortName;
+        }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindFirstFileEx(string path, int level, out FileData data, int search, IntPtr filter, int flags);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern bool FindNextFile(IntPtr search, out FileData data);
+        [DllImport("kernel32.dll")] public static extern bool FindClose(IntPtr search);
+        [StructLayout(LayoutKind.Sequential)] private struct Power { public byte Plugged, Battery, Percent, IsSaving; public int Left, Full; }
+        [DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out Power power);
+        public static bool SavesBattery => GetSystemPowerStatus(out var power) && power.IsSaving == 1;
+
         [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);
         [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
         [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

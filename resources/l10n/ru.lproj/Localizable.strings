@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "Остаётся открытым. Нажмите на окно, чтобы перейти к нему.";
 
+"Search windows, apps, files…" = "Поиск окон, приложений, файлов…";
+
+"Open windows" = "Открытые окна";
+
+"On this Mac" = "На этом Mac";
+
+"Put first" = "Показывать первым";
+
+"Comes first" = "Показано первым";
+
+"Everything" = "Всё";
+
+"Apps" = "Приложения";
+
+"Documents" = "Документы";
+
+"Images" = "Изображения";
+
+"Videos" = "Видео";
+
+"Folders" = "Папки";
+
+"Open" = "Открыть";
+
+"Show in Finder" = "Показать в Finder";
+
+"Nothing found" = "Ничего не найдено";
+
+"Deep search" = "Глубокий поиск";
+
 "Pick %d more" = "Выберите ещё %d";

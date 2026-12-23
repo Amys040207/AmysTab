@@ -64,7 +64,7 @@ namespace AmysTab
             StopRunning();
             Settings.SetStartsWithWindows(false, target);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
-            try { File.Delete(shortcut); Settings.Delete(); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Program.Log(e); }
+            try { File.Delete(shortcut); Settings.Delete(); DeepIndex.Delete(); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Program.Log(e); }
             // a running exe can't delete itself; rmdir only takes the folder when nothing else is in it
             if (IsInstalled) Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping -n 3 127.0.0.1 >nul & del \"{target}\" & rmdir \"{folder}\"") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         }

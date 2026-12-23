@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "已保持開啟。按一下視窗即可前往。";
 
+"Search windows, apps, files…" = "搜尋視窗、App、檔案…";
+
+"Open windows" = "開啟中的視窗";
+
+"On this Mac" = "這部 Mac 上";
+
+"Put first" = "優先顯示";
+
+"Comes first" = "已優先";
+
+"Everything" = "全部";
+
+"Apps" = "App";
+
+"Documents" = "文件";
+
+"Images" = "影像";
+
+"Videos" = "影片";
+
+"Folders" = "檔案夾";
+
+"Open" = "打開";
+
+"Show in Finder" = "在 Finder 中顯示";
+
+"Nothing found" = "找不到任何項目";
+
+"Deep search" = "深入搜尋";
+
 "Pick %d more" = "再選 %d 個";

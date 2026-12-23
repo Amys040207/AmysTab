@@ -101,7 +101,7 @@ class CursorEvents {
             return Unmanaged.passUnretained(cgEvent)
         }
         mouseDownInsideSearchField = false
-        guard isPointerInsideUi() else { return nil }
+        guard isPointerInsideUi(), !FileResults.mouseDown() else { return nil }
         mouseDownTarget = (findButtonUnderPointer() ?? findTileViewUnderPointer()) as AnyObject?
         if let tile = mouseDownTarget as? TileView { TileDrag.press(tile) }
         if mouseDownTarget == nil { keepOpen() }
@@ -147,6 +147,7 @@ class CursorEvents {
             mouseDownOnGroupBar = false
             return nil
         }
+        if FileResults.mouseUp() { return nil }
         if mouseDownInsideSearchField || isPointerInsideSearchField() {
             mouseDownInsideSearchField = false
             return Unmanaged.passUnretained(cgEvent)
@@ -198,7 +199,7 @@ class CursorEvents {
     }
 
     private static func handleMouseMoved(_ cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
-        if isAllowedToReactToPointerMovement(cgEvent.location), !SplitPicker.mouseMoved() {
+        if isAllowedToReactToPointerMovement(cgEvent.location), !FileResults.mouseMoved(), !SplitPicker.mouseMoved() {
             TilesView.thumbnailOverView.updateHover()
         }
         return Unmanaged.passUnretained(cgEvent)

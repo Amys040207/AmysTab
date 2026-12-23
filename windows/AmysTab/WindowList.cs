@@ -266,13 +266,53 @@ namespace AmysTab
 
         private static ImageSource FromIcon(IntPtr icon) => Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
 
-        private static ImageSource? Shell(string path)
+        /// <summary>null until it is known; `later` is then called on this thread.</summary>
+        public static ImageSource? OfFile(string path, int size, System.Action later)
+        {
+            var key = size + "|" + path;
+            if (cache.TryGetValue(key, out var known)) return known == nothing ? null : known;
+            cache[key] = nothing;
+            // whoever asked for hundreds of pictures has looked at them by now
+            if (size > 64 && large.Count > 40) { cache.TryRemove(large.Dequeue(), out _); }
+            if (size > 64) large.Enqueue(key);
+            var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            work.Add(() =>
+            {
+                var image = (size > 64 && FileQuery.KindOf(path, false) == FoundKind.Image ? Decode(path, size) : null) ?? Shell(path, size, size > 64 ? 0 : 4);
+                if (image == null) return;
+                image.Freeze();
+                cache[key] = image;
+                dispatcher.BeginInvoke(later);
+            });
+            return null;
+        }
+
+        /// <summary>The picture itself, even where Windows is told to show icons only.</summary>
+        private static ImageSource? Decode(string path, int size)
+        {
+            try
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = size;
+                image.UriSource = new Uri(path);
+                image.EndInit();
+                return image;
+            }
+            catch (Exception e) when (e is NotSupportedException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is COMException || e is FileFormatException || e is OverflowException) { return null; }
+        }
+
+        private static readonly ImageSource nothing = new DrawingImage();
+        private static readonly Queue<string> large = new Queue<string>();
+
+        private static ImageSource? Shell(string path, int size = 64, int flags = 4)
         {
             try
             {
                 var id = typeof(Native.IShellItemImageFactory).GUID;
                 Native.SHCreateItemFromParsingName(path, IntPtr.Zero, ref id, out var item);
-                if (item.GetImage(new Native.Size { Width = 64, Height = 64 }, 4, out var bitmap) != 0) return null;
+                if (item.GetImage(new Native.Size { Width = size, Height = size }, flags, out var bitmap) != 0) return null;
                 try { return FromBitmap(bitmap); } finally { Native.DeleteObject(bitmap); }
             }
             catch (Exception e) when (e is COMException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException) { return null; }

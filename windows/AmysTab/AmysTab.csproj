@@ -27,6 +27,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.IO.Compression" />
+    <!-- only describes what Windows 10 has: reading text on pictures, showing PDF pages. Nothing of it ships -->
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.2" />
     <EmbeddedResource Include="Assets/*.png;Assets/*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -5,7 +5,7 @@ import Cocoa
 enum WindowThumbnails {
     static func previewSelectedIfNeeded() {
         if showSplitPreview() { return }
-        if let session = SwitcherSession.current, ScreenRecordingPermission.status == .granted
+        if !FileResults.ownsSelection, let session = SwitcherSession.current, ScreenRecordingPermission.status == .granted
                && Preferences.effectivePreviewSelectedWindow(session.shortcutIndex)
                && TilesPanel.shared.isKeyWindow,
            let window = Windows.selectedWindow(),

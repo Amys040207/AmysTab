@@ -23,11 +23,14 @@ namespace AmysTab
         private readonly Canvas stage = new Canvas();
         private readonly Border search = Ui.Round(SearchHeight / 2);
         private readonly TextBox query = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 17, VerticalContentAlignment = VerticalAlignment.Center };
-        private readonly TextBlock hint = Ui.Text("Tìm kiếm", 17, Brushes.Gray);
+        private readonly TextBlock hint = Ui.Text("Tìm cửa sổ, app, file, ảnh…", 17, Brushes.Gray);
         /// <summary>Says that a click on an empty spot keeps the panel open. The click may land anywhere between the tiles.</summary>
         private readonly Grid keep = new Grid { HorizontalAlignment = HorizontalAlignment.Center, Height = KeepHeight };
         private readonly System.Windows.Shapes.Rectangle keepFrame = new System.Windows.Shapes.Rectangle { RadiusX = 10, RadiusY = 10, StrokeThickness = 1.5 };
         private readonly TextBlock keepText = Ui.Text("", 13.5, Brushes.Gray, FontWeights.Medium);
+        private readonly FileResults files;
+        private readonly Border windowsFirst = Ui.Round(13);
+        private readonly TextBlock windowsTitle = Ui.Text("", 14, Brushes.Gray, FontWeights.Bold);
         private readonly Picker picker;
         private readonly PreviewWindow preview = new PreviewWindow();
         private readonly Puppies puppies;
@@ -58,6 +61,12 @@ namespace AmysTab
             this.machine = machine;
             this.watchClicks = watchClicks;
             Content = stage;
+            files = new FileResults(settings);
+            files.Moved += () => { if (isOpen) Highlight(false); };
+            files.OrderChanged += () => { if (isOpen) { selected = 0; Rebuild(); } };
+            files.Chosen += (item, reveal) => { machine.Close(); Finish(); FileResults.Start(item, reveal); };
+            windowsFirst.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            windowsFirst.MouseLeftButtonUp += (s, e) => { e.Handled = true; files.PutFirst(false); };
             picker = new Picker(this);
             puppies = new Puppies(this);
             var row = new DockPanel { Margin = new Thickness(9, 0, 7, 0) };
@@ -80,10 +89,10 @@ namespace AmysTab
             keepText.VerticalAlignment = VerticalAlignment.Center;
             search.Cursor = Cursors.IBeam;
             search.PreviewMouseLeftButtonDown += (s, e) => { if (!isSearching && !isGrouping && !groupBar.IsMouseOver) { e.Handled = true; machine.BeginSearch(); Search(); } };
-            query.TextChanged += (s, e) => { hint.Visibility = query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; if (isOpen) { selected = 0; Rebuild(); } };
+            query.TextChanged += (s, e) => { hint.Visibility = query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; if (isOpen) { selected = 0; files.QueryChanged(query.Text, Filter().Count > 0); Rebuild(); } };
             watch.Tick += (s, e) => Watch();
             later.Tick += (s, e) => { later.Stop(); ShowPicker(); };
-            previewLater.Tick += (s, e) => { previewLater.Stop(); if (isOpen && Current != null) preview.Show(Current, screen, Handle); };
+            previewLater.Tick += (s, e) => { previewLater.Stop(); if (isOpen && Current != null && !files.OwnsSelection) preview.Show(Current, screen, Handle); };
             MouseMove += (s, e) => { if (drag.Item != null && e.LeftButton == MouseButtonState.Pressed) Drag(e.GetPosition(stage)); else OnMouse(e.GetPosition(stage)); };
             MouseLeftButtonDown += (s, e) => { var at = e.GetPosition(stage); if (TileAt(at) is int index) { if (CanDrag) drag.Press(items[index], index, at, tiles[index].Box); } else if (isOpen && !search.IsMouseOver && machine.Stay()) { StyleKeep(); if (settings.Puppies) puppies.Cheer(); } };
             LostMouseCapture += (s, e) => EndDrag();
@@ -102,8 +111,31 @@ namespace AmysTab
 
         private Item? Current => selected >= 0 && selected < items.Count ? items[selected] : null;
 
+        /// <summary>Both groups show from the first letter on.</summary>
+        private bool ShowsFiles => isOpen && !isGrouping && query.Text.Trim().Length > 0;
+
+        /// <summary>The keys that walk through both groups, and those of the files.</summary>
+        private bool HandleFiles(Command command)
+        {
+            switch (command)
+            {
+                case Command.Up: case Command.Down:
+                    var next = tiles.Count == 0 ? 0 : grid.Vertical(selected, command == Command.Down ? 1 : -1);
+                    var leaves = tiles.Count == 0 || (command == Command.Down ? tiles[next].Box.Y <= tiles[selected].Box.Y : tiles[next].Box.Y >= tiles[selected].Box.Y);
+                    return files.Move(command == Command.Down, leaves);
+                case Command.Next: case Command.Previous: files.ChangeGroup(); return true;
+                case Command.Deep: files.ToggleDeep(); return true;
+                case Command.Commit: case Command.Reveal:
+                    if (!files.OwnsSelection) return false;
+                    files.Open(command == Command.Reveal);
+                    return true;
+                default: return false;
+            }
+        }
+
         public void Handle_(Command command)
         {
+            if (ShowsFiles && HandleFiles(command)) return;
             switch (command)
             {
                 case Command.Open: Open(null); break;
@@ -117,7 +149,8 @@ namespace AmysTab
                 case Command.Search: Search(); break;
                 case Command.Group: BeginGroup(); break;
                 case Command.EndGroup: EndGroup(); break;
-                case Command.Commit: Commit(); break;
+                case Command.Commit: case Command.Reveal: Commit(); break;
+                case Command.Deep: break;
                 case Command.Cancel: Cancel(); break;
                 default: Act(command); break;
             }
@@ -144,6 +177,7 @@ namespace AmysTab
             query.CaretBrush = theme.Text;
             hint.Foreground = theme.SecondaryText;
             search.Background = theme.Field;
+            files.Reset(theme);
             pins.Forget(id => Native.GetWindowThreadProcessId(new IntPtr(id), out _) == 0);
             // the window used before this one, wherever the user keeps it
             var recent = Filter(false);
@@ -162,6 +196,7 @@ namespace AmysTab
         {
             if (!isOpen) return;
             isOpen = false;
+            files.Reset(theme);
             drag.Reset();
             ReleaseMouseCapture();
             watch.Stop();
@@ -200,6 +235,7 @@ namespace AmysTab
         {
             if (!isOpen || isSearching) return;
             isSearching = tookFocus = true;
+            files.Prepare();
             Native.SetExStyle(Handle, Native.GetExStyle(Handle) & ~Native.ExNoActivate);
             WindowList.Activate(Handle);
             Activate();
@@ -260,8 +296,20 @@ namespace AmysTab
             tiles.Clear();
             double maxWidth = screen.Area.Width * 0.88 - Edge * 2, header = SearchHeight + SearchGap, footer = KeepGap + KeepHeight;
             var maxHeight = screen.Area.Height * 0.82 - Edge * 2 - header - footer - (settings.Puppies ? 50 : 0);
+            var showsFiles = ShowsFiles;
+            files.State.HasWindows = items.Count > 0;
+            files.State.Settle();
+            files.Rows = screen.Area.Height > 950 ? 7 : screen.Area.Height > 820 ? 6 : 5;
+            var tilesTop = Edge + header;
+            if (showsFiles)
+            {
+                header += FileResults.HeaderHeight + files.Tall + FileResults.Gap;
+                maxHeight = Math.Max(90, maxHeight - FileResults.HeaderHeight - files.Tall - FileResults.Gap);
+                tilesTop += FileResults.HeaderHeight + (settings.SearchFilesFirst ? files.Tall + FileResults.Gap : 0);
+            }
+            var isEmpty = items.Count == 0 && !showsFiles;
             grid = LayOut(maxWidth, maxHeight);
-            double width = Math.Max(Math.Min(SearchWidth, maxWidth), Math.Max(grid.Width, items.Count == 0 ? 420 : 0)), height = Math.Max(grid.Height, items.Count == 0 ? 90 : 0);
+            double width = Math.Max(Math.Min(showsFiles ? 880 : SearchWidth, maxWidth), Math.Max(grid.Width, isEmpty ? 420 : 0)), height = items.Count == 0 && showsFiles ? 0 : Math.Max(grid.Height, isEmpty ? 90 : 0);
             var tilesBottom = Edge + header + height;
             var size = new Box(0, 0, width + Edge * 2, height + header + footer + Edge * 2);
             var room = settings.Puppies ? 40 : 0;
@@ -271,6 +319,22 @@ namespace AmysTab
             search.BeginAnimation(Canvas.LeftProperty, null);
             stage.Children.Add(search);
             StyleSearch();
+            if (showsFiles)
+            {
+                var top = tilesTop - FileResults.HeaderHeight;
+                stage.Children.Add(files.At(new Box(Edge, settings.SearchFilesFirst ? top - files.Tall - FileResults.Gap : tilesTop + height + FileResults.Gap, width, files.Tall)));
+                files.InvalidateVisual();
+                windowsTitle.Text = "Cửa sổ đang mở" + (items.Count > 0 ? "  " + items.Count : "");
+                windowsTitle.Foreground = items.Count > 0 ? theme.Text : theme.SecondaryText;
+                stage.Children.Add(windowsTitle.At(new Box(Edge + 4, top + 6, 300, 22)));
+                var windowsStar = Ui.Text(FileResults.FirstTitle(!settings.SearchFilesFirst), 12, Theme.Solid(Theme.Mix(theme.Accent, theme.IsDark ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black, theme.IsDark ? 0.5 : 0.25)), FontWeights.SemiBold);
+                windowsStar.Margin = new Thickness(11, 0, 11, 0);
+                windowsFirst.Background = Theme.Solid(Theme.Fade(theme.Accent, 0.16));
+                windowsFirst.Child = windowsStar;
+                windowsStar.Measure(new Size(400, 26));
+                var pill = Math.Ceiling(windowsStar.DesiredSize.Width);
+                stage.Children.Add(windowsFirst.At(new Box(Edge + width - pill - 2, top + 4, pill, 26)));
+            }
             stage.Children.Add(new Border { Child = keep }.At(new Box(Edge, tilesBottom + KeepGap + 4, width, KeepHeight)));
             StyleKeep();
             var dragged = drag.IsOn ? items.FindIndex(drag.IsAbout) : -1;
@@ -280,10 +344,10 @@ namespace AmysTab
             foreach (var i in Enumerable.Range(0, items.Count).OrderBy(i => i == dragged))
             {
                 var box = grid.Tiles[i];
-                made[i] = new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + Edge + header), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail);
+                made[i] = new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + tilesTop), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail);
             }
             tiles.AddRange(made);
-            if (items.Count == 0)
+            if (isEmpty)
                 stage.Children.Add(new Border { Child = new TextBlock { Text = "Không thấy cửa sổ nào", FontSize = 16, Foreground = theme.SecondaryText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }
                     .At(new Box(Edge, Edge + header, width, height)));
             puppies.Follow(Place, screen, null);
@@ -309,7 +373,7 @@ namespace AmysTab
             // the pointer that happens to rest where the panel opens chooses nothing
             if ((screen.Mouse - mouseAtStart).Length < 12) return;
             mouseAtStart = new Point(-99999, -99999);
-            if (TileAt(point) is int index && index != selected) Select(index, true);
+            if (TileAt(point) is int index && (index != selected || files.OwnsSelection)) { files.LeaveFiles(); Select(index, true); }
         }
 
         private void Select(int index, bool byMouse)
@@ -324,13 +388,14 @@ namespace AmysTab
 
         private void Highlight(bool byMouse)
         {
-            for (var i = 0; i < tiles.Count; i++) tiles[i].Highlight(i == selected);
+            var isInFiles = ShowsFiles && files.OwnsSelection;
+            for (var i = 0; i < tiles.Count; i++) tiles[i].Highlight(i == selected && !isInFiles);
             picker.Dismiss();
             Clear(null);
             later.Stop();
             previewLater.Stop();
             preview.Dismiss();
-            if (Current == null || drag.IsOn) return;
+            if (Current == null || drag.IsOn || isInFiles) return;
             if (settings.Preview) previewLater.Start();
             if (!Current.IsGroup) return;
             later.Interval = TimeSpan.FromMilliseconds(byMouse ? 80 : 300);

@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "開いたままです。ウインドウをクリックして移動します。";
 
+"Search windows, apps, files…" = "ウインドウ、アプリ、ファイルを検索…";
+
+"Open windows" = "開いているウインドウ";
+
+"On this Mac" = "このMac";
+
+"Put first" = "先に表示";
+
+"Comes first" = "先に表示中";
+
+"Everything" = "すべて";
+
+"Apps" = "アプリ";
+
+"Documents" = "書類";
+
+"Images" = "画像";
+
+"Videos" = "ビデオ";
+
+"Folders" = "フォルダ";
+
+"Open" = "開く";
+
+"Show in Finder" = "Finderに表示";
+
+"Nothing found" = "見つかりませんでした";
+
+"Deep search" = "詳細検索";
+
 "Pick %d more" = "あと%d個選択";

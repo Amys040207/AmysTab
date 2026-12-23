@@ -12,6 +12,7 @@ final class KeepOpenHint: CALayer {
     override init() {
         super.init()
         delegate = NoAnimationDelegate.shared
+        zPosition = 1 // over the color tint
         outline.delegate = NoAnimationDelegate.shared
         outline.lineWidth = 1.5
         addSublayer(outline)
@@ -48,8 +49,8 @@ final class KeepOpenHint: CALayer {
         let box = CGRect(x: (bounds.width - width) / 2, y: 0, width: width, height: Self.height)
         let accent = Appearance.highlightFocusedBorderColor
         outline.path = CGPath(roundedRect: box.insetBy(dx: 1, dy: 1), cornerWidth: 10, cornerHeight: 10, transform: nil)
-        outline.strokeColor = accent.withAlphaComponent(isKept ? 0.9 : 0.7).cgColor
-        outline.fillColor = accent.withAlphaComponent(isKept ? 0.2 : 0.07).cgColor
+        outline.strokeColor = accent.withAlphaComponent(isKept ? 1 : 0.85).cgColor
+        outline.fillColor = accent.withAlphaComponent(isKept ? 0.24 : 0.12).cgColor
         outline.lineDashPattern = isKept ? nil : [5, 4]
         label.string = text
         label.foregroundColor = Appearance.fontColor.cgColor

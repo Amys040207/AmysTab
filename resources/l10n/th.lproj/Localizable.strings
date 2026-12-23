@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "เปิดค้างไว้แล้ว คลิกหน้าต่างเพื่อไปที่หน้าต่างนั้น";
 
+"Search windows, apps, files…" = "ค้นหาหน้าต่าง แอป ไฟล์…";
+
+"Open windows" = "หน้าต่างที่เปิดอยู่";
+
+"On this Mac" = "บน Mac เครื่องนี้";
+
+"Put first" = "แสดงก่อน";
+
+"Comes first" = "แสดงก่อนอยู่";
+
+"Everything" = "ทั้งหมด";
+
+"Apps" = "แอป";
+
+"Documents" = "เอกสาร";
+
+"Images" = "รูปภาพ";
+
+"Videos" = "วิดีโอ";
+
+"Folders" = "โฟลเดอร์";
+
+"Open" = "เปิด";
+
+"Show in Finder" = "แสดงใน Finder";
+
+"Nothing found" = "ไม่พบรายการใด";
+
+"Deep search" = "ค้นหาเชิงลึก";
+
 "Pick %d more" = "เลือกอีก %d";

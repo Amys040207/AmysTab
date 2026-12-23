@@ -28,6 +28,8 @@ class Preferences {
             "appearanceTheme": AppearanceThemePreference.system.indexAsString,
             "colorTheme": ColorThemePreference.standard.indexAsString,
             "puppyShown": "true",
+            "searchFilesFirst": "false",
+            "searchDeep": "false",
             "showOnScreen": ShowOnScreenPreference.active.indexAsString,
             "titleTruncation": TitleTruncationPreference.end.indexAsString,
             "showTitles": ShowTitlesPreference.windowTitle.indexAsString,
@@ -116,6 +118,8 @@ class Preferences {
     static var hideSpaceNumberLabels: Bool { CachedUserDefaults.bool("hideSpaceNumberLabels") }
     static var hideStatusIcons: Bool { CachedUserDefaults.bool("hideStatusIcons") }
     static var puppyShown: Bool { CachedUserDefaults.bool("puppyShown") }
+    static var searchDeep: Bool { CachedUserDefaults.bool("searchDeep") }
+    static var searchFilesFirst: Bool { CachedUserDefaults.bool("searchFilesFirst") }
     static var startAtLogin: Bool { CachedUserDefaults.bool("startAtLogin") }
     static var exceptions: [ExceptionEntry] { CachedUserDefaults.json("exceptions", [ExceptionEntry].self) }
     static var previewSelectedWindow: Bool { CachedUserDefaults.bool("previewFocusedWindow") }

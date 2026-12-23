@@ -59,6 +59,7 @@ class TilesView {
         MainThreadStall.step()
         GroupBuilder.reset()
         TileDrag.reset()
+        FileResults.reset()
         Windows.updateSearchQuery("")
         TilesPanel.shared.resetFrozenPosition()
         searchMode = .off
@@ -96,6 +97,7 @@ class TilesView {
         TilesPanel.shared.resetFrozenPosition()
         searchMode = .off
         clearHover()
+        FileResults.reset()
         Windows.updateSearchQuery("")
         App.refreshUi(true)
         takeTheCaretFromTheField(focusingSelectedTile: true)
@@ -108,6 +110,7 @@ class TilesView {
                 giveTheFieldTheCaret()
             case .enterEditing:
                 SearchDiscoveryHint.shared.cancel()
+                FileSearch.prepare()
                 GroupBuilder.reset()
                 searchMode = .editing
                 updateSearchFieldEditability()
@@ -152,6 +155,7 @@ class TilesView {
     }
 
     static func handleSearchEditingKeyDown(_ event: NSEvent) -> SearchKeyResult {
+        if FileResults.handleKey(event) { return .handled }
         let isPrintable = eventProducesText(event)
         let decision = SearchModeResolver.routeKey(
             hasMarkedText: hasMarkedText(),
@@ -197,6 +201,7 @@ class TilesView {
 
     private static func configureSearchField() {
         searchField.applySearchStyle()
+        searchField.placeholderString = NSLocalizedString("Search windows, apps, files…", comment: "")
         searchPill = SearchPill(searchField)
         searchField.usesSingleLineMode = true
         searchField.target = Self.self
@@ -216,11 +221,12 @@ class TilesView {
         if !query.isEmpty { UsageStats.recordSearchIfFirst() }
         clearHover()
         Windows.updateSearchQuery(query)
+        FileResults.queryChanged()
         stopKeyRepeatTimers()
         App.refreshUi(true)
     }
 
-    private static func clearHover() {
+    static func clearHover() {
         guard let session = SwitcherSession.current, session.hoveredIndex != nil else { return }
         thumbnailOverView.resetHoveredWindow()
         TilesView.highlight(session.selectedIndex)
@@ -403,7 +409,7 @@ class TilesView {
         let focusedView = recycledViews[selectedIndex]
         let hoveredView = SwitcherSession.current?.hoveredIndex.flatMap { $0 >= 0 && $0 < recycledViews.count ? recycledViews[$0] : nil }
         underLayer.updateHighlight(
-            focusedView: focusedView.frame != .zero ? focusedView : nil,
+            focusedView: focusedView.frame != .zero && !FileResults.ownsSelection ? focusedView : nil,
             hoveredView: hoveredView != focusedView && hoveredView?.frame != .zero ? hoveredView : nil
         )
         SplitPicker.update()
@@ -500,7 +506,10 @@ class TilesView {
     }
 
     /// Above and under the tiles: the search box and the hint
-    private static let reservedHeight = SearchPill.height + 14 + KeepOpenHint.reservedHeight
+    private static var reservedHeight: CGFloat {
+        SearchPill.height + 14 + KeepOpenHint.reservedHeight + (FileResults.isShown ? SearchGroupHeader.height + FileResultsView.height + groupGap : 0)
+    }
+    private static let groupGap = CGFloat(12)
 
     private static func resolveAutoSize(_ widthMax: CGFloat) {
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - reservedHeight)
@@ -581,7 +590,7 @@ class TilesView {
         let searchBarHeight = SearchPill.height
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - reservedHeight)
         let minSearchWidth = min(widthMax, SearchPill.preferredWidth)
-        let minWidth = minSearchWidth
+        let minWidth = FileResults.isShown ? min(widthMax, 880) : minSearchWidth
         TilesView.thumbnailsWidth = max(min(maxX, widthMax), minWidth)
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
@@ -589,7 +598,9 @@ class TilesView {
         var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + reservedHeight
         let originX = Appearance.windowPadding
         var originY = Appearance.windowPadding + KeepOpenHint.reservedHeight
-        if Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) == .appIcons {
+        let filesBelow = FileResults.isShown && !Preferences.searchFilesFirst
+        if filesBelow { originY += FileResultsView.height + groupGap }
+        if Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) == .appIcons, maxY > 0 {
             // If there is title under the icon on the last line, the height of the title needs to be subtracted.
             frameHeight = frameHeight - Appearance.intraCellPadding - labelHeight
             originY = originY - Appearance.intraCellPadding - labelHeight
@@ -613,6 +624,7 @@ class TilesView {
             isEditing: searchMode == .editing)
         if keepOpenHint.superlayer !== host.layer { host.layer!.addSublayer(keepOpenHint) }
         keepOpenHint.update(midX: frameWidth / 2, y: Appearance.windowPadding - 6, maxWidth: TilesView.thumbnailsWidth)
+        layoutSearchGroups(host, CGRect(x: originX, y: originY, width: TilesView.thumbnailsWidth, height: scrollView.frame.maxY - originY), filesBelow)
         if App.shared.userInterfaceLayoutDirection == .rightToLeft {
             let croppedWidth = TileGridLayout.rightToLeftCropOffset(layoutWidth: widthMax, viewportWidth: TilesView.thumbnailsWidth)
             scrollView.documentView!.subviews.forEach { $0.frame.origin.x -= croppedWidth }
@@ -622,13 +634,28 @@ class TilesView {
         thumbnailOverView.frame = CGRect(origin: .zero, size: docSize)
         thumbnailUnderLayer.frame = CGRect(origin: .zero, size: docSize)
         let isEmpty = maxX == 0
-        noWindowLabel.isHidden = !isEmpty
+        noWindowLabel.isHidden = !isEmpty || FileResults.isShown
         if isEmpty {
             noWindowLabel.sizeToFit()
             let labelX = originX + (TilesView.thumbnailsWidth - noWindowLabel.frame.width) * 0.5
             let labelY = scrollView.frame.origin.y + (scrollView.frame.height - noWindowLabel.frame.height) * 0.5
             noWindowLabel.frame.origin = CGPoint(x: labelX, y: labelY)
         }
+    }
+
+    /// While searching: a title over the tiles, and what was found on this Mac under or above them.
+    private static func layoutSearchGroups(_ host: NSView, _ tiles: CGRect, _ filesBelow: Bool) {
+        for view in [FileResults.windowsHeader, FileResults.view] {
+            if view.superview !== host { host.addSubview(view) }
+            view.isHidden = !FileResults.isShown
+        }
+        guard FileResults.isShown else { return }
+        let header = CGRect(x: tiles.minX, y: tiles.maxY, width: tiles.width, height: SearchGroupHeader.height)
+        FileResults.windowsHeader.frame = header
+        let y = filesBelow ? Appearance.windowPadding + KeepOpenHint.reservedHeight : header.maxY + groupGap
+        FileResults.view.frame = CGRect(x: tiles.minX, y: y, width: tiles.width, height: FileResultsView.height)
+        FileResults.windowsHeader.needsDisplay = true
+        FileResults.view.needsDisplay = true
     }
 
     private static func appIconsBottomViewportPadding(_ maxY: CGFloat, _ heightMax: CGFloat, _ labelHeight: CGFloat) -> CGFloat {

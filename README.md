@@ -11,11 +11,27 @@
 
 </div>
 
-## 🔎 Gõ vài chữ là ra cửa sổ
+## 🔎 Một ô tìm được mọi thứ
 
-<img src="docs/images/search.svg" width="100%" alt="Bấm vào ô Tìm kiếm, gõ tên app hoặc tiêu đề không cần dấu, rồi bấm Enter"/>
+<img src="docs/images/search.svg" width="100%" alt="Mở bảng, bấm ô tìm kiếm rồi gõ. Cửa sổ đang mở và app, file, ảnh trong máy hiện thành hai nhóm, bấm vào là mở"/>
 
-Mở cả chục cửa sổ cũng khỏi phải tìm bằng mắt. Tiêu đề tab, tên file đang mở đều tìm được.
+Cửa sổ, app, thư mục, tài liệu, ảnh, video: gõ vài chữ là ra, có xem trước.
+
+**Tìm sâu** tìm cả chữ nằm bên trong Word, Excel, PowerPoint, PDF, file chữ và chữ trong ảnh. Lần đầu bật, app cần một lúc để đọc file. Mọi thứ đọc ngay trên máy bạn, không gửi đi đâu.
+
+<details>
+<summary>Phím dùng khi đang tìm</summary>
+
+| | Mac | Windows |
+|---|---|---|
+| Mở | Enter | Enter |
+| Hiện trong thư mục | ⌘ Enter | Ctrl Enter |
+| Nhảy giữa hai nhóm | Tab | Tab |
+| Đi lên, đi xuống | ↑ ↓ | ↑ ↓ |
+| Bật, tắt Tìm sâu | ⌘ D | Ctrl D |
+
+Trên Mac, lần đầu tìm file máy sẽ hỏi cho AmysTab xem Màn hình nền, Tài liệu, Tải về. Bấm **Cho phép** thì mới tìm được file trong đó. Trên Windows, chữ trong ảnh đọc được nhưng có thể thiếu dấu tiếng Việt, nên gõ không dấu vẫn ra.
+</details>
 
 ## 📌 Muốn bảng ở lại?
 

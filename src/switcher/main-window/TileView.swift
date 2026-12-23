@@ -374,7 +374,10 @@ class TileView: FlippedView {
         updateDockLabelIcon(element.dockLabel)
         setAccessibilityHelp(getAccessibilityHelp(element.application.localizedName, element.dockLabel))
         mouseUpCallback = { () -> Void in App.focusSelectedWindow(element) }
-        mouseMovedCallback = { () -> Void in Windows.updateSelectedAndHoveredWindowIndex(index, true) }
+        mouseMovedCallback = { () -> Void in
+            if Preferences.mouseHoverEnabled { FileResults.windowChosen() }
+            Windows.updateSelectedAndHoveredWindowIndex(index, true)
+        }
     }
 
     func updateSplitThumbnail() {

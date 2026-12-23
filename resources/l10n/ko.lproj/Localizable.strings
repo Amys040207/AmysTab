@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "열린 상태로 유지됩니다. 이동할 윈도우를 클릭하세요.";
 
+"Search windows, apps, files…" = "윈도우, 앱, 파일 검색…";
+
+"Open windows" = "열린 윈도우";
+
+"On this Mac" = "이 Mac";
+
+"Put first" = "먼저 표시";
+
+"Comes first" = "먼저 표시됨";
+
+"Everything" = "모두";
+
+"Apps" = "앱";
+
+"Documents" = "문서";
+
+"Images" = "이미지";
+
+"Videos" = "비디오";
+
+"Folders" = "폴더";
+
+"Open" = "열기";
+
+"Show in Finder" = "Finder에서 보기";
+
+"Nothing found" = "찾은 항목 없음";
+
+"Deep search" = "심층 검색";
+
 "Pick %d more" = "%d개 더 선택";

@@ -387,4 +387,34 @@
 
 "Kept open. Click a window to go to it." = "Đang giữ bảng. Bấm một cửa sổ để vào.";
 
+"Search windows, apps, files…" = "Tìm cửa sổ, app, file, ảnh…";
+
+"Open windows" = "Cửa sổ đang mở";
+
+"On this Mac" = "Trong máy";
+
+"Put first" = "Ưu tiên";
+
+"Comes first" = "Đang ưu tiên";
+
+"Everything" = "Tất cả";
+
+"Apps" = "App";
+
+"Documents" = "Tài liệu";
+
+"Images" = "Ảnh";
+
+"Videos" = "Video";
+
+"Folders" = "Thư mục";
+
+"Open" = "Mở";
+
+"Show in Finder" = "Hiện trong Finder";
+
+"Nothing found" = "Không tìm thấy gì";
+
+"Deep search" = "Tìm sâu";
+
 "Pick %d more" = "Chọn %d cửa sổ";

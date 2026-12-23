@@ -1,0 +1,248 @@
+import Cocoa
+import QuickLookThumbnailing
+
+/// The colors both groups' headers and the results are drawn with.
+private struct Ink {
+    let text = Appearance.fontColor
+    let accent = Appearance.highlightFocusedBorderColor
+    /// The accent as text: lighter on a dark switcher
+    var label: NSColor { Appearance.currentTheme == .dark ? accent.blended(withFraction: 0.55, of: .white) ?? accent : accent }
+    var soft: NSColor { text.withAlphaComponent(0.62) }
+    var card: NSColor { NSColor(white: 1, alpha: Appearance.currentTheme == .dark ? 0.09 : 0.5) }
+
+    func line(_ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor, _ breaking: NSLineBreakMode = .byTruncatingTail, _ alignment: NSTextAlignment = .natural) -> [NSAttributedString.Key: Any] {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineBreakMode = breaking
+        paragraph.alignment = alignment
+        return [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: paragraph]
+    }
+
+    /// The words around a match, the match itself standing out
+    func text(_ snippet: Snippet, _ size: CGFloat, _ breaking: NSLineBreakMode) -> NSAttributedString {
+        let text = NSMutableAttributedString(string: snippet.before, attributes: line(size, .regular, soft, breaking))
+        text.append(NSAttributedString(string: snippet.match, attributes: line(size, .bold, label, breaking)))
+        text.append(NSAttributedString(string: snippet.after, attributes: line(size, .regular, soft, breaking)))
+        return text
+    }
+
+    /// Returns the button's frame, its right edge on `right`.
+    func button(_ title: String, right: CGFloat, midY: CGFloat, filled: Bool) -> CGRect {
+        let style = line(12, .semibold, filled ? .white : label)
+        let size = (title as NSString).size(withAttributes: style)
+        let frame = CGRect(x: right - ceil(size.width) - 22, y: midY - 13, width: ceil(size.width) + 22, height: 26)
+        (filled ? accent : accent.withAlphaComponent(0.15)).setFill()
+        NSBezierPath(roundedRect: frame, xRadius: 13, yRadius: 13).fill()
+        (title as NSString).draw(at: CGPoint(x: frame.minX + 11, y: midY - size.height / 2), withAttributes: style)
+        return frame
+    }
+}
+
+private func firstButtonTitle(_ isFirst: Bool) -> String {
+    (isFirst ? "★ " : "☆ ") + (isFirst ? NSLocalizedString("Comes first", comment: "On the search group shown first") : NSLocalizedString("Put first", comment: "Button that shows this search group first"))
+}
+
+/// "Open windows", above the tiles while searching.
+final class SearchGroupHeader: NSView {
+    static let height = CGFloat(34)
+    private var button = CGRect.zero
+    override var isFlipped: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let ink = Ink()
+        let count = Windows.list.filter { Windows.shouldDisplay($0) }.count
+        let title = NSLocalizedString("Open windows", comment: "Search group") + (count > 0 ? "  \(count)" : "")
+        (title as NSString).draw(at: CGPoint(x: 4, y: 8), withAttributes: ink.line(14, .bold, count > 0 ? ink.text : ink.soft))
+        button = ink.button(firstButtonTitle(!Preferences.searchFilesFirst), right: bounds.width - 2, midY: 17, filled: false)
+    }
+
+    func containsButton(_ point: CGPoint) -> Bool { !isHidden && button.contains(point) }
+}
+
+/// The list of what was found, with a closer look at the selected one. Drawn by hand: it changes at every keystroke.
+final class FileResultsView: NSView {
+    enum Target: Equatable { case row(Int), kind(FoundKind?), deep, open, reveal, filesFirst, windowsFirst, nothing }
+
+    /// Fewer on a small screen, so the windows keep some room
+    static var visibleRows: Int { TilesPanel.maxThumbnailsHeight() > 720 ? 7 : 5 }
+    private static let rowHeight = CGFloat(42)
+    private static let headerHeight = CGFloat(44)
+    static var height: CGFloat { headerHeight + rowHeight * CGFloat(visibleRows) + 12 }
+    private static let home = NSHomeDirectory()
+    private var firstRow = 0
+    private var wheel = CGFloat(0)
+    private var targets = [(CGRect, Target)]()
+    private var icons = [String: NSImage]()
+    private var picture: (path: String, image: NSImage)?
+    private var pictureAsked: String?
+    override var isFlipped: Bool { true }
+
+    private static let sizes: ByteCountFormatter = { let f = ByteCountFormatter(); f.countStyle = .file; return f }()
+    private static let dates: DateFormatter = { let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .short; f.doesRelativeDateFormatting = true; return f }()
+
+    private var list: CGRect { CGRect(x: 8, y: Self.headerHeight, width: (bounds.width * 0.46).rounded(), height: Self.rowHeight * CGFloat(Self.visibleRows)) }
+
+    func scrollToTop() { firstRow = 0; wheel = 0 }
+
+    func clear() {
+        scrollToTop()
+        icons = [:]
+        picture = nil
+        pictureAsked = nil
+        targets = []
+    }
+
+    func reveal(_ index: Int) {
+        firstRow = max(0, min(max(min(firstRow, index), index - Self.visibleRows + 1), max(0, FileResults.items.count - Self.visibleRows)))
+    }
+
+    func target(at point: CGPoint) -> Target { targets.last { $0.0.contains(point) }?.1 ?? .nothing }
+
+    override func scrollWheel(with event: NSEvent) {
+        wheel -= event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 1 : Self.rowHeight)
+        let rows = Int(wheel / Self.rowHeight)
+        guard rows != 0 else { return }
+        wheel -= CGFloat(rows) * Self.rowHeight
+        firstRow = max(0, min(firstRow + rows, FileResults.items.count - Self.visibleRows))
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let ink = Ink()
+        targets = []
+        ink.card.setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 18, yRadius: 18).fill()
+        drawHeader(ink)
+        guard !FileResults.items.isEmpty else {
+            let style = ink.line(14, .medium, ink.soft, .byTruncatingTail, .center)
+            (NSLocalizedString("Nothing found", comment: "") as NSString).draw(in: CGRect(x: 0, y: bounds.midY, width: bounds.width, height: 22), withAttributes: style)
+            return
+        }
+        let last = min(FileResults.items.count, firstRow + Self.visibleRows)
+        for index in firstRow..<max(firstRow, last) { drawRow(index, ink) }
+        drawScroller(ink)
+        drawDetails(FileResults.items[FileResults.state.selected], ink)
+    }
+
+    private func drawHeader(_ ink: Ink) {
+        let midY = Self.headerHeight / 2
+        let style = ink.line(14, .bold, ink.text)
+        let title = NSLocalizedString("On this Mac", comment: "Search group: apps and files") as NSString
+        title.draw(at: CGPoint(x: 16, y: midY - 9), withAttributes: style)
+        let button = ink.button(firstButtonTitle(Preferences.searchFilesFirst), right: bounds.width - 12, midY: midY, filled: false)
+        targets.append((button, .filesFirst))
+        let isDeep = Preferences.searchDeep
+        let progress = isDeep ? DeepIndex.progress.map { "  \(Int($0 * 100))%" } ?? "" : ""
+        let deep = ink.button((isDeep ? "✓ " : "") + NSLocalizedString("Deep search", comment: "Switch: also search the text inside files and pictures") + progress, right: button.minX - 8, midY: midY, filled: isDeep)
+        targets.append((deep, .deep))
+        var x = 16 + ceil(title.size(withAttributes: style).width) + 16
+        for kind in [nil] + FoundKind.filters.map({ $0 as FoundKind? }) {
+            let isOn = FileResults.kind == kind
+            let text = ink.line(12, isOn ? .semibold : .medium, isOn ? .white : ink.soft)
+            let name = Self.name(kind) as NSString, size = name.size(withAttributes: text)
+            let chip = CGRect(x: x, y: midY - 12, width: ceil(size.width) + 18, height: 24)
+            guard chip.maxX < deep.minX - 6 else { break }
+            (isOn ? ink.accent : ink.text.withAlphaComponent(0.07)).setFill()
+            NSBezierPath(roundedRect: chip, xRadius: 12, yRadius: 12).fill()
+            name.draw(at: CGPoint(x: chip.minX + 9, y: midY - size.height / 2), withAttributes: text)
+            targets.append((chip, .kind(kind)))
+            x = chip.maxX + 6
+        }
+    }
+
+    private static func name(_ kind: FoundKind?) -> String {
+        switch kind {
+            case .app: return NSLocalizedString("Apps", comment: "Search filter")
+            case .folder: return NSLocalizedString("Folders", comment: "Search filter")
+            case .image: return NSLocalizedString("Images", comment: "Search filter")
+            case .video: return NSLocalizedString("Videos", comment: "Search filter")
+            case .document: return NSLocalizedString("Documents", comment: "Search filter")
+            default: return NSLocalizedString("Everything", comment: "Search filter: every kind of file")
+        }
+    }
+
+    private func drawRow(_ index: Int, _ ink: Ink) {
+        let item = FileResults.items[index]
+        let row = CGRect(x: list.minX, y: list.minY + CGFloat(index - firstRow) * Self.rowHeight, width: list.width, height: Self.rowHeight)
+        targets.append((row, .row(index)))
+        if FileResults.state.selected == index {
+            let isFocused = FileResults.ownsSelection
+            let box = NSBezierPath(roundedRect: row.insetBy(dx: 1, dy: 1), xRadius: 11, yRadius: 11)
+            ink.accent.withAlphaComponent(isFocused ? 0.24 : 0.08).setFill()
+            box.fill()
+            if isFocused { ink.accent.setStroke(); box.lineWidth = 1.8; box.stroke() }
+        }
+        icon(item).draw(in: CGRect(x: row.minX + 9, y: row.midY - 14, width: 28, height: 28), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        let x = row.minX + 46, width = row.width - 58
+        (item.name as NSString).draw(in: CGRect(x: x, y: row.minY + 5, width: width, height: 18), withAttributes: ink.line(13.5, .medium, ink.text, .byTruncatingMiddle))
+        let under = CGRect(x: x, y: row.minY + 22, width: width, height: 15)
+        if let snippet = item.snippet { return ink.text(snippet, 11, .byTruncatingTail).draw(in: under) }
+        (FileSearchResolver.shortFolder(item.path, home: Self.home) as NSString).draw(in: under, withAttributes: ink.line(11, .regular, ink.soft, .byTruncatingMiddle))
+    }
+
+    private func drawScroller(_ ink: Ink) {
+        let count = CGFloat(FileResults.items.count), rows = CGFloat(Self.visibleRows)
+        guard count > rows else { return }
+        let length = max(28, list.height * rows / count)
+        let y = list.minY + (list.height - length) * CGFloat(firstRow) / (count - rows)
+        ink.text.withAlphaComponent(0.2).setFill()
+        NSBezierPath(roundedRect: CGRect(x: list.maxX + 4, y: y, width: 4, height: length), xRadius: 2, yRadius: 2).fill()
+    }
+
+    private func drawDetails(_ item: FoundItem, _ ink: Ink) {
+        let area = CGRect(x: list.maxX + 18, y: list.minY, width: bounds.width - list.maxX - 34, height: list.height)
+        let stage = CGRect(x: area.minX, y: area.minY, width: area.width, height: max(40, list.height - (item.snippet == nil ? 136 : 182)))
+        let hasPicture = picture?.path == item.path
+        let image = hasPicture ? picture!.image : icon(item)
+        let room = hasPicture ? stage : stage.insetBy(dx: 0, dy: 22)
+        let scale = min(room.width / image.size.width, room.height / image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let frame = CGRect(x: room.midX - size.width / 2, y: room.midY - size.height / 2, width: size.width, height: size.height)
+        NSGraphicsContext.saveGraphicsState()
+        if hasPicture { NSBezierPath(roundedRect: frame, xRadius: 8, yRadius: 8).addClip() }
+        image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
+        NSGraphicsContext.restoreGraphicsState()
+        askForPicture(item, CGSize(width: stage.width, height: 158))
+        var y = stage.maxY + 10
+        (item.name as NSString).draw(in: CGRect(x: area.minX, y: y, width: area.width, height: 20), withAttributes: ink.line(15, .semibold, ink.text, .byTruncatingMiddle, .center))
+        y += 23
+        let size_ = item.kind == .app || item.kind == .folder ? nil : item.size.map { Self.sizes.string(fromByteCount: $0) }
+        let facts = [[item.typeName, size_].compactMap { $0 }.joined(separator: " · "), (item.modifiedAt).map { Self.dates.string(from: $0) } ?? "",
+            FileSearchResolver.shortFolder(item.path, home: Self.home)]
+        for fact in facts where !fact.isEmpty {
+            (fact as NSString).draw(in: CGRect(x: area.minX, y: y, width: area.width, height: 16), withAttributes: ink.line(12, .regular, ink.soft, .byTruncatingMiddle, .center))
+            y += 17
+        }
+        if let snippet = item.snippet { ink.text(snippet, 12, .byWordWrapping).draw(with: CGRect(x: area.minX, y: y + 3, width: area.width, height: 44), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine]) }
+        let midY = area.maxY - 16
+        let open = ink.button(NSLocalizedString("Open", comment: "Opens the selected file") + "  ↩", right: area.maxX, midY: midY, filled: true)
+        let reveal = ink.button(NSLocalizedString("Show in Finder", comment: "") + "  ⌘↩", right: open.minX - 8, midY: midY, filled: false)
+        targets.append((open, .open))
+        targets.append((reveal, .reveal))
+    }
+
+    private func icon(_ item: FoundItem) -> NSImage {
+        if let known = icons[item.path] { return known }
+        let icon = NSWorkspace.shared.icon(forFile: item.path)
+        icon.size = NSSize(width: 128, height: 128)
+        icons[item.path] = icon
+        return icon
+    }
+
+    private func askForPicture(_ item: FoundItem, _ size: CGSize) {
+        guard item.kind != .app, item.kind != .folder, picture?.path != item.path, pictureAsked != item.path else { return }
+        pictureAsked = item.path
+        // the arrows may only be passing by
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard let self, self.pictureAsked == item.path else { return }
+            let request = QLThumbnailGenerator.Request(fileAt: URL(fileURLWithPath: item.path), size: size, scale: 2, representationTypes: .thumbnail)
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] thumbnail, _ in
+                guard let image = thumbnail?.nsImage else { return }
+                DispatchQueue.main.async {
+                    guard let self, self.pictureAsked == item.path else { return }
+                    self.picture = (item.path, image)
+                    self.needsDisplay = true
+                }
+            }
+        }
+    }
+}

@@ -175,6 +175,9 @@
 /* No comment provided by engineer. */
 "Applies in other Appearances" = "Applies in other Appearances";
 
+/* Search filter */
+"Apps" = "Apps";
+
 /* No comment provided by engineer. */
 "Arrow keys" = "Arrow keys";
 
@@ -247,6 +250,9 @@
 /* No comment provided by engineer. */
 "Colors" = "Colors";
 
+/* On the search group shown first */
+"Comes first" = "Comes first";
+
 /* No comment provided by engineer. */
 "Conflicting shortcut" = "Conflicting shortcut";
 
@@ -307,6 +313,9 @@
 /* Menubar option */
 "Debug Logs" = "Debug Logs";
 
+/* Switch: also search the text inside files and pictures */
+"Deep search" = "Deep search";
+
 /* No comment provided by engineer. */
 "Default colors" = "Default colors";
 
@@ -321,6 +330,9 @@
 
 /* LetsMove replacement alert */
 "Do Not Move" = "Do Not Move";
+
+/* Search filter */
+"Documents" = "Documents";
 
 /* No comment provided by engineer. */
 "Don't hide" = "Don't hide";
@@ -357,6 +369,9 @@
 
 /* No comment provided by engineer. */
 "Enter license key" = "Enter license key";
+
+/* Search filter: every kind of file */
+"Everything" = "Everything";
 
 /* No comment provided by engineer. */
 "Exceptions" = "Exceptions";
@@ -396,6 +411,9 @@
 
 /* No comment provided by engineer. */
 "Focus selected window" = "Focus selected window";
+
+/* Search filter */
+"Folders" = "Folders";
 
 /* No comment provided by engineer. */
 "Free" = "Free";
@@ -481,6 +499,9 @@
 
 /* No comment provided by engineer. */
 "Ignore shortcuts" = "Ignore shortcuts";
+
+/* Search filter */
+"Images" = "Images";
 
 /* No comment provided by engineer. */
 "Import settings…" = "Import settings…";
@@ -612,7 +633,13 @@
 "Notes — List" = "Notes — List";
 
 /* No comment provided by engineer. */
+"Nothing found" = "Nothing found";
+
+/* No comment provided by engineer. */
 "OK" = "OK";
+
+/* Search group: apps and files */
+"On this Mac" = "On this Mac";
 
 /* Purchase terms shown before opening the website */
 "One-time purchase" = "One-time purchase";
@@ -623,8 +650,14 @@
 /* No comment provided by engineer. */
 "Only on different screen" = "Only on different screen";
 
+/* Opens the selected file */
+"Open" = "Open";
+
 /* No comment provided by engineer. */
 "Open Trackpad Settings…" = "Open Trackpad Settings…";
+
+/* Search group */
+"Open windows" = "Open windows";
 
 /* No comment provided by engineer. */
 "Order windows by" = "Order windows by";
@@ -692,6 +725,9 @@
 /* No comment provided by engineer. */
 "Puppy purple" = "Puppy purple";
 
+/* Button that shows this search group first */
+"Put first" = "Put first";
+
 /* %@ is AltTab */
 "Quit %@" = "Quit %@";
 
@@ -757,6 +793,9 @@
 
 /* No comment provided by engineer. */
 "Search" = "Search";
+
+/* No comment provided by engineer. */
+"Search windows, apps, files…" = "Search windows, apps, files…";
 
 /* No comment provided by engineer. */
 "Search — find a window by typing" = "Search — find a window by typing";
@@ -838,6 +877,9 @@
 
 /* No comment provided by engineer. */
 "Show hidden windows" = "Show hidden windows";
+
+/* No comment provided by engineer. */
+"Show in Finder" = "Show in Finder";
 
 /* No comment provided by engineer. */
 "Show minimized windows" = "Show minimized windows";
@@ -1033,6 +1075,9 @@
 
 /* No comment provided by engineer. */
 "Version" = "Version";
+
+/* Search filter */
+"Videos" = "Videos";
 
 /* No comment provided by engineer. */
 "View existing discussions" = "View existing discussions";

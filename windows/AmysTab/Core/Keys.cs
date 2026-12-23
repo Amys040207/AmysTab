@@ -91,7 +91,7 @@ namespace AmysTab.Core
         public static bool IsReserved(int vk) => vk == Escape || vk == Enter || vk >= Left && vk <= Down;
     }
 
-    public enum Command { None, Open, OpenSameApp, Next, Previous, Left, Right, Up, Down, Search, Group, EndGroup, Close, Minimize, Maximize, Quit, Commit, Cancel, Recorded }
+    public enum Command { None, Open, OpenSameApp, Next, Previous, Left, Right, Up, Down, Search, Group, EndGroup, Close, Minimize, Maximize, Quit, Commit, Cancel, Recorded, Reveal, Deep }
 
     public readonly struct KeyResult
     {
@@ -246,8 +246,9 @@ namespace AmysTab.Core
                 case Vk.Up: return new KeyResult(Command.Up, true);
                 case Vk.Down: return new KeyResult(Command.Down, true);
                 case Vk.Tab: return new KeyResult((mods & Mods.Shift) != 0 ? Command.Previous : Command.Next, true);
-                case Vk.Enter: mode = Mode.Idle; return new KeyResult(Command.Commit, true);
+                case Vk.Enter: mode = Mode.Idle; return new KeyResult(mods == Mods.Ctrl ? Command.Reveal : Command.Commit, true);
                 case Vk.Escape: mode = Mode.Idle; return new KeyResult(Command.Cancel, true);
+                case 'D' when mods == Mods.Ctrl: return new KeyResult(Command.Deep, true);
                 default: return default;
             }
         }
