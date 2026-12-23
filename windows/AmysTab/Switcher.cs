@@ -1,0 +1,650 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using AmysTab.Core;
+
+namespace AmysTab
+{
+    /// <summary>The panel with one tile per window. The keyboard hook tells it what to do.</summary>
+    internal sealed class Switcher : Overlay
+    {
+        private const double Edge = 22, SearchHeight = 46, SearchWidth = 500, SearchGap = 14;
+        private readonly Settings settings;
+        private readonly KeyMachine machine;
+        private readonly Action<bool> watchClicks;
+        private readonly Canvas stage = new Canvas();
+        private readonly Border search = Ui.Round(SearchHeight / 2);
+        private readonly TextBox query = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 17, VerticalContentAlignment = VerticalAlignment.Center };
+        private readonly TextBlock hint = Ui.Text("Tìm kiếm", 17, Brushes.Gray);
+        private readonly Picker picker;
+        private readonly PreviewWindow preview = new PreviewWindow();
+        private readonly Puppies puppies;
+        private readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) }, later = new DispatcherTimer(), previewLater = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
+        private readonly List<Tile> tiles = new List<Tile>();
+        private List<Item> items = new List<Item>();
+        private List<AppWindow> windows = new List<AppWindow>();
+        private GridLayout grid = new GridLayout();
+        private Theme theme = null!;
+        private Screen screen = null!;
+        private Box searchHome;
+        private IntPtr before;
+        private Point mouseAtStart;
+        private int selected, ticks;
+        private string? onlyApp;
+        private bool isSearching, isOpen, tookFocus;
+        private readonly GroupBar groupBar = new GroupBar();
+        private readonly TextBlock ask = Ui.Text("", 14.5, Brushes.Gray, FontWeights.Medium);
+        private readonly List<IntPtr> picked = new List<IntPtr>();
+        private SplitLayout layout = SplitLayout.All[0];
+        private bool isGrouping;
+
+        public Switcher(Settings settings, KeyMachine machine, Action<bool> watchClicks) : base(false, false)
+        {
+            this.settings = settings;
+            this.machine = machine;
+            this.watchClicks = watchClicks;
+            Content = stage;
+            picker = new Picker(this);
+            puppies = new Puppies(this);
+            var row = new DockPanel { Margin = new Thickness(9, 0, 7, 0) };
+            var icon = new Image { Source = Theme.Image("search.png"), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
+            RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
+            DockPanel.SetDock(icon, Dock.Left);
+            row.Children.Add(icon);
+            DockPanel.SetDock(groupBar, Dock.Right);
+            row.Children.Add(groupBar);
+            row.Children.Add(new Grid { Children = { hint, query, ask } });
+            groupBar.Started += BeginGroup;
+            groupBar.Ended += EndGroup;
+            groupBar.Chosen += Choose;
+            hint.IsHitTestVisible = false;
+            hint.Margin = new Thickness(3, 0, 0, 0);
+            search.Child = row;
+            search.Cursor = Cursors.IBeam;
+            search.PreviewMouseLeftButtonDown += (s, e) => { if (!isSearching && !isGrouping && !groupBar.IsMouseOver) { e.Handled = true; machine.BeginSearch(); Search(); } };
+            query.TextChanged += (s, e) => { hint.Visibility = query.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; if (isOpen) { selected = 0; Rebuild(); } };
+            watch.Tick += (s, e) => Watch();
+            later.Tick += (s, e) => { later.Stop(); ShowPicker(); };
+            previewLater.Tick += (s, e) => { previewLater.Stop(); if (isOpen && Current != null) preview.Show(Current, screen, Handle); };
+            MouseMove += (s, e) => OnMouse(e.GetPosition(stage));
+            MouseLeftButtonUp += (s, e) => { if (TileAt(e.GetPosition(stage)) is int index) { selected = index; if (!isGrouping) machine.Close(); Commit(); } };
+            MouseDown += (s, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.GetPosition(stage)) is int index) { Select(index, true); Act(Command.Close); } };
+            picker.Chosen += window => { machine.Close(); Finish(); WindowList.Focus(window, new AppWindow[0]); };
+            HwndSource.FromHwnd(Handle)!.AddHook(NoKeyMenu);
+        }
+
+        /// <summary>Letting Alt go while searching would open the window menu and stop the typing.</summary>
+        private static IntPtr NoKeyMenu(IntPtr window, int message, IntPtr w, IntPtr l, ref bool handled)
+        {
+            if (message == 0x112 && (w.ToInt64() & 0xFFF0) == 0xF100) handled = true;
+            return IntPtr.Zero;
+        }
+
+        private Item? Current => selected >= 0 && selected < items.Count ? items[selected] : null;
+
+        public void Handle_(Command command)
+        {
+            switch (command)
+            {
+                case Command.Open: Open(null); break;
+                case Command.OpenSameApp: Open(""); break;
+                case Command.Next: Select(selected + 1, false); break;
+                case Command.Previous: Select(selected - 1, false); break;
+                case Command.Left: Select(selected - 1, false); break;
+                case Command.Right: Select(selected + 1, false); break;
+                case Command.Up: Select(grid.Vertical(selected, -1), false); break;
+                case Command.Down: Select(grid.Vertical(selected, 1), false); break;
+                case Command.Search: Search(); break;
+                case Command.Group: BeginGroup(); break;
+                case Command.EndGroup: EndGroup(); break;
+                case Command.Commit: Commit(); break;
+                case Command.Cancel: Cancel(); break;
+                default: Act(command); break;
+            }
+        }
+
+        // MARK: opening and closing
+
+        private void Open(string? sameApp)
+        {
+            if (isOpen) return;
+            before = Native.GetForegroundWindow();
+            windows = WindowList.Read(settings.HiddenAppList);
+            onlyApp = sameApp == null ? null : (windows.FirstOrDefault(w => w.Handle == before) ?? windows.FirstOrDefault())?.Path;
+            screen = Screen.UnderMouse();
+            theme = new Theme(settings.Colors, settings.Appearance);
+            mouseAtStart = screen.Mouse;
+            query.Text = "";
+            isSearching = isGrouping = tookFocus = false;
+            picked.Clear();
+            isOpen = true;
+            ticks = 0;
+            Background = theme.Background();
+            query.Foreground = theme.Text;
+            query.CaretBrush = theme.Text;
+            hint.Foreground = theme.SecondaryText;
+            search.Background = theme.Field;
+            items = Filter();
+            selected = items.Count > 1 && items[0].Windows.Any(w => w.Handle == before) ? 1 : 0;
+            Rebuild(false);
+            Show();
+            Rebuild(false);
+            if (settings.Puppies) puppies.Greet(Place, screen, windows.Count);
+            watch.Start();
+            watchClicks(true);
+        }
+
+        private void Finish()
+        {
+            if (!isOpen) return;
+            isOpen = false;
+            watch.Stop();
+            later.Stop();
+            previewLater.Stop();
+            watchClicks(false);
+            picker.Dismiss();
+            preview.Dismiss();
+            puppies.Dismiss();
+            ClearThumbnails();
+            Hide();
+            stage.Children.Clear();
+            tiles.Clear();
+            Native.SetExStyle(Handle, Native.GetExStyle(Handle) | Native.ExNoActivate);
+        }
+
+        private void Commit()
+        {
+            if (!isOpen) return;
+            if (isGrouping) { Pick(); return; }
+            var item = Current;
+            if (item != null) WindowList.Focus(item.Main, item.Windows);
+            else if (tookFocus) WindowList.Activate(before);
+            Finish();
+        }
+
+        public void Cancel()
+        {
+            if (!isOpen) return;
+            machine.Close();
+            if (tookFocus) WindowList.Activate(before);
+            Finish();
+        }
+
+        private void Search()
+        {
+            if (!isOpen || isSearching) return;
+            isSearching = tookFocus = true;
+            Native.SetExStyle(Handle, Native.GetExStyle(Handle) & ~Native.ExNoActivate);
+            WindowList.Activate(Handle);
+            Activate();
+            query.Focus();
+            Keyboard.Focus(query);
+            StyleSearch();
+        }
+
+        private void Watch()
+        {
+            var missed = machine.MissedRelease(Native.HeldMods());
+            if (missed != Command.None) { Handle_(missed); return; }
+            if (++ticks % 4 != 0) return;
+            var now = WindowList.Read(settings.HiddenAppList);
+            if (now.Select(w => (w.Handle, w.IsMinimized)).ToHashSet().SetEquals(windows.Select(w => (w.Handle, w.IsMinimized)))) return;
+            // keeps the order on screen: only what closed goes and only what is new comes
+            var known = windows.Select(w => w.Handle).ToList();
+            windows = now.OrderBy(w => known.IndexOf(w.Handle) is int i && i >= 0 ? i : int.MaxValue).ToList();
+            if (windows.Count == 0) { Cancel(); return; }
+            Rebuild();
+        }
+
+        private void Act(Command command)
+        {
+            if (Current is not Item item) return;
+            switch (command)
+            {
+                case Command.Close: WindowList.Close(item.Main); break;
+                case Command.Minimize: WindowList.ToggleMinimized(item.Main); break;
+                case Command.Maximize: WindowList.ToggleMaximized(item.Main); break;
+                case Command.Quit: foreach (var window in windows.Where(w => w.Pid == item.Main.Pid)) WindowList.Close(window); break;
+            }
+        }
+
+        // MARK: tiles
+
+        private List<Item> Filter()
+        {
+            var shown = onlyApp == null ? windows : windows.Where(w => w.Path == onlyApp).ToList();
+            if (query.Text.Trim().Length > 0) return shown.Where(w => Texts.Matches(query.Text, w.Title + " " + w.App)).Select(w => new Item(w)).ToList();
+            return onlyApp == null && settings.Groups && !isGrouping ? WindowList.Group(shown) : shown.Select(w => new Item(w)).ToList();
+        }
+
+        private void Rebuild(bool keepSelection = true)
+        {
+            var key = keepSelection ? Current?.Main.Handle : null;
+            if (keepSelection)
+            {
+                items = Filter();
+                var same = items.FindIndex(i => i.Windows.Any(w => w.Handle == key));
+                selected = same >= 0 && query.Text.Length == 0 ? same : Math.Max(0, Math.Min(selected, items.Count - 1));
+            }
+            ClearThumbnails();
+            stage.Children.Clear();
+            tiles.Clear();
+            double maxWidth = screen.Area.Width * 0.88 - Edge * 2, header = SearchHeight + SearchGap;
+            var maxHeight = screen.Area.Height * 0.82 - Edge * 2 - header - (settings.Puppies ? 50 : 0);
+            grid = LayOut(maxWidth, maxHeight);
+            double width = Math.Max(Math.Min(SearchWidth, maxWidth), Math.Max(grid.Width, items.Count == 0 ? 420 : 0)), height = Math.Max(grid.Height, items.Count == 0 ? 90 : 0);
+            var size = new Box(0, 0, width + Edge * 2, height + header + Edge * 2);
+            var room = settings.Puppies ? 40 : 0;
+            PlaceAt(size.MoveTo(screen.Area.MidX - size.Width / 2, screen.Area.MidY - size.Height / 2 + room), screen);
+            searchHome = new Box((size.Width - Math.Min(SearchWidth, width)) / 2, Edge, Math.Min(SearchWidth, width), SearchHeight);
+            search.At(searchHome);
+            search.BeginAnimation(Canvas.LeftProperty, null);
+            stage.Children.Add(search);
+            StyleSearch();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var box = grid.Tiles[i];
+                tiles.Add(new Tile(items[i], box.MoveTo(box.X + Edge + (width - grid.Width) / 2, box.Y + Edge + header), settings.Style, grid.PictureHeight, theme, stage, AddThumbnail));
+            }
+            if (items.Count == 0)
+                stage.Children.Add(new Border { Child = new TextBlock { Text = "Không thấy cửa sổ nào", FontSize = 16, Foreground = theme.SecondaryText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }
+                    .At(new Box(Edge, Edge + header, width, height)));
+            puppies.Follow(Place, screen, null);
+            ShowPicked();
+            Highlight(false);
+        }
+
+        private GridLayout LayOut(double maxWidth, double maxHeight)
+        {
+            var step = settings.Size == TileSize.Small ? 0 : settings.Size == TileSize.Medium ? 1 : 2;
+            switch (settings.Style)
+            {
+                case TileStyle.Icons: return GridLayout.Fit(items.Select(i => 1.15).ToList(), maxWidth, maxHeight, new[] { 60, 80, 100 }[step]);
+                case TileStyle.Titles: return GridLayout.List(items.Count, Math.Min(maxWidth, new[] { 460, 560, 660 }[step]), maxHeight, new[] { 38, 46, 54 }[step]);
+                default: return GridLayout.Fit(items.Select(i => i.Frame.Height > 0 && !i.Main.IsMinimized ? i.Frame.Width / i.Frame.Height : 1.5).ToList(), maxWidth, maxHeight, new[] { 120, 160, 200 }[step]);
+            }
+        }
+
+        private int? TileAt(Point point) { var i = tiles.FindIndex(t => t.Box.Contains(point.X, point.Y)); return i < 0 ? (int?)null : i; }
+
+        private void OnMouse(Point point)
+        {
+            // the pointer that happens to rest where the panel opens chooses nothing
+            if ((screen.Mouse - mouseAtStart).Length < 12) return;
+            mouseAtStart = new Point(-99999, -99999);
+            if (TileAt(point) is int index && index != selected) Select(index, true);
+        }
+
+        private void Select(int index, bool byMouse)
+        {
+            if (!isOpen || items.Count == 0) return;
+            var from = selected;
+            selected = (index + items.Count) % items.Count;
+            if (selected == from) return;
+            Highlight(byMouse);
+            if (settings.Puppies) puppies.SelectionMoved(selected > from ? 1 : -1);
+        }
+
+        private void Highlight(bool byMouse)
+        {
+            for (var i = 0; i < tiles.Count; i++) tiles[i].Highlight(i == selected);
+            picker.Dismiss();
+            Clear(null);
+            later.Stop();
+            previewLater.Stop();
+            preview.Dismiss();
+            if (Current == null) return;
+            if (settings.Preview) previewLater.Start();
+            if (!Current.IsGroup) return;
+            later.Interval = TimeSpan.FromMilliseconds(byMouse ? 80 : 300);
+            later.Start();
+        }
+
+        // MARK: the windows of a group
+
+        private void ShowPicker()
+        {
+            if (!isOpen || Current is not Item item || !item.IsGroup) return;
+            var tile = tiles[selected].Box;
+            var home = new Box(searchHome.X + Place.X, searchHome.Y + Place.Y, searchHome.Width, searchHome.Height);
+            var box = picker.Show(item, tile.MoveTo(tile.X + Place.X, tile.Y + Place.Y), home, Place, screen, theme);
+            Clear(box);
+        }
+
+        /// <summary>Moves the search box and the puppies out of the picker's way, or back when it is gone.</summary>
+        private void Clear(Box? box)
+        {
+            var local = box is Box b ? b.MoveTo(b.X - Place.X, b.Y - Place.Y) : (Box?)null;
+            var target = local is Box l ? PickerLayout.Dodge(searchHome, l, new Box(0, 0, Place.Width, Place.Height)) ?? searchHome : searchHome;
+            search.Width = target.Width;
+            if (Canvas.GetLeft(search) != target.X)
+                search.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(target.X, TimeSpan.FromSeconds(SystemParameters.ClientAreaAnimation ? 0.18 : 0)) { EasingFunction = new QuadraticEase() });
+            puppies.Follow(Place, screen, box);
+        }
+
+        private void StyleSearch()
+        {
+            search.BorderThickness = new Thickness(isSearching ? 2.5 : 1.5);
+            search.BorderBrush = Theme.Solid(Theme.Fade(theme.Accent, isSearching ? 1 : 0.55));
+            query.Visibility = isGrouping ? Visibility.Hidden : Visibility.Visible;
+            hint.Visibility = isGrouping || query.Text.Length > 0 ? Visibility.Hidden : Visibility.Visible;
+            ask.Visibility = isGrouping ? Visibility.Visible : Visibility.Hidden;
+            ask.Foreground = theme.Text;
+            ask.Text = $"Chọn {layout.Cells.Count - picked.Count} cửa sổ";
+            search.Cursor = isGrouping ? Cursors.Arrow : Cursors.IBeam;
+            groupBar.Update(isGrouping, layout, picked.Count, theme);
+        }
+
+        // MARK: making a group
+
+        private void BeginGroup()
+        {
+            if (!isOpen || isGrouping) return;
+            machine.BeginGroup();
+            isGrouping = true;
+            isSearching = false;
+            picked.Clear();
+            query.Text = "";
+            Rebuild();
+        }
+
+        private void EndGroup()
+        {
+            if (!isOpen || !isGrouping) return;
+            machine.EndGroup();
+            isGrouping = false;
+            picked.Clear();
+            Rebuild();
+        }
+
+        private void Choose(SplitLayout next)
+        {
+            layout = next;
+            if (picked.Count > next.Cells.Count) picked.RemoveRange(next.Cells.Count, picked.Count - next.Cells.Count);
+            Advance();
+        }
+
+        /// <summary>Picks the selected window, or puts it back.</summary>
+        private void Pick()
+        {
+            if (Current == null) return;
+            var window = Current.Main.Handle;
+            if (!picked.Remove(window)) picked.Add(window);
+            Advance();
+        }
+
+        private void Advance()
+        {
+            var chosen = picked.Select(p => windows.FirstOrDefault(w => w.Handle == p)).OfType<AppWindow>().ToList();
+            if (chosen.Count < layout.Cells.Count) { ShowPicked(); return; }
+            var frames = layout.Frames(screen.WorkPixels);
+            machine.Close();
+            Finish();
+            WindowList.Arrange(chosen, frames);
+        }
+
+        private void ShowPicked()
+        {
+            picked.RemoveAll(p => windows.All(w => w.Handle != p));
+            for (var i = 0; i < tiles.Count; i++) tiles[i].Number(picked.IndexOf(items[i].Main.Handle) + 1, stage);
+            StyleSearch();
+        }
+
+        private sealed class Tile
+        {
+            public readonly Box Box;
+            private readonly Border back;
+            private readonly Theme theme;
+            private readonly TileStyle style;
+            private readonly TextBlock name;
+            private Border? badge;
+
+            public Tile(Item item, Box box, TileStyle style, double picture, Theme theme, Canvas stage, Func<AppWindow, Box, bool> addThumbnail)
+            {
+                Box = box;
+                this.theme = theme;
+                this.style = style;
+                back = Ui.Round(14).At(box);
+                stage.Children.Add(back);
+                name = Ui.Text(item.Title.Length > 0 ? item.Title : item.Main.App, 13.5, theme.Text, FontWeights.Medium);
+                name.ToolTip = item.Title;
+                if (style == TileStyle.Icons)
+                {
+                    var side = Math.Min(picture, box.Width - 16);
+                    AddIcons(item, stage, box.MidX, box.Y + GridLayout.Padding + side / 2, side * (item.IsGroup ? 0.62 : 0.9));
+                    name.TextAlignment = TextAlignment.Center;
+                    name.FontSize = 12.5;
+                    name.Text = item.IsGroup ? item.Title : item.Main.App;
+                    stage.Children.Add(name.At(new Box(box.X + 6, box.Bottom - 30, box.Width - 12, 20)));
+                    return;
+                }
+                var isList = style == TileStyle.Titles;
+                double icon = isList ? Math.Min(28, box.Height - 10) : 22, top = isList ? box.Y + (box.Height - icon) / 2 : box.Y + 9;
+                stage.Children.Add(Ui.Icon(item.Main, icon).At(new Box(box.X + 11, top, icon, icon)));
+                name.FontSize = isList ? 15 : 13.5;
+                stage.Children.Add(name.At(new Box(box.X + icon + 19, top + (icon - 20) / 2, box.Width - icon - 30, 22)));
+                if (isList) return;
+                Ui.Pieces(item, new Box(box.X + GridLayout.Padding, box.Y + GridLayout.Padding + GridLayout.Header, box.Width - GridLayout.Padding * 2, picture), (window, place) =>
+                {
+                    stage.Children.Add(Ui.Round(8, theme.Card).At(place));
+                    if (window.IsMinimized || !addThumbnail(window, place)) AddIcons(new Item(window), stage, place.MidX, place.MidY, Math.Min(56, picture * 0.5));
+                });
+            }
+
+            /// <summary>The place of this window in the group being made; 0 for none. Never over the live picture, which Windows paints on top of everything here.</summary>
+            public void Number(int number, Canvas stage)
+            {
+                if (badge != null) { stage.Children.Remove(badge); badge = null; if (style != TileStyle.Icons) name.Width += 30; }
+                if (number == 0) return;
+                var side = style == TileStyle.Icons ? 40.0 : 26;
+                badge = Ui.Round(side / 2, Theme.Solid(theme.Accent), Brushes.White, 2);
+                badge.Child = new TextBlock { Text = number.ToString(), FontSize = side * 0.52, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                badge.IsHitTestVisible = false;
+                if (style == TileStyle.Icons) { stage.Children.Add(badge.At(new Box(Box.MidX - side / 2, Box.Y + 24, side, side))); return; }
+                name.Width = Math.Max(0, name.Width - 30);
+                stage.Children.Add(badge.At(new Box(Box.Right - side - 9, style == TileStyle.Titles ? Box.MidY - side / 2 : Box.Y + 7, side, side)));
+            }
+
+            private static void AddIcons(Item item, Canvas stage, double x, double y, double size)
+            {
+                var shown = item.Windows.GroupBy(w => w.Path).Select(g => g.First()).Take(3).ToList();
+                var step = size * 0.72;
+                for (var i = 0; i < shown.Count; i++)
+                    stage.Children.Add(Ui.Icon(shown[i], size).At(new Box(x - size / 2 + (i - (shown.Count - 1) / 2.0) * step, y - size / 2, size, size)));
+            }
+
+            public void Highlight(bool on)
+            {
+                back.Background = on ? Theme.Solid(Theme.Fade(theme.Accent, theme.IsDark ? 0.34 : 0.22)) : null;
+                back.BorderBrush = on ? Theme.Solid(theme.Accent) : null;
+                back.BorderThickness = new Thickness(on ? 2.5 : 0);
+            }
+        }
+    }
+
+    /// <summary>The windows of a split group, one by one, right above the group's tile.</summary>
+    internal sealed class Picker : Overlay
+    {
+        private const double Pad = 10, Head = 30, Inset = 8;
+        private readonly Canvas stage = new Canvas();
+        private readonly List<(AppWindow window, Box box, Border back)> choices = new List<(AppWindow, Box, Border)>();
+        private Theme theme = null!;
+        public event Action<AppWindow>? Chosen;
+
+        public Picker(Window above) : base(false, false, above)
+        {
+            Content = stage;
+            MouseMove += (s, e) => Highlight(e.GetPosition(stage));
+            MouseLeave += (s, e) => Highlight(new Point(-1, -1));
+            MouseLeftButtonUp += (s, e) => { var at = e.GetPosition(stage); var hit = choices.FirstOrDefault(c => c.box.Contains(at.X, at.Y)); if (hit.window != null) Chosen?.Invoke(hit.window); };
+        }
+
+        public Box Show(Item item, Box tile, Box searchBox, Box switcher, Screen screen, Theme theme)
+        {
+            this.theme = theme;
+            Dismiss();
+            var room = tile.Y - screen.Area.Y - Pad * 2 - Head - Inset * 2;
+            var picture = Math.Min(170, Math.Max(100, room));
+            var x = Pad;
+            var shapes = new List<(AppWindow window, Box box)>();
+            foreach (var window in item.Windows.OrderBy(w => w.Frame.X).ThenBy(w => w.Frame.Y))
+            {
+                var width = Math.Min(280, Math.Max(120, window.Frame.Width * picture / Math.Max(1, window.Frame.Height)));
+                shapes.Add((window, new Box(x, Pad, width + Inset * 2, picture + Head + Inset * 1.5)));
+                x += width + Inset * 2 + Pad;
+            }
+            var place = PickerLayout.Place(x, picture + Head + Inset * 1.5 + Pad * 2, tile, screen.Area);
+            // too narrow for both: sit above the search box instead
+            if (PickerLayout.Dodge(searchBox, place, switcher) == null && searchBox.Y - 6 - place.Height >= screen.Area.Y) place = place.MoveTo(place.X, searchBox.Y - 6 - place.Height);
+            Background = theme.Background();
+            PlaceAt(place, screen);
+            foreach (var (window, box) in shapes)
+            {
+                var back = Ui.Round(12).At(box);
+                stage.Children.Add(back);
+                stage.Children.Add(Ui.Icon(window, 20).At(new Box(box.X + Inset, box.Y + 6, 20, 20)));
+                stage.Children.Add(Ui.Text(window.Title, 12.5, theme.Text, FontWeights.Medium).At(new Box(box.X + Inset + 26, box.Y + 7, box.Width - Inset * 2 - 26, 20)));
+                Ui.Pieces(new Item(window), new Box(box.X + Inset, box.Y + Head, box.Width - Inset * 2, picture), (w, at) => { stage.Children.Add(Ui.Round(6, theme.Card).At(at)); AddThumbnail(w, at); });
+                choices.Add((window, box, back));
+            }
+            Show();
+            PlaceAt(place, screen);
+            return place;
+        }
+
+        public void Dismiss()
+        {
+            ClearThumbnails();
+            stage.Children.Clear();
+            choices.Clear();
+            if (IsVisible) Hide();
+        }
+
+        private void Highlight(Point at)
+        {
+            foreach (var (_, box, back) in choices)
+            {
+                var on = box.Contains(at.X, at.Y);
+                back.Background = on ? Theme.Solid(Theme.Fade(theme.Accent, 0.24)) : null;
+                back.BorderBrush = on ? Theme.Solid(theme.Accent) : null;
+                back.BorderThickness = new Thickness(on ? 2 : 0);
+            }
+        }
+    }
+
+    /// <summary>Two puppies on the switcher's top edge. See PuppySpecs.md.</summary>
+    internal sealed class Puppies
+    {
+        private readonly PuppyWindow right, left;
+        private readonly DispatcherTimer mood = new DispatcherTimer();
+        private Mood resting = Mood.Happy, next;
+        private List<double> moves = new List<double>();
+        private int? previousWindows;
+        private double? lastSummon;
+        private bool isOut;
+        private static double Now => Environment.TickCount / 1000.0;
+
+        public Puppies(Window above)
+        {
+            right = new PuppyWindow(above, false);
+            left = new PuppyWindow(above, true);
+            mood.Tick += (s, e) => { mood.Stop(); Show(next); if (next != Mood.Sleeping) Schedule(Mood.Sleeping, Moods.FallAsleepDelay); };
+        }
+
+        public void Greet(Box switcher, Screen screen, int windows)
+        {
+            var now = Now;
+            resting = Moods.OnSummon(windows, previousWindows, lastSummon is double last ? now - last : (double?)null, DateTime.Now.Hour);
+            previousWindows = windows;
+            lastSummon = now;
+            moves.Clear();
+            isOut = true;
+            Show(resting);
+            Follow(switcher, screen, null);
+            if (resting == Mood.Happy) { right.Puppy.Hop(0); left.Puppy.Hop(0); }
+            Schedule(Mood.Sleeping, Moods.FallAsleepDelay);
+        }
+
+        public void Follow(Box switcher, Screen screen, Box? picker)
+        {
+            if (!isOut) return;
+            var home = PuppyLayout.Fit(switcher, screen.Full.Y, 24);
+            var layout = picker is Box box ? home.Avoiding(box, switcher, screen.Full.Y) : home;
+            right.Sit(layout.Right, layout.Scale, screen);
+            if (layout.Left is Box seat) left.Sit(seat, layout.Scale, screen); else left.Leave();
+        }
+
+        public void SelectionMoved(int direction)
+        {
+            if (!isOut) return;
+            moves.Add(Now);
+            moves = Moods.RecentMoves(moves, Now);
+            var feeling = Moods.OnMove(moves);
+            Show(feeling);
+            if (feeling == Mood.Playful) { right.Puppy.Hop(direction); left.Puppy.Hop(direction); }
+            Schedule(resting, Moods.PlayDuration);
+        }
+
+        public void Dismiss()
+        {
+            isOut = false;
+            mood.Stop();
+            right.Leave();
+            left.Leave();
+        }
+
+        private void Show(Mood feeling) { right.Puppy.Show(feeling); left.Puppy.Show(feeling); }
+        private void Schedule(Mood feeling, double seconds) { next = feeling; mood.Stop(); mood.Interval = TimeSpan.FromSeconds(seconds); mood.Start(); }
+    }
+
+    internal sealed class PuppyWindow : Overlay
+    {
+        public readonly PuppyView Puppy;
+        private readonly DispatcherTimer jump = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+        private Box from, seat;
+        private DateTime started;
+
+        public PuppyWindow(Window above, bool mirrored) : base(true, true, above)
+        {
+            Background = Brushes.Transparent;
+            Puppy = new PuppyView(mirrored);
+            Content = new Viewbox { Child = Puppy, Stretch = Stretch.Uniform };
+            jump.Tick += (s, e) =>
+            {
+                var share = Math.Min(1, (DateTime.UtcNow - started).TotalSeconds / 0.28);
+                var eased = share * share * (3 - 2 * share);
+                PlaceAt(seat.MoveTo(from.X + (seat.X - from.X) * eased, from.Y + (seat.Y - from.Y) * eased), Screen);
+                if (share >= 1) jump.Stop();
+            };
+        }
+
+        public void Sit(Box next, double scale, Screen screen)
+        {
+            if (IsVisible && next.Equals(seat)) return;
+            jump.Stop();
+            var jumps = IsVisible && SystemParameters.ClientAreaAnimation && next.Width == seat.Width && next.Y == seat.Y;
+            seat = next;
+            if (!jumps) { PlaceAt(next, screen); Show(); PlaceAt(next, screen); return; }
+            from = Place;
+            started = DateTime.UtcNow;
+            Puppy.Hop(next.X > from.X ? 1 : -1);
+            jump.Start();
+        }
+
+        public void Leave()
+        {
+            jump.Stop();
+            if (!IsVisible) return;
+            Hide();
+            Puppy.Reset();
+        }
+    }
+}

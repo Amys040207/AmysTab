@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Interop;
+using AmysTab.Core;
+
+namespace AmysTab
+{
+    /// <summary>The screen the switcher shows on. All layout is in units of its scale; windows are placed in pixels.</summary>
+    internal sealed class Screen
+    {
+        public readonly double Scale;
+        public readonly Box Area, Full, WorkPixels;
+        public readonly Native.Rect Pixels;
+
+        private Screen(IntPtr monitor)
+        {
+            var info = new Native.MonitorInfo { Size = 40 };
+            Native.GetMonitorInfo(monitor, ref info);
+            Scale = Native.GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 ? dpi / 96.0 : 1;
+            Pixels = info.Monitor;
+            WorkPixels = info.Work.Box;
+            Full = info.Monitor.Box.Scale(1 / Scale);
+            Area = info.Work.Box.Scale(1 / Scale);
+        }
+
+        public static Screen UnderMouse() { Native.GetCursorPos(out var point); return new Screen(Native.MonitorFromPoint(point, 2)); }
+        public Point Mouse { get { Native.GetCursorPos(out var point); return new Point(point.X / Scale, point.Y / Scale); } }
+    }
+
+    /// <summary>A borderless window above everything, which never takes the keyboard from the app in front.</summary>
+    internal class Overlay : Window
+    {
+        private readonly List<IntPtr> thumbnails = new List<IntPtr>();
+        public IntPtr Handle { get; }
+        public Box Place { get; private set; }
+        protected Screen Screen = null!;
+
+        protected Overlay(bool isTransparent, bool ignoresMouse, Window? above = null)
+        {
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            ShowInTaskbar = false;
+            ShowActivated = false;
+            Topmost = true;
+            AllowsTransparency = isTransparent;
+            Title = "AmysTab";
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = Top = -20000;
+            Width = Height = 100;
+            Handle = new WindowInteropHelper(this).EnsureHandle();
+            if (above != null) new WindowInteropHelper(this).Owner = new WindowInteropHelper(above).Handle;
+            Native.SetExStyle(Handle, Native.GetExStyle(Handle) | Native.ExToolWindow | Native.ExNoActivate | (ignoresMouse ? Native.ExTransparent : 0));
+            if (isTransparent) return;
+            var round = 2;
+            Native.DwmSetWindowAttribute(Handle, 33, ref round, 4);
+        }
+
+        public void PlaceAt(Box box, Screen screen)
+        {
+            // crossing to a screen with another scale makes Windows resize the window: get that over with first
+            if (Screen == null || Screen.Scale != screen.Scale)
+                Native.SetWindowPos(Handle, IntPtr.Zero, screen.Pixels.Left + 10, screen.Pixels.Top + 10, 0, 0, Native.NoSize | Native.NoActivate | Native.NoZOrder);
+            Screen = screen;
+            Place = box;
+            var pixels = box.Scale(screen.Scale);
+            Native.SetWindowPos(Handle, IntPtr.Zero, (int)Math.Round(pixels.X), (int)Math.Round(pixels.Y), (int)Math.Round(pixels.Width), (int)Math.Round(pixels.Height), Native.NoActivate | Native.NoZOrder);
+        }
+
+        /// <summary>Windows itself paints the live picture of `window` over this one. False when it can't.</summary>
+        protected bool AddThumbnail(AppWindow window, Box inWindow)
+        {
+            if (Native.DwmRegisterThumbnail(Handle, window.Handle, out var thumbnail) != 0) return false;
+            var place = inWindow.Scale(Screen.Scale);
+            var properties = new Native.ThumbnailProperties { Flags = 1 | 4 | 8, Opacity = 255, Visible = true, Destination = Pixels(place) };
+            if (!window.IsMinimized && Native.GetWindowRect(window.Handle, out var whole))
+            {
+                // leaves out the invisible borders Windows keeps around windows for resizing
+                properties.Flags |= 2;
+                properties.Source = Pixels(window.Frame.MoveTo(window.Frame.X - whole.Left, window.Frame.Y - whole.Top));
+            }
+            if (Native.DwmUpdateThumbnailProperties(thumbnail, ref properties) != 0) { Native.DwmUnregisterThumbnail(thumbnail); return false; }
+            thumbnails.Add(thumbnail);
+            return true;
+        }
+
+        private static Native.Rect Pixels(Box box) => new Native.Rect { Left = (int)Math.Round(box.X), Top = (int)Math.Round(box.Y), Right = (int)Math.Round(box.Right), Bottom = (int)Math.Round(box.Bottom) };
+
+        protected void ClearThumbnails()
+        {
+            foreach (var thumbnail in thumbnails) Native.DwmUnregisterThumbnail(thumbnail);
+            thumbnails.Clear();
+        }
+    }
+
+    /// <summary>A big live picture of the selected window, right where that window is.</summary>
+    internal sealed class PreviewWindow : Overlay
+    {
+        public PreviewWindow() : base(false, true) { Background = System.Windows.Media.Brushes.Transparent; }
+
+        public void Show(Item item, Screen screen, IntPtr below)
+        {
+            ClearThumbnails();
+            if (item.Main.IsMinimized) { Hide(); return; }
+            PlaceAt(item.Frame.Scale(1 / screen.Scale), screen);
+            foreach (var window in item.Windows)
+                AddThumbnail(window, new Box(window.Frame.X - item.Frame.X, window.Frame.Y - item.Frame.Y, window.Frame.Width, window.Frame.Height).Scale(1 / screen.Scale));
+            Show();
+            PlaceAt(Place, screen);
+            Native.SetWindowPos(Handle, below, 0, 0, 0, 0, Native.NoMove | Native.NoSize | Native.NoActivate);
+        }
+
+        public void Dismiss() { ClearThumbnails(); if (IsVisible) Hide(); }
+    }
+}

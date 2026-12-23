@@ -1,0 +1,141 @@
+# Drives the real app with real keys and clicks, and takes a picture of each step. Fails when a window isn't where it should be.
+param([string]$Exe, [string]$Out)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
+public static class W {
+  public struct R { public int L, T, Ri, B; }
+  delegate bool E(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out R r, int n);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  static string Text(IntPtr h) { var s = new StringBuilder(300); GetWindowText(h, s, 300); return s.ToString(); }
+  public static string Front() { return Text(GetForegroundWindow()); }
+  // the biggest visible window of the process: its left, top, right, bottom
+  public static int[] Of(int pid, string title) {
+    int[] best = null; long area = 0;
+    EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p != pid || !IsWindowVisible(h) || !string.IsNullOrEmpty(title) && Text(h) != title) return true;
+      R r; if (DwmGetWindowAttribute(h, 9, out r, 16) != 0) GetWindowRect(h, out r); long a = (long)(r.Ri - r.L) * (r.B - r.T); if (a > area && r.L > -10000) { area = a; best = new[] { r.L, r.T, r.Ri, r.B }; } return true; }, IntPtr.Zero);
+    return best; }
+}
+'@
+[void][W]::SetProcessDPIAware()
+New-Item -ItemType Directory -Force $Out | Out-Null
+$failed = 0
+function Check($name, $ok, $detail) { if ($ok) { "ok    $name" } else { "WRONG $name  $detail"; $script:failed++ } }
+function Shot($name) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out/$name.png"); $g.Dispose(); $i.Dispose()
+}
+function Down($k) { [W]::keybd_event($k, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
+function Up($k) { [W]::keybd_event($k, 0, 2, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
+function Tap($k) { Down $k; Up $k }
+function Click($x, $y) { [void][W]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120; [W]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 350 }
+$alt = 0xA4; $tab = 9; $esc = 27; $enter = 13; $right = 0x27
+
+# scratch windows, each its own process
+$scratch = Join-Path $env:TEMP 'scratch.exe'
+Add-Type -OutputType WindowsApplication -OutputAssembly $scratch -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
+using System.Drawing; using System.Windows.Forms;
+static class P { static void Main(string[] a) { var f = new Form { Text = a[0], BackColor = Color.FromName(a[1]), StartPosition = FormStartPosition.Manual }; f.SetBounds(int.Parse(a[2]), 80, 420, 300); Application.Run(f); } }
+'@
+$forms = @()
+foreach ($f in @(@('Mot', 'HotPink', 40), @('Hai', 'MediumTurquoise', 160), @('Ba', 'Orange', 280))) {
+  $forms += Start-Process $scratch -PassThru -ArgumentList $f
+  Start-Sleep -Milliseconds 1200
+}
+$installed = "$env:LOCALAPPDATA\Programs\AmysTab\AmysTab.exe"
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$listed = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AmysTab'
+$link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\AmysTab.lnk"
+Start-Process $Exe; Start-Sleep -Seconds 6
+$app = @(Get-Process AmysTab)[0]
+Check 'the download installs itself' ($app.Path -eq $installed) $app.Path
+Check 'it starts with Windows' ((Get-ItemProperty $run).AmysTab -like "*$installed*--hidden") (Get-ItemProperty $run).AmysTab
+Check 'it is in the Start menu and among the installed apps' ((Test-Path $link) -and (Test-Path $listed)) ''
+Shot '01-settings'
+Check 'settings open on the first start' ([W]::Of($app.Id, $null) -ne $null) ''
+$settings = Get-Process -Id $app.Id
+[void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
+
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '02-switcher'
+$panel = [W]::Of($app.Id, 'AmysTab')
+Check 'Alt+Tab opens the switcher' ($panel -ne $null) ''
+$was = [W]::Front()
+Tap $tab; Start-Sleep -Milliseconds 500; Shot '03-next'
+Up $alt; Start-Sleep -Milliseconds 900; Shot '04-released'
+Check 'letting go changes the window' ([W]::Front() -ne $was) "still $was"
+Check 'letting go closes the switcher' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
+
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x46; Up $alt; Start-Sleep -Milliseconds 300
+Tap 0x48; Tap 0x41; Tap 0x49; Start-Sleep -Milliseconds 700; Shot '05-search'
+Tap $enter; Start-Sleep -Milliseconds 900
+Check 'search finds the window' ([W]::Front() -eq 'Hai') ([W]::Front())
+
+# group: the picks go by keyboard, the layout by mouse
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 300; Tap 0x47; Up $alt; Start-Sleep -Milliseconds 700; Shot '06-group'
+Check 'the switcher stays open while grouping' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Tap $enter; Start-Sleep -Milliseconds 300; Shot '07-picked'
+Tap $right; Tap $enter; Start-Sleep -Milliseconds 1500; Shot '08-arranged'
+$area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$placed = @($forms | ForEach-Object { , [W]::Of($_.Id, $null) } | Where-Object { [Math]::Abs(($_[3] - $_[1]) - $area.Height) -le 2 -and [Math]::Abs(($_[2] - $_[0]) - $area.Width / 2) -le 2 })
+Check 'two windows fill the halves' ($placed.Count -eq 2) (($forms | ForEach-Object { [W]::Of($_.Id, $null) -join ',' }) -join ' | ')
+Start-Sleep -Seconds 3
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '09-as-a-group'
+Tap $esc; Up $alt; Start-Sleep -Milliseconds 500
+
+# the Group button itself, by mouse; the pointer first leaves the tiles
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 500
+$p = [W]::Of($app.Id, 'AmysTab')
+$middle = ($p[0] + $p[2]) / 2
+Click ([int]($middle + [Math]::Min(250, ($p[2] - $p[0]) / 2 - 22) - 40)) ($p[1] + 45)
+Up $alt; Start-Sleep -Milliseconds 500; Shot '10-button'
+Check 'the Group button keeps the switcher open' ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+Tap $esc; Start-Sleep -Milliseconds 300; Shot '11-back'
+Tap $esc; Start-Sleep -Milliseconds 400
+Check 'Esc twice closes it' ([W]::Of($app.Id, 'AmysTab') -eq $null) ''
+
+# other looks and other keys, set the way the settings window saves them
+$file = "$env:APPDATA\AmysTab\settings.txt"
+New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+$looks = @(
+  @('12-icons', @('style=Icons', 'colors=Midnight')),
+  @('13-titles', @('style=Titles', 'colors=Pastel')),
+  @('14-dark', @('style=Thumbnails', 'colors=Puppy', 'appearance=Dark', 'puppies=0')))
+foreach ($look in $looks) {
+  Check "still running before $($look[0])" (-not $app.HasExited) ''
+  Stop-Process $app -Force; Start-Sleep -Milliseconds 500
+  Set-Content $file ($look[1] + 'key.Open=2:32')
+  $app = Start-Process $installed -PassThru -ArgumentList '--hidden'; Start-Sleep -Seconds 3
+  Down 0xA2; Tap 0x20; Start-Sleep -Milliseconds 600
+  Tap 0x47; Tap $enter; Up 0xA2; Start-Sleep -Milliseconds 400; Shot $look[0]
+  Check "$($look[0]) opens with Ctrl+Space" ([W]::Of($app.Id, 'AmysTab') -ne $null) ''
+  Tap $esc; Tap $esc; Start-Sleep -Milliseconds 300
+}
+
+$app.Refresh()
+Check 'the app is still running' (-not $app.HasExited) ''
+$old = $app.Id
+Start-Process $Exe; Start-Sleep -Seconds 5
+$app = @(Get-Process AmysTab)
+Check 'opening a download again replaces the running app' ($app.Count -eq 1 -and $app[0].Id -ne $old -and $app[0].Path -eq $installed) "$($app.Id)"
+Check 'and keeps the settings' ((Get-Content $file -Raw) -like '*key.Open=2:32*') ''
+$log = "$env:LOCALAPPDATA\AmysTab\log.txt"
+Check 'nothing was logged' (-not (Test-Path $log)) $(if (Test-Path $log) { Get-Content $log -Raw })
+$defender = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+if (Test-Path $defender) { & $defender -Scan -ScanType 3 -File $installed -DisableRemediation | Select-Object -Last 3 }
+Start-Process $installed -ArgumentList '--uninstall', '--quiet'; Start-Sleep -Seconds 6
+Check 'uninstalling leaves nothing' (-not (Get-Process AmysTab -ErrorAction SilentlyContinue) -and -not (Test-Path (Split-Path $installed)) -and -not (Test-Path $link) -and -not (Test-Path $listed) -and -not (Test-Path $file) -and -not (Get-ItemProperty $run).AmysTab) ''
+Down $alt; Tap $tab; Start-Sleep -Milliseconds 900; Shot '15-windows-own-alt-tab'; Tap $esc; Up $alt
+$forms | Stop-Process -Force -ErrorAction SilentlyContinue
+exit $failed

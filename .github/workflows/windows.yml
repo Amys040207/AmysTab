@@ -1,0 +1,28 @@
+name: Windows
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test windows/Tests
+      - run: dotnet build windows/AmysTab -c Release -o out
+      - name: Try it on screen
+        shell: powershell
+        run: windows/Tests/screen.ps1 -Exe out/AmysTab.exe -Out shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            shots
+            out/AmysTab.exe
