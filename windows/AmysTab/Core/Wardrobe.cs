@@ -6,6 +6,9 @@ using System.Linq;
 
 namespace AmysTab.Core
 {
+    /// <summary>In the order the switch in Settings shows them, and their names are kept.</summary>
+    public enum Pet { Dog, Cat, Seal }
+
     public enum Slot { Hat, Glasses, Neck, Outfit, Back, Toy, Fur }
 
     /// <summary>What the puppies can wear, and when: the file the Mac app reads too. See WardrobeSpecs.md.</summary>
@@ -57,7 +60,17 @@ namespace AmysTab.Core
         });
         public static Wardrobe Shared => shared.Value;
         /// <summary>The animal the app shows everywhere.</summary>
-        public bool IsCat;
+        public Pet Pet;
+        public bool IsCat => Pet == Pet.Cat;
+        public string PetName => Pet.ToString().ToLowerInvariant();
+        /// <summary>How many days the app has been around, which the closet counts: the seal grows up along the way.</summary>
+        public int Days;
+        private readonly List<(int day, string[] coat)> seals = new List<(int, string[])>();
+        /// <summary>How far the seal has grown, and its fur, muzzle and marks by then.</summary>
+        public int SealStage => Math.Max(0, seals.FindLastIndex(s => s.day <= Days));
+        public string[] SealCoat => seals[SealStage].coat;
+        /// <summary>Changes whenever the bare animal has to be drawn anew.</summary>
+        public string Look => Pet == Pet.Seal ? "seal " + SealStage : PetName;
         private readonly List<Piece> sets = new List<Piece>();
         private string[] groups = new string[0];
         public readonly List<Item> Items = new List<Item>();
@@ -78,6 +91,7 @@ namespace AmysTab.Core
                     case "set": sets.Add(new Piece { Id = words[1], Group = words[2], Items = words[3].Split(','), Name = name }); break;
                     case "groups": groups = words.Skip(1).ToArray(); break;
                     case "level": levels.Add((int.Parse(words[1]), name)); break;
+                    case "seal": seals.Add((int.Parse(words[1]), words.Skip(2).ToArray())); break;
                     case "text": texts[words[1]] = name; break;
                     case "holiday": Holidays.Add(new Holiday { Id = words[1], From = words[2], To = words[3], Items = words[4].Split(',') }); break;
                     case "coat": Items.Last().Coat = words.Skip(1).ToArray(); break;
@@ -120,7 +134,7 @@ namespace AmysTab.Core
         public string Level(int day) => Naming(levels.Last(l => l.day <= day).name);
         private string Naming(string text)
         {
-            var pet = texts[IsCat ? "cat" : "dog"];
+            var pet = texts[PetName];
             return text.Replace("{pet}", pet).Replace("{Pet}", char.ToUpper(pet[0]) + pet.Substring(1));
         }
 
@@ -137,13 +151,14 @@ namespace AmysTab.Core
     /// <summary>What each puppy wears today, and how many days it has been around. Index 0 is the right puppy, 1 the left one.</summary>
     public sealed class Closet
     {
-        public int Days;
+        public int Days { get => days; set => days = wardrobe.Days = value; }
+        private int days;
         public string LastDay = "";
         public bool Holidays = true, Tidies = true, Nights = true, Cares = true;
         public Func<DateTime> Clock = () => DateTime.Now;
         public readonly string[] Chosen = { "", "" }, Skipped = { "", "" }, Turned = { "", "" }, NightSkipped = { "", "" };
-        /// <summary>The two dogs, then the two cats.</summary>
-        public readonly string[] Names = { "", "", "", "" };
+        /// <summary>The two dogs, then the two cats, then the two seals.</summary>
+        public readonly string[] Names = { "", "", "", "", "", "" };
         public const int LongestName = 20;
         private readonly Wardrobe wardrobe;
 
@@ -161,7 +176,7 @@ namespace AmysTab.Core
             return Days == 1 || wardrobe.IsCat ? new List<Wardrobe.Item>() : wardrobe.Items.Where(i => i.Day == Days).ToList();
         }
 
-        /// <summary>The cat has everything from the start. Only the puppy grows into its special items.</summary>
+        /// <summary>The cat has everything from the start. The puppy and the seal grow into their special items.</summary>
         public bool IsUnlocked(int day) => wardrobe.IsCat || day <= Math.Max(1, Days);
 
         public Wardrobe.Holiday? Holiday(int puppy, string today) =>
@@ -195,7 +210,7 @@ namespace AmysTab.Core
 
         public string Name(int puppy) => Names[Animal(puppy)];
         public void Rename(int puppy, string name) => Names[Animal(puppy)] = name.Trim();
-        private int Animal(int puppy) => puppy + (wardrobe.IsCat ? 2 : 0);
+        private int Animal(int puppy) => puppy + (int)wardrobe.Pet * 2;
 
         public void TakeAllOff(int puppy, string today) => Keep(puppy, new string[0], today);
 

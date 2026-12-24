@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The menu bar and app icons of the animal the user picked. The puppy's are files, the cat and the dressed ones in the menu bar are drawn.
+/// The menu bar and app icons of the animal the user picked. The puppy's are files, the cat, the seal and the dressed ones in the menu bar are drawn.
 enum PetIcons {
     private static let ink = ColorPalette.rgb(0x3B2963)
     private static let fur = ColorPalette.rgb(0xBDB4AF)
@@ -10,8 +10,8 @@ enum PetIcons {
 
     static func menubar(_ icon: MenubarIconPreference, side: CGFloat) -> NSImage {
         if icon == .leftPet || icon == .rightPet { return dressed(onLeft: icon == .leftPet, side) }
-        let isDrawn = Pet.isCat && [.outlined, .filled, .colored].contains(icon)
-        let image = isDrawn ? cat(icon, side) : NSImage.initCopy("menubar-\(icon.indexAsString)")
+        let isDrawn = Pet.current != .dog && [.outlined, .filled, .colored].contains(icon)
+        let image = isDrawn ? drawn(icon, side) : NSImage.initCopy("menubar-\(icon.indexAsString)")
         image.isTemplate = icon.isTemplate
         image.size = NSSize(width: side, height: side)
         return image
@@ -19,7 +19,7 @@ enum PetIcons {
 
     /// Something was put on or taken off, or a holiday came or went.
     static func outfitChanged() {
-        let outfit = "\(Pet.isCat)" + [true, false].map { PuppyCloset.outfit(onLeft: $0).joined(separator: ",") }.joined(separator: "|")
+        let outfit = Pet.look + [true, false].map { PuppyCloset.outfit(onLeft: $0).joined(separator: ",") }.joined(separator: "|")
         guard drawnOutfit != outfit else { return }
         drawnOutfit = outfit
         if [.leftPet, .rightPet].contains(Preferences.menubarIcon) { Menubar.menubarIconCallback(nil) }
@@ -48,45 +48,47 @@ enum PetIcons {
     }
 
     static var app: CGImage {
-        let url = Bundle.main.url(forResource: Pet.isCat ? "app-cat" : "app", withExtension: "png")!
+        let url = Bundle.main.url(forResource: Pet.current == .dog ? "app" : "app-" + Pet.current.rawValue, withExtension: "png")!
         let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
         return CGImageSourceCreateImageAtIndex(source, 0, nil)!
     }
 
     /// The icon of the running app. The one in Finder belongs to the signed files, and stays a puppy.
     static func applyToRunningApp() {
-        NSApp.applicationIconImage = Pet.isCat ? NSImage(cgImage: app, size: .zero) : nil
+        NSApp.applicationIconImage = Pet.current == .dog ? nil : NSImage(cgImage: app, size: .zero)
     }
 
     /// Drawn on a 64pt square, y up.
-    private static func cat(_ icon: MenubarIconPreference, _ side: CGFloat) -> NSImage {
+    private static func drawn(_ icon: MenubarIconPreference, _ side: CGFloat) -> NSImage {
         NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             context.scaleBy(x: rect.width / 64, y: rect.height / 64)
             // holes are cut out of the icon alone, not out of what is behind it
             context.beginTransparencyLayer(auxiliaryInfo: nil)
-            CatIconPainter(context: context, icon: icon).draw()
+            PetIconPainter(context: context, icon: icon, isSeal: Pet.current == .seal).draw()
             context.endTransparencyLayer()
             return true
         }
     }
 
-    private struct CatIconPainter {
+    private struct PetIconPainter {
         let context: CGContext
         let icon: MenubarIconPreference
+        let isSeal: Bool
+        private var fur: NSColor { isSeal ? .white : PetIcons.fur }
         private var isFilled: Bool { icon == .filled }
         private var isColored: Bool { icon == .colored }
         private var line: NSColor { isColored ? PetIcons.ink : .black }
 
         func draw() {
-            shape(silhouette, isColored ? PetIcons.fur : isFilled ? .black : nil)
+            shape(isSeal ? dome : silhouette, isColored ? fur : isFilled ? .black : nil)
             if isColored { ovals([(17, 33, 3.6, 2.4), (47, 33, 3.6, 2.4)], ColorPalette.rgb(0xFF9EB0)) }
-            drawFace()
+            if isSeal { drawSealFace() } else { drawFace() }
             let box = CGPath(roundedRect: CGRect(x: 4, y: 3, width: 56, height: 20), cornerWidth: 5, cornerHeight: 5, transform: nil)
             shape(box, isColored ? PetIcons.bar : isFilled ? .black : nil, cutsOut: true)
             ovals([(26.5, 11, 1.9, 1.9), (32, 11, 1.9, 1.9), (37.5, 11, 1.9, 1.9)], isColored ? .white : isFilled ? nil : .black)
             for x in [CGFloat(19), 45] {
-                shape(CGPath(ellipseIn: CGRect(x: x - 5.5, y: 17, width: 11, height: 11), transform: nil), isColored ? PetIcons.fur : isFilled ? .black : nil, cutsOut: true)
+                shape(CGPath(ellipseIn: CGRect(x: x - 5.5, y: 17, width: 11, height: 11), transform: nil), isColored ? fur : isFilled ? .black : nil, cutsOut: true)
             }
         }
 
@@ -102,6 +104,30 @@ enum PetIcons {
             path.addCurve(to: CGPoint(x: 52, y: 20), control1: CGPoint(x: 56, y: 35), control2: CGPoint(x: 56, y: 27))
             path.closeSubpath()
             return path
+        }
+
+        private var dome: CGPath {
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: 9, y: 20))
+            path.addCurve(to: CGPoint(x: 32, y: 59), control1: CGPoint(x: 6, y: 42), control2: CGPoint(x: 15, y: 59))
+            path.addCurve(to: CGPoint(x: 55, y: 20), control1: CGPoint(x: 49, y: 59), control2: CGPoint(x: 58, y: 42))
+            path.closeSubpath()
+            return path
+        }
+
+        private func drawSealFace() {
+            let mark: NSColor? = isFilled ? nil : line
+            if isColored { ovals([(32, 33, 10, 6.5)], ColorPalette.rgb(0xD5D8E4)) }
+            ovals([(21, 41, 3.2, 3.9), (43, 41, 3.2, 3.9)], mark)
+            ovals([(32, 37.5, 4, 2.7)], mark)
+            let mouth = CGMutablePath()
+            for side in [CGFloat(-1), 1] {
+                mouth.move(to: CGPoint(x: 32, y: 34))
+                mouth.addQuadCurve(to: CGPoint(x: 32 + side * 5, y: 31), control: CGPoint(x: 32 + side, y: 30))
+                mouth.move(to: CGPoint(x: 32 + side * 14, y: 33.5))
+                mouth.addLine(to: CGPoint(x: 32 + side * 18, y: 34))
+            }
+            stroke(mouth, mark, 2)
         }
 
         private func drawFace() {

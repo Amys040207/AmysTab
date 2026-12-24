@@ -7,7 +7,7 @@ class SearchPill: NSView {
     private static let iconSide = CGFloat(34)
     private let field: NSSearchField
     private let icon = LightImageLayer()
-    private var iconIsCat = false
+    private var iconPet = Pet.dog
     private let groupBar = GroupBar()
     private let instruction = NSTextField(labelWithString: "")
     private var home = CGRect.zero
@@ -53,8 +53,8 @@ class SearchPill: NSView {
         layer!.shadowRadius = isEditing ? 12 : 8
         layer!.shadowOffset = CGSize(width: 0, height: -2)
         let side = Self.iconSide
-        if icon.contents == nil || iconIsCat != Pet.isCat {
-            iconIsCat = Pet.isCat
+        if icon.contents == nil || iconPet != Pet.current {
+            iconPet = Pet.current
             icon.contents = PuppySearchIcon.image(side * 3).cgImage(forProposedRect: nil, context: nil, hints: nil)
         }
         icon.frame = CGRect(x: 10, y: (Self.height - side) / 2, width: side, height: side)

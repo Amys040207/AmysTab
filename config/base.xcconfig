@@ -25,8 +25,8 @@ DEAD_CODE_STRIPPING = YES
 OTHER_LDFLAGS = $(inherited) -weak_framework ScreenCaptureKit // SDK 26 header bug: a stray `;` between API_AVAILABLE and `@interface SCScreenshotConfiguration` detaches the annotation, so the class ref links strongly and dyld aborts at launch on any macOS below 26
 DOMAIN = alt-tab.app
 API_DOMAIN = alt-tab.app/api
-CURRENT_PROJECT_VERSION = 11.16.0
-MARKETING_VERSION = 11.16.0
+CURRENT_PROJECT_VERSION = 11.17.0
+MARKETING_VERSION = 11.17.0
 
 // Buttons, switches and selections in puppy purple, unless the user picked their own accent in macOS
 ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor

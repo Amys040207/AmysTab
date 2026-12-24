@@ -33,7 +33,7 @@ namespace AmysTab
         private readonly TextBlock windowsTitle = Ui.Text("", 14, Brushes.Gray, FontWeights.Bold);
         private IntPtr? putAway;
         private readonly Image searchIcon;
-        private bool iconIsCat = Wardrobe.Shared.IsCat;
+        private Pet iconPet = Wardrobe.Shared.Pet;
         private readonly Picker picker;
         private readonly Preview preview = new Preview();
         private readonly Puppies puppies;
@@ -191,7 +191,7 @@ namespace AmysTab
             query.Foreground = theme.Text;
             query.CaretBrush = theme.Text;
             hint.Foreground = theme.SecondaryText;
-            if (iconIsCat != settings.IsCat) { iconIsCat = settings.IsCat; searchIcon.Source = Theme.Image(Theme.OfPet("search.png")); }
+            if (iconPet != settings.Pet) { iconPet = settings.Pet; searchIcon.Source = Theme.Image(Theme.OfPet("search.png")); }
             search.Background = theme.Field;
             files.Reset(theme);
             pins.Forget(id => Native.GetWindowThreadProcessId(new IntPtr(id), out _) == 0);

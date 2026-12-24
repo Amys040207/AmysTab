@@ -1,8 +1,11 @@
 import Cocoa
 
 /// Which animal the app shows everywhere. See `WardrobeSpecs.md`.
-enum Pet {
-    static var isCat: Bool { UserDefaults.standard.string(forKey: "pet") == "cat" }
+enum Pet: String, CaseIterable {
+    case dog, cat, seal
+
+    static var current: Pet { UserDefaults.standard.string(forKey: "pet").flatMap { Pet(rawValue: $0) } ?? .dog }
+    static var isCat: Bool { current == .cat }
 }
 
 /// What the puppies can wear, and when. See `WardrobeSpecs.md`.
@@ -13,10 +16,12 @@ struct Wardrobe {
         case fill(CGPath, CGColor)
         case line(CGPath, CGColor, CGFloat)
 
-        var top: CGFloat {
+        var top: CGFloat { box.maxY }
+
+        var box: CGRect {
             switch self {
-            case .fill(let path, _): return path.boundingBoxOfPath.maxY
-            case .line(let path, _, let width): return path.boundingBoxOfPath.maxY + width / 2
+            case .fill(let path, _): return path.boundingBoxOfPath
+            case .line(let path, _, let width): return path.boundingBoxOfPath.insetBy(dx: -width / 2, dy: -width / 2)
             }
         }
     }
@@ -61,6 +66,7 @@ struct Wardrobe {
     private var sets = [(id: String, group: String, items: [String], names: [String])]()
     private var groups = [String]()
     private var levels = [(day: Int, names: [String])]()
+    private var seals = [(day: Int, coat: [CGColor])]()
     private var texts = [String: [String]]()
 
     init(_ text: String) {
@@ -76,6 +82,7 @@ struct Wardrobe {
             case "set": sets.append((words[1], words[2], words[3].components(separatedBy: ","), names))
             case "groups": groups = Array(words.dropFirst())
             case "level": levels.append((Int(words[1])!, names))
+            case "seal": seals.append((Int(words[1])!, words.dropFirst(2).map { Self.color($0) }))
             case "text": texts[words[1]] = names
             case "holiday": holidays.append(Holiday(id: words[1], from: words[2], to: words[3], items: words[4].components(separatedBy: ",")))
             case "coat": items[items.count - 1].coat = words.dropFirst().map { Self.color($0) }
@@ -90,8 +97,13 @@ struct Wardrobe {
 
     func level(_ day: Int) -> String { levels.last { $0.day <= day }.map { naming(Self.localized($0.names)) } ?? "" }
 
+    /// How far the seal has grown, and its fur, muzzle and marks by then.
+    func sealStage(_ day: Int) -> Int { max(0, (seals.lastIndex { $0.day <= day } ?? 0)) }
+
+    func sealCoat(_ day: Int) -> [CGColor] { seals[sealStage(day)].coat }
+
     private func naming(_ text: String) -> String {
-        guard text.contains("{"), let names = texts[Pet.isCat ? "cat" : "dog"] else { return text }
+        guard text.contains("{"), let names = texts[Pet.current.rawValue] else { return text }
         let pet = Self.localized(names)
         return text.replacingOccurrences(of: "{pet}", with: pet).replacingOccurrences(of: "{Pet}", with: pet.prefix(1).uppercased() + pet.dropFirst())
     }

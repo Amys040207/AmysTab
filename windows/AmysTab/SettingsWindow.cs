@@ -379,13 +379,16 @@ namespace AmysTab
         private void ShowPet() => Icon = logo.Source = Theme.Image(Theme.OfPet("logo.png"));
         private void DressPuppy() => puppy.Wear(settings.Closet.Outfit(0, Closet.Today), settings.Closet.TurnedSlots(0));
 
+        /// <summary>The seal came to Windows' emoji later than the dog and the cat.</summary>
+        private static bool HasSealEmoji => new Typeface("Segoe UI Emoji").TryGetGlyphTypeface(out var glyphs) && glyphs.CharacterToGlyphMap.ContainsKey(0x1F9AD);
+
         private void PuppiesPage()
         {
             var texts = Wardrobe.Shared;
             var closet = settings.Closet;
             var outfit = closet.Outfit(side, Closet.Today);
             Heading(texts.Text("page"), texts.Text("about"));
-            var pets = Choice(new[] { "🐶  " + texts.Text("dogs"), "🐱  " + texts.Text("cats") }, settings.IsCat ? 1 : 0, i => { settings.IsCat = i == 1; ShowPet(); DressPuppy(); });
+            var pets = Choice(new[] { "🐶  " + texts.Text("dogs"), "🐱  " + texts.Text("cats"), (HasSealEmoji ? "🦭  " : "") + texts.Text("seals") }, (int)settings.Pet, i => { settings.Pet = (Pet)i; ShowPet(); DressPuppy(); });
             pets.HorizontalAlignment = HorizontalAlignment.Left;
             pets.Margin = new Thickness(0, 0, 0, 12);
             page.Children.Add(pets);

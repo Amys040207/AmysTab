@@ -118,7 +118,7 @@ Press 815 475 'puppies=0'; Press 815 475 'puppies=1'
 Press 815 544 'preview=0'; Press 815 544 'preview=1'
 Press 815 593 'groups=0'; Press 815 593 'groups=1'
 At 100 332; Start-Sleep -Milliseconds 400; Shot '01f-puppies'
-Press 330 119 'pet=cat'; Start-Sleep -Milliseconds 500; Shot '01g-cats'; Press 262 119 'pet=dog'; Press 330 119 'pet=cat'
+Press 330 119 'pet=cat'; Start-Sleep -Milliseconds 500; Shot '01g-cats'; Press 262 119 'pet=dog'; Press 445 119 'pet=seal'; Start-Sleep -Milliseconds 500; Shot '01h-seals'; Press 330 119 'pet=cat'
 $settings = Get-Process -Id $app.Id
 [void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
 
@@ -320,7 +320,7 @@ foreach ($look in $looks) {
 
 # a new day opens an item: the puppy says so, and one click puts it on
 Stop-Process $app -Force; Start-Sleep -Milliseconds 500
-Set-Content $file @('style=Titles', 'key.Open=2:32', 'days=1', 'lastDay=2020-01-01', 'holidays=0', 'outfit0=pearls')
+Set-Content $file @('style=Titles', 'key.Open=2:32', 'days=1', 'lastDay=2020-01-01', 'holidays=0', 'nights=0', 'outfit0=pearls')
 $app = Start-Process $installed -PassThru -ArgumentList '--hidden'; Start-Sleep -Seconds 3
 Down 0xA2; Tap 0x20; Start-Sleep -Milliseconds 350; Shot '14c-before-news'; Start-Sleep -Milliseconds 1100; Shot '14d-news'
 $p = [W]::Of($app.Id, 'AmysTab'); $image = [System.Drawing.Bitmap]::FromFile((Resolve-Path "$Out/14d-news.png")); $at = $null

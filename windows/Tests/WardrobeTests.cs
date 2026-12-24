@@ -21,7 +21,7 @@ public class WardrobeTests
     {
         var own = new Wardrobe("text dog | cún | puppy\ntext cat | mèo | kitty\nlevel 0 | {Pet} nhí | Little {pet}\ntext a | Bé {pet} {0} | x");
         Assert.Equal(("Cún nhí", "Bé cún 1"), (own.Level(1), own.Text("a", 1)));
-        own.IsCat = true;
+        own.Pet = Pet.Cat;
         Assert.Equal(("Mèo nhí", "Bé mèo 1"), (own.Level(1), own.Text("a", 1)));
     }
 
@@ -85,14 +85,36 @@ public class WardrobeTests
     {
         using (var reader = new System.IO.StreamReader(typeof(Wardrobe).Assembly.GetManifestResourceStream("wardrobe.txt")!))
         {
-            var own = new Wardrobe(reader.ReadToEnd()) { IsCat = true };
+            var own = new Wardrobe(reader.ReadToEnd()) { Pet = Pet.Cat };
             var cats = new Closet(own) { Clock = () => new System.DateTime(2026, 6, 1, 12, 0, 0) };
             Assert.All(own.Items, i => Assert.True(cats.IsUnlocked(i.Day)));
             cats.Toggle(0, new[] { "crown" }, Plain);
             cats.Toggle(0, new[] { "bone" }, Plain);
             Assert.Equal(new[] { "crown", "bone" }, cats.Outfit(0, Plain));
-            own.IsCat = false;
+            own.Pet = Pet.Dog;
             Assert.Equal(new[] { "bone" }, cats.Outfit(0, Plain));
+        }
+    }
+
+    [Fact]
+    public void TheSealTurnsGrayAndOpensItemsLikeThePuppy()
+    {
+        using (var reader = new System.IO.StreamReader(typeof(Wardrobe).Assembly.GetManifestResourceStream("wardrobe.txt")!))
+        {
+            var own = new Wardrobe(reader.ReadToEnd()) { Pet = Pet.Seal };
+            var seals = new Closet(own);
+            Assert.Equal(("seal 0", "FFFFFF"), (own.Look, own.SealCoat[0]));
+            Assert.False(seals.IsUnlocked(own.Find("crown")!.Day));
+            seals.Days = 14;
+            Assert.Equal(0, own.SealStage);
+            seals.Days = 15;
+            Assert.Equal(1, own.SealStage);
+            seals.Days = 300;
+            Assert.Equal(("seal 2", 3), (own.Look, own.SealCoat.Length));
+            Assert.True(seals.IsUnlocked(own.Find("crown")!.Day));
+            Assert.Equal("Hải cẩu huyền thoại", own.Level(300));
+            own.Pet = Pet.Dog;
+            Assert.Equal("dog", own.Look);
         }
     }
 
@@ -127,15 +149,18 @@ public class WardrobeTests
     }
 
     [Fact]
-    public void EveryDogAndCatHasItsOwnName()
+    public void EveryAnimalHasItsOwnName()
     {
         closet.Rename(0, " Bông ");
         closet.Rename(1, "Mochi");
-        wardrobe.IsCat = true;
+        wardrobe.Pet = Pet.Cat;
         Assert.Equal("", closet.Name(0));
         closet.Rename(0, "Miu");
-        wardrobe.IsCat = false;
-        Assert.Equal(new[] { "Bông", "Mochi", "Miu", "" }, closet.Names);
+        wardrobe.Pet = Pet.Seal;
+        Assert.Equal("", closet.Name(0));
+        closet.Rename(1, "Su");
+        wardrobe.Pet = Pet.Dog;
+        Assert.Equal(new[] { "Bông", "Mochi", "Miu", "", "", "Su" }, closet.Names);
     }
 
     [Fact]

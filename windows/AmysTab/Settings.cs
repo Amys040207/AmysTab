@@ -24,7 +24,7 @@ namespace AmysTab
         public AfterRelease AfterRelease = AfterRelease.Focus;
         public bool Puppies = true, Preview = true, Groups = true, ChecksUpdates = true, SearchFilesFirst, SearchDeep;
         public string HiddenApps = "";
-        public bool IsCat { get => Wardrobe.Shared.IsCat; set => Wardrobe.Shared.IsCat = value; }
+        public Pet Pet { get => Wardrobe.Shared.Pet; set => Wardrobe.Shared.Pet = value; }
         /// <summary>Whom the icon by the clock is dressed like: 0 the right one, 1 the left one, anything else nobody.</summary>
         public int TrayPet = 1;
         public readonly Closet Closet = new Closet(Wardrobe.Shared);
@@ -58,16 +58,16 @@ namespace AmysTab
             settings.SearchDeep = Flag("searchDeep", false);
             string Word(string name) => values.TryGetValue(name, out var text) ? text : "";
             var closet = settings.Closet;
-            settings.IsCat = Word("pet") == "cat";
+            settings.Pet = Enum.TryParse<Pet>(Word("pet"), true, out var pet) && Enum.IsDefined(typeof(Pet), pet) ? pet : Pet.Dog;
             closet.Holidays = Flag("holidays", true);
             closet.Tidies = Flag("tidies", true);
             closet.Nights = Flag("nights", true);
             closet.Cares = Flag("cares", true);
             if (int.TryParse(Word("trayPet"), out var trayPet)) settings.TrayPet = trayPet;
             closet.LastDay = Word("lastDay");
-            int.TryParse(Word("days"), out closet.Days);
+            closet.Days = int.TryParse(Word("days"), out var days) ? days : 0;
             for (var i = 0; i < 2; i++) { closet.Chosen[i] = Word("outfit" + i); closet.Skipped[i] = Word("holidaySkipped" + i); closet.Turned[i] = Word("turned" + i); closet.NightSkipped[i] = Word("nightSkipped" + i); }
-            for (var i = 0; i < 4; i++) closet.Names[i] = Word("name" + i);
+            for (var i = 0; i < closet.Names.Length; i++) closet.Names[i] = Word("name" + i);
             if (values.TryGetValue("hiddenApps", out var hidden)) settings.HiddenApps = hidden;
             foreach (KeyAction action in Enum.GetValues(typeof(KeyAction)))
                 if (values.TryGetValue("key." + action, out var text) && Hotkey.Load(text) is Hotkey hotkey) settings.Shortcuts[action] = hotkey;
@@ -82,7 +82,7 @@ namespace AmysTab
             {
                 "style=" + Style, "size=" + Size, "appearance=" + Appearance, "colors=" + Colors, "afterRelease=" + AfterRelease,
                 "puppies=" + Flag(Puppies), "preview=" + Flag(Preview), "groups=" + Flag(Groups), "checksUpdates=" + Flag(ChecksUpdates), "searchFilesFirst=" + Flag(SearchFilesFirst), "searchDeep=" + Flag(SearchDeep), "hiddenApps=" + string.Join(", ", HiddenAppList), "keys=2",
-                "holidays=" + Flag(Closet.Holidays), "tidies=" + Flag(Closet.Tidies), "nights=" + Flag(Closet.Nights), "cares=" + Flag(Closet.Cares), "nightSkipped0=" + Closet.NightSkipped[0], "nightSkipped1=" + Closet.NightSkipped[1], "pet=" + (IsCat ? "cat" : "dog"), "trayPet=" + TrayPet, "days=" + Closet.Days, "lastDay=" + Closet.LastDay,
+                "holidays=" + Flag(Closet.Holidays), "tidies=" + Flag(Closet.Tidies), "nights=" + Flag(Closet.Nights), "cares=" + Flag(Closet.Cares), "nightSkipped0=" + Closet.NightSkipped[0], "nightSkipped1=" + Closet.NightSkipped[1], "pet=" + Wardrobe.Shared.PetName, "trayPet=" + TrayPet, "days=" + Closet.Days, "lastDay=" + Closet.LastDay,
                 "outfit0=" + Closet.Chosen[0], "outfit1=" + Closet.Chosen[1], "holidaySkipped0=" + Closet.Skipped[0], "holidaySkipped1=" + Closet.Skipped[1], "turned0=" + Closet.Turned[0], "turned1=" + Closet.Turned[1]
             };
             lines.AddRange(Closet.Names.Select((name, i) => $"name{i}={name}"));

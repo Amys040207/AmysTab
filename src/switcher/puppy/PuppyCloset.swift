@@ -16,7 +16,7 @@ enum PuppyCloset {
         return day == 1 || Pet.isCat ? [] : Wardrobe.shared.items.filter { $0.day == day }
     }
 
-    /// The cat has everything from the start. Only the puppy grows into its special items.
+    /// The cat has everything from the start. The puppy and the seal grow into their special items.
     static func isUnlocked(_ day: Int) -> Bool { Pet.isCat || day <= max(1, days) }
 
     static func holiday(onLeft: Bool) -> Wardrobe.Holiday? {
@@ -62,7 +62,7 @@ enum PuppyCloset {
 
     static func rename(_ name: String, onLeft: Bool) { Preferences.set(nameKey(onLeft), String(name.prefix(longestName))) }
 
-    private static func nameKey(_ onLeft: Bool) -> String { (Pet.isCat ? "catName" : "dogName") + side(onLeft) }
+    private static func nameKey(_ onLeft: Bool) -> String { Pet.current.rawValue + "Name" + side(onLeft) }
 
     static func takeAllOff(onLeft: Bool) { save([], onLeft: onLeft) }
 
@@ -83,4 +83,9 @@ enum PuppyCloset {
         let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
     }
+}
+
+extension Pet {
+    /// Changes whenever the bare animal has to be drawn anew: the seal's fur turns gray as it grows up.
+    static var look: String { current == .seal ? "seal \(Wardrobe.shared.sealStage(PuppyCloset.days))" : current.rawValue }
 }

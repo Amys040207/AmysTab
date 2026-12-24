@@ -122,8 +122,8 @@ namespace AmysTab
         }
 
         public static Stream Asset(string name) => Assembly.GetExecutingAssembly().GetManifestResourceStream(name)!;
-        /// <summary>The picture of the animal the user picked: the cat's files end in -cat.</summary>
-        public static string OfPet(string name) => Wardrobe.Shared.IsCat ? name.Replace(".", "-cat.") : name;
+        /// <summary>The picture of the animal the user picked: the cat's files end in -cat, the seal's in -seal.</summary>
+        public static string OfPet(string name) => Wardrobe.Shared.Pet == Pet.Dog ? name : name.Replace(".", $"-{Wardrobe.Shared.PetName}.");
         public static ImageSource Image(string name)
         {
             var image = BitmapFrame.Create(Asset(name), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);

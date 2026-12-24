@@ -550,7 +550,7 @@ class App: AppCenterApplication {
         Menubar.initialize()
         PuppyCompanion.watchBreaks()
         QuickReminders.schedule()
-        if Pet.isCat { PetIcons.applyToRunningApp() }
+        if Pet.current != .dog { PetIcons.applyToRunningApp() }
         MainMenu.create()
         _ = TilesPanel()
         _ = PreviewPanel()

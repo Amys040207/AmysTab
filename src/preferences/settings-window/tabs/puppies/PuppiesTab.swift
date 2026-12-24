@@ -47,7 +47,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private let next = WardrobeView.label(13, .regular)
     private let progress = NSProgressIndicator()
     private let sides = NSSegmentedControl(labels: ["left", "right"].map { Wardrobe.shared.text($0) }, trackingMode: .selectOne, target: nil, action: nil)
-    private let pets = NSSegmentedControl(labels: ["🐶  " + Wardrobe.shared.text("dogs"), "🐱  " + Wardrobe.shared.text("cats")], trackingMode: .selectOne, target: nil, action: nil)
+    private let pets = NSSegmentedControl(labels: ["🐶  " + Wardrobe.shared.text("dogs"), "🐱  " + Wardrobe.shared.text("cats"), "🦭  " + Wardrobe.shared.text("seals")], trackingMode: .selectOne, target: nil, action: nil)
     private let bare = NSButton(title: Wardrobe.shared.text("bare"), target: nil, action: nil)
     private let show = NSButton(title: "📸  " + Wardrobe.shared.text("show"), target: nil, action: nil)
     /// Shown while the puppy wears something that sits on one side.
@@ -91,7 +91,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         puppy.frame = CGRect(x: 20, y: 0, width: size.width, height: size.height)
         addSubview(puppy)
         let x = CGFloat(220), width = Self.width - x - 10
-        nameField.frame = CGRect(x: x, y: 14, width: 236, height: 30)
+        nameField.frame = CGRect(x: x, y: 14, width: 196, height: 30)
         nameField.font = .systemFont(ofSize: 17, weight: .bold)
         nameField.bezelStyle = .roundedBezel
         nameField.placeholderString = Wardrobe.shared.text("name")
@@ -108,10 +108,10 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     }
 
     private func addControls() {
-        pets.selectedSegment = Pet.isCat ? 1 : 0
+        pets.selectedSegment = Pet.allCases.firstIndex(of: .current)!
         pets.controlSize = .large
         pets.onAction = { [weak self] _ in self?.changePet() }
-        [0, 1].forEach { pets.setWidth(100, forSegment: $0) }
+        zip(0..., [74, 74, 98]).forEach { pets.setWidth($1, forSegment: $0) }
         pets.sizeToFit()
         pets.setFrameOrigin(CGPoint(x: Self.width - pets.frame.width - 12, y: 14))
         addSubview(pets)
@@ -173,7 +173,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     }
 
     private func changePet() {
-        Preferences.set("pet", pets.selectedSegment == 1 ? "cat" : "dog")
+        Preferences.set("pet", Pet.allCases[pets.selectedSegment].rawValue)
         PetIcons.applyToRunningApp()
         Menubar.menubarIconCallback(nil)
         SettingsWindow.shared?.petChanged()
@@ -287,7 +287,7 @@ final class WardrobeCell: NSButton {
     }
 
     private static func picture(_ items: [String]) -> NSImage? {
-        let key = ((Pet.isCat ? "cat " : "dog ") + items.joined(separator: ",")) as NSString
+        let key = (Pet.look + " " + items.joined(separator: ",")) as NSString
         if let known = pictures.object(forKey: key) { return known }
         model.wear(items)
         model.show(.happy, animated: false)

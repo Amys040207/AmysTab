@@ -34,7 +34,7 @@ namespace AmysTab
             }
         }
 
-        private static string TrayLook(Settings settings) => $"{settings.IsCat} {settings.TrayPet} " + (settings.TrayPet < 0 ? "" : string.Join(",", settings.Closet.Outfit(settings.TrayPet, Closet.Today)));
+        private static string TrayLook(Settings settings) => $"{Wardrobe.Shared.Look} {settings.TrayPet} " + (settings.TrayPet < 0 ? "" : string.Join(",", settings.Closet.Outfit(settings.TrayPet, Closet.Today)));
 
         private static SettingsWindow? window;
 

@@ -5,7 +5,8 @@
 #   fur items: coat <fur> <patch> <ears>
 # set <id> <group> <items> | tên | name     worn together with one click
 # groups <in the order they show>
-# level <day> | tên | name     text <key> | chữ | words     {0} and {1} are filled in, {pet} and {Pet} are the text dog or cat
+# level <day> | tên | name     text <key> | chữ | words     {0} and {1} are filled in, {pet} and {Pet} are the text dog, cat or seal
+# seal <day> <fur> <muzzle> <marks>     the seal's own colors from that day on: a white pup that grows up gray
 # holiday <id> <from> <to> <items>     dates are month-day, or year-month-day for the lunar ones
 
 item hat beanie 0 everyday | Mũ len | Beanie
@@ -1276,14 +1277,20 @@ level 30 | {Pet} sành điệu | Stylish {pet}
 level 60 | {Pet} siêu sao | Superstar {pet}
 level 100 | {Pet} huyền thoại | Legendary {pet}
 
+seal 0 FFFFFF DADDE8 CDD1E0
+seal 15 DCE1EB F3F5F9 B4BCCD
+seal 30 A9B2C4 E6EAF1 818BA2
+
 text dog | cún | puppy
 text cat | mèo | kitty
+text seal | hải cẩu | seal
 text page | Bé cưng | Pets
 text showAny | Hiện hai bé cưng | Show the pets
 text purple | Tím {pet} | {Pet} purple
 text dogs | Cún | Dogs
 text cats | Mèo | Cats
-text about | Chọn đồ cho bé theo ý thích. Mèo có sẵn hết, cún thì mở thêm món đặc biệt theo số ngày dùng app. | Dress them however you like. The cats have it all, the dogs open a few special things as the days go by.
+text seals | Hải cẩu | Seals
+text about | Mèo có sẵn hết đồ. Cún và hải cẩu mở dần món đặc biệt. Hải cẩu trắng lớn lên thành xám. | Cats have it all. Dogs and seals open special things day by day. A white seal grows up gray.
 text name | Đặt tên cho bé | Give it a name
 text turntoy | ⇄ Đồ chơi qua bên kia | ⇄ Toy to the other side
 text turnback | ⇄ Món sau lưng qua bên kia | ⇄ Back item to the other side

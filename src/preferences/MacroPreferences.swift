@@ -390,7 +390,7 @@ enum ColorThemePreference: CaseIterable, MacroPreference {
     var localizedString: LocalizedString {
         switch self {
             case .standard: return NSLocalizedString("Default colors", comment: "")
-            case .puppy: return Pet.isCat ? Wardrobe.shared.text("purple") : NSLocalizedString("Puppy purple", comment: "")
+            case .puppy: return Pet.current == .dog ? NSLocalizedString("Puppy purple", comment: "") : Wardrobe.shared.text("purple")
             case .pastel: return NSLocalizedString("Pastel", comment: "")
             case .midnight: return NSLocalizedString("Midnight", comment: "")
             case .flowing: return NSLocalizedString("Flowing pastel", comment: "")

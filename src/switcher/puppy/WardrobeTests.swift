@@ -74,6 +74,16 @@ final class WardrobeTests: XCTestCase {
         XCTAssertTrue(wardrobe.shelves(.hat).last!.pieces.allSatisfy { $0.day > 0 })
     }
 
+    func testTheSealTurnsGrayAsItGrowsUp() {
+        XCTAssertEqual([0, 14, 15, 29, 30, 300].map { wardrobe.sealStage($0) }, [0, 0, 1, 1, 2, 2])
+        XCTAssertEqual(wardrobe.sealCoat(1).first, Wardrobe.color("FFFFFF"))
+        XCTAssertTrue([0, 15, 30].allSatisfy { wardrobe.sealCoat($0).count == 3 })
+    }
+
+    func testEveryAnimalIsNamed() {
+        for pet in Pet.allCases { XCTAssertNotEqual(wardrobe.text(pet.rawValue + "s"), pet.rawValue + "s") }
+    }
+
     func testTextsAreFilledIn() {
         XCTAssertTrue(wardrobe.text("next", "Cap", 3).contains("Cap"))
         XCTAssertFalse(wardrobe.text("days", 3, "4").contains("{"))

@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy or the cat peeking through a magnifying glass, in place of the plain search icon.
+/// The puppy, the cat or the seal peeking through a magnifying glass, in place of the plain search icon.
 enum PuppySearchIcon {
     private static let ink = ColorPalette.rgb(0x3B2963)
     private static let fur = ColorPalette.rgb(0xFFF7F0)
@@ -12,6 +12,7 @@ enum PuppySearchIcon {
 
     private static let gray = ColorPalette.rgb(0xBDB4AF)
     private static let dark = ColorPalette.rgb(0x857A75)
+    private static let frost = ColorPalette.rgb(0xCDD1E0)
     private static let muzzle = ColorPalette.rgb(0xDAD3CE)
 
     /// Drawn on a 64pt square, y up.
@@ -20,7 +21,11 @@ enum PuppySearchIcon {
             let scale = NSAffineTransform()
             scale.scale(by: rect.width / 64)
             scale.concat()
-            if Pet.isCat { drawCat() } else { drawHead() }
+            switch Pet.current {
+            case .dog: drawHead()
+            case .cat: drawCat()
+            case .seal: drawSeal()
+            }
             drawGlass()
             return true
         }
@@ -55,6 +60,22 @@ enum PuppySearchIcon {
         line(CGPoint(x: 11, y: 23), CGPoint(x: 2, y: 22), ink, 1.6)
         drawFace()
         fill(oval(28, 27, 3, 2.2), pink)
+    }
+
+    private static func drawSeal() {
+        let dome = NSBezierPath()
+        dome.move(to: CGPoint(x: 8, y: 22))
+        dome.curve(to: CGPoint(x: 30, y: 58), controlPoint1: CGPoint(x: 5, y: 44), controlPoint2: CGPoint(x: 13, y: 58))
+        dome.curve(to: CGPoint(x: 52, y: 22), controlPoint1: CGPoint(x: 47, y: 58), controlPoint2: CGPoint(x: 55, y: 44))
+        dome.curve(to: CGPoint(x: 8, y: 22), controlPoint1: CGPoint(x: 51, y: 6), controlPoint2: CGPoint(x: 9, y: 6))
+        fill(dome, .white)
+        stroke(dome, frost, 1.4)
+        fill(oval(18, 45, 2.8, 1.8), frost)
+        fill(oval(28, 23, 10, 7), frost)
+        line(CGPoint(x: 15, y: 22), CGPoint(x: 8, y: 23.5), dark, 1.4)
+        line(CGPoint(x: 15, y: 18.5), CGPoint(x: 9, y: 16.5), dark, 1.4)
+        drawFace()
+        fill(oval(28, 27, 3.6, 2.6), ink)
     }
 
     private static func line(_ from: CGPoint, _ to: CGPoint, _ color: NSColor, _ width: CGFloat) {

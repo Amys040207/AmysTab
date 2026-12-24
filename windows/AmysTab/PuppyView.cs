@@ -12,7 +12,7 @@ using AmysTab.Core;
 
 namespace AmysTab
 {
-    /// <summary>The puppy and the cat of the Mac app (PuppyView.swift), stroke for stroke: same coordinates, y going up.</summary>
+    /// <summary>The puppy, the cat and the seal of the Mac app (PuppyView.swift), stroke for stroke: same coordinates, y going up.</summary>
     internal class PuppyView : Canvas
     {
         private const double EdgeY = 18, W = PuppyLayout.CanvasWidth, H = PuppyLayout.CanvasHeight;
@@ -30,10 +30,14 @@ namespace AmysTab
             public readonly ScaleTransform Stretch = new ScaleTransform(1, 1), Squash = new ScaleTransform(1, 1);
             public Part(double x, double y)
             {
-                foreach (var turn in new[] { Pose, Turn, Lean }) { turn.CenterX = x; turn.CenterY = y; }
-                foreach (var stretch in new[] { Stretch, Squash }) { stretch.CenterX = x; stretch.CenterY = y; }
+                Pivot(x, y);
                 RenderTransform = new TransformGroup { Children = { Stretch, Squash, Turn, Lean, Pose, Move, Jump, Place } };
                 Children.Add(Shape);
+            }
+            public void Pivot(double x, double y)
+            {
+                foreach (var turn in new[] { Pose, Turn, Lean }) { turn.CenterX = x; turn.CenterY = y; }
+                foreach (var stretch in new[] { Stretch, Squash }) { stretch.CenterX = x; stretch.CenterY = y; }
             }
             public void Still()
             {
@@ -56,7 +60,12 @@ namespace AmysTab
         private readonly List<Path> stripes = new List<Path>();
         private static readonly string[] gray = { "BDB4AF", "DAD3CE", "857A75" };
         private readonly Path bands = new Path();
-        private bool isCat;
+        private string look = Pet.Dog.ToString().ToLowerInvariant();
+        private Pet pet;
+        private bool isCat => pet == Pet.Cat;
+        private readonly List<Path> sealBrows = new List<Path>();
+        /// <summary>The fluff on a pup's head, squeezed flat by a hat.</summary>
+        private readonly Path tuft = new Path();
         private Mood? mood;
         private DateTime hopEnds;
         private readonly bool moves;
@@ -92,18 +101,20 @@ namespace AmysTab
         public void Wear(string[] next, Slot[]? turnedSlots = null, string called = "")
         {
             var sides = turnedSlots ?? new Slot[0];
-            if (next.SequenceEqual(outfit) && sides.SequenceEqual(turned) && called == name && isCat == Wardrobe.Shared.IsCat) return;
+            if (next.SequenceEqual(outfit) && sides.SequenceEqual(turned) && called == name && look == Wardrobe.Shared.Look) return;
             outfit = next;
             turned = sides;
             name = called;
-            if (isCat != Wardrobe.Shared.IsCat) ChangeAnimal();
+            if (look != Wardrobe.Shared.Look) ChangeAnimal();
             foreach (var layer in worn.Values) layer.Children.Clear();
             var items = next.Select(Wardrobe.Shared.Find).Where(i => i != null).ToList();
             foreach (var slot in worn.Keys) worn[slot].RenderTransform = turned.Contains(slot) && items.Any(i => i!.Slot == slot && i.Turns) ? new MatrixTransform(-1, 0, 0, 1, W, 0) : Transform.Identity;
             foreach (var item in items) foreach (var stroke in item!.Strokes) foreach (var path in Drawn(stroke)) worn[item.Slot].Children.Add(path);
-            var colors = items.FirstOrDefault(i => i!.Slot == Slot.Fur)?.Coat.Select(Paint).ToArray() ?? (isCat ? gray.Select(Paint).ToArray() : new[] { fur, patchColor, caramel });
+            if (pet == Pet.Seal) foreach (var item in items) if (SealWidth(item!) is double wide && wide > 1) worn[item!.Slot].RenderTransform = new MatrixTransform(wide, 0, 0, 1, W / 2 * (1 - wide), 0);
+            var colors = items.FirstOrDefault(i => i!.Slot == Slot.Fur)?.Coat.Select(Paint).ToArray() ?? (pet == Pet.Seal ? Wardrobe.Shared.SealCoat.Select(Paint).ToArray() : isCat ? gray.Select(Paint).ToArray() : new[] { fur, patchColor, caramel });
             for (var i = 0; i < 3; i++) foreach (var path in coat[i]) path.Fill = colors[i];
-            tail.Shape.Stroke = isCat ? colors[0] : colors[2];
+            if (pet != Pet.Seal) tail.Shape.Stroke = isCat ? colors[0] : colors[2];
+            tuft.Visibility = items.Any(i => i!.Slot == Slot.Hat) ? Visibility.Hidden : Visibility.Visible;
             bands.Stroke = colors[2];
             foreach (var stripe in stripes) stripe.Stroke = colors[2];
             ShowName();
@@ -128,7 +139,7 @@ namespace AmysTab
             pill.Measure(new Size(W, H));
             var hat = worn[Slot.Hat].Children.OfType<Path>().Select(TopOf).DefaultIfEmpty(0).Max();
             SetLeft(pill, (W - pill.DesiredSize.Width) / 2);
-            SetTop(pill, Math.Min(Math.Max(hat, isCat ? 108 : 98) + 3, H - height - 1));
+            SetTop(pill, Math.Min(Math.Max(hat, isCat || IsPup ? 108 : 98) + 3, H - height - 1));
             dog.Children.Add(pill);
             tag = pill;
         }
@@ -138,7 +149,15 @@ namespace AmysTab
         {
             var hat = worn[Slot.Hat].Children.OfType<Path>().Select(TopOf).DefaultIfEmpty(0).Max();
             // under a very tall hat the paws are left out instead
-            double top = Math.Max(isCat ? 116 : 103, hat), side = Math.Min(126, top - 4), line = hasOutline ? pixels / 36.0 : 0, scale = (pixels - line * 2) / side;
+            double top = Math.Max(isCat ? 116 : 103, hat), side = Math.Min(126, top - 4), left = W / 2 - side / 2, line = hasOutline ? pixels / 36.0 : 0, scale = (pixels - line * 2) / side;
+            if (pet == Pet.Seal)
+            {
+                // its tail reaches the edge of the canvas, and it is wider than tall
+                double head = Math.Max(IsPup ? 107 : 99, hat);
+                (left, side) = (9, 140);
+                top = Math.Max(head, (head + 5 + side) / 2);
+                scale = (pixels - line * 2) / side;
+            }
             Effect = null;
             // at 16 pixels its own eyes would be a blur
             if (pixels < 28) for (var i = 0; i < 2; i++) { Fill(eyes[i], Oval(eyeCenters[i].X, eyeCenters[i].Y, 7.5, 9), ink); shines[i].Shape.Data = null; }
@@ -154,7 +173,7 @@ namespace AmysTab
                 return image;
             }
             var place = new Rect(0, 0, pixels, pixels);
-            var plain = Draw(to => to.DrawRectangle(new VisualBrush(this) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(W / 2 - side / 2, H - top, side, side) }, null, new Rect(line, line, side * scale, side * scale)));
+            var plain = Draw(to => to.DrawRectangle(new VisualBrush(this) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(left, H - top, side, side) }, null, new Rect(line, line, side * scale, side * scale)));
             if (!hasOutline) return plain;
             return Draw(to =>
             {
@@ -172,12 +191,13 @@ namespace AmysTab
 
         private void ChangeAnimal()
         {
-            isCat = Wardrobe.Shared.IsCat;
+            (pet, look) = (Wardrobe.Shared.Pet, Wardrobe.Shared.Look);
             var feeling = mood;
             Reset();
             foreach (var part in new[] { dog, head }) while (part.Children.Count > 1) part.Children.RemoveAt(1);
             foreach (var layer in coat) layer.Clear();
             stripes.Clear();
+            sealBrows.Clear();
             BuildDog();
             if (feeling is Mood now) Show(now);
         }
@@ -226,8 +246,13 @@ namespace AmysTab
 
         private void BuildDog()
         {
-            Stroke(tail, Draw($"M98,24 C114,22 126,34 122,48"), caramel, isCat ? 12 : 10);
+            foreach (var ear in ears) while (ear.Children.Count > 1) ear.Children.RemoveAt(1);
             tail.Children.Remove(bands);
+            if (pet == Pet.Seal) { BuildSeal(); return; }
+            tail.Pivot(100, 26);
+            ears[0].Pivot(52, 90);
+            ears[1].Pivot(98, 90);
+            Stroke(tail, Draw($"M98,24 C114,22 126,34 122,48"), caramel, isCat ? 12 : 10);
             if (isCat)
             {
                 bands.Data = tail.Shape.Data;
@@ -265,7 +290,6 @@ namespace AmysTab
                 eyes[0], shines[0], eyes[1], shines[1], ears[0], ears[1], worn[Slot.Glasses], worn[Slot.Hat]
             };
             foreach (var shape in shapes) head.Children.Add(shape);
-            foreach (var ear in ears) while (ear.Children.Count > 1) ear.Children.RemoveAt(1);
             Fill(ears[0], Ear(x => x), caramel);
             Fill(ears[1], Ear(x => 150 - x), caramel);
         }
@@ -283,7 +307,6 @@ namespace AmysTab
             foreach (var side in new[] { 1, -1 }) head.Children.Add(Line(Draw($"M{75 + side * 33},57 L{75 + side * 49},61 M{75 + side * 33},51 L{75 + side * 49},50"), ink, 1.8));
             for (var i = 0; i < 2; i++)
             {
-                while (ears[i].Children.Count > 1) ears[i].Children.RemoveAt(1);
                 var mirror = i == 1 ? new MatrixTransform(-1, 0, 0, 1, W, 0) : Transform.Identity;
                 var outer = Draw($"M35,68 L37.7,109 Q38,114 42.1,111.1 L71,91 Z").Clone();
                 var inner = Draw($"M42,82 L42.9,103 Q43,106 45.4,104 L61,91 Z").Clone();
@@ -295,6 +318,57 @@ namespace AmysTab
             coat[0].AddRange(ears.Select(e => e.Shape));
             head.Children.Add(worn[Slot.Glasses]);
             head.Children.Add(worn[Slot.Hat]);
+        }
+
+        // MARK: the seal, one round dome with flippers in place of paws and ears
+
+        private const double SealGirth = 1.36;
+        private bool IsPup => pet == Pet.Seal && Wardrobe.Shared.SealStage == 0;
+
+        /// <summary>Clothes are cut wider for it, and what it carries on its back reaches out past its sides.</summary>
+        private double SealWidth(Wardrobe.Item item)
+        {
+            if (item.Slot == Slot.Outfit) return SealGirth;
+            if (item.Slot != Slot.Back || item.Turns) return 1;
+            var reach = worn[Slot.Back].Children.OfType<Path>().Max(p => Math.Max(p.Data.Bounds.Right - W / 2, W / 2 - p.Data.Bounds.Left) + (p.Stroke == null ? 0 : p.StrokeThickness / 2));
+            return Math.Max(1, Math.Min(1.7, 66 / reach));
+        }
+
+        private void BuildSeal()
+        {
+            var edge = Paint("3B296333");
+            tail.Pivot(126, 36);
+            Fill(tail, Draw($"M125,36 C118,48 118,59 125,62 C132,62 136,55 135,49 C141,54 149,50 148,42 C147,34 138,29 130,30 Z"), fur);
+            Path rump = Filled(Draw($"M92,14 L92,60 C116,64 136,48 137,32 C138,19 126,13 112,13 Z"), fur), body = Filled(Draw($"M27,46 C26,38 24,32 25,26 C27,14 40,12 75,12 C110,12 123,14 125,26 C126,32 124,38 123,46 Z"), fur);
+            for (var i = 0; i < 2; i++)
+            {
+                ears[i].Pivot(i == 0 ? 50 : 100, 28);
+                var mirror = i == 1 ? new MatrixTransform(-1, 0, 0, 1, W, 0) : Transform.Identity;
+                Geometry flipper = Draw($"M51,26 C49,33 41,32 34,26 C27,21 20,16 20,11 C21,5 33,5 41,8 C49,11 53,18 51,26 Z").Clone(), toes = Draw($"M28,13.5 L32.5,17 M34,10.5 L37.5,14").Clone();
+                flipper.Transform = toes.Transform = mirror;
+                Fill(ears[i], flipper, fur);
+                ears[i].Children.Add(Line(toes, edge, 1.4));
+            }
+            foreach (var path in new[] { tail.Shape, rump, ears[0].Shape, ears[1].Shape }) { path.Stroke = edge; path.StrokeThickness = 1; path.StrokeLineJoin = PenLineJoin.Round; }
+            coat[0].AddRange(new[] { tail.Shape, rump, body, ears[0].Shape, ears[1].Shape });
+            BuildSealHead();
+            foreach (var part in new UIElement[] { tail, rump, worn[Slot.Back], body, worn[Slot.Outfit], head, worn[Slot.Neck], ears[0], ears[1], worn[Slot.Toy] }) dog.Children.Add(part);
+        }
+
+        private void BuildSealHead()
+        {
+            Path face = Filled(Draw($"M27,44 C26,76 45,99 75,99 C105,99 124,76 123,44 C121,29 29,29 27,44 Z"), fur), muzzle = Filled(Draw($"M75,58.5 C82,60 91,57 91.5,50 C92,42.5 81,39.5 75,43 C69,39.5 58,42.5 58.5,50 C59,57 68,60 75,58.5 Z"), fur);
+            tuft.Data = IsPup ? Draw($"M66,95 C63,101 67,105 71,101 C71,108 78,110 79,102 C83,106 87,101 84,95 Z") : null;
+            foreach (var side in new[] { -1, 1 }) sealBrows.Add(Filled(new EllipseGeometry(new Point(75 + side * 15.5, 80), 3.6, 2.3, new RotateTransform(Degree(-side * 0.45), 75 + side * 15.5, 80)), fur));
+            var spots = IsPup ? new Path[0] : new[] { (110, 75, 3.4), (115, 66, 2.3), (103, 83, 2.3) }.Select(s => Filled(Oval(s.Item1, s.Item2, s.Item3, s.Item3 * 0.85), fur)).ToArray();
+            coat[0].AddRange(new[] { face, tuft });
+            coat[1].Add(muzzle);
+            coat[2].AddRange(spots.Concat(sealBrows));
+            var shapes = new UIElement[] { tuft, face, Filled(Draw($"M42,77 C45,84 50,88.5 56,90.6 C58,91.4 57.4,93.6 55.2,93 C48,91 42.5,85.5 39.6,78.4 C39,76.4 41.2,75.2 42,77 Z"), Paint("FFFFFF80")) }.Concat(spots).Concat(sealBrows)
+                .Concat(new UIElement[] { Filled(Oval(45, 53, 7, 4.4), blush), Filled(Oval(105, 53, 7, 4.4), blush), muzzle });
+            foreach (var shape in shapes) head.Children.Add(shape);
+            foreach (var side in new[] { 1, -1 }) head.Children.Add(Line(Draw($"M{75 + side * 24},49.5 Q{75 + side * 30},51 {75 + side * 35},49 M{75 + side * 24},45 Q{75 + side * 30},44 {75 + side * 35},40.5"), Paint("3B296366"), 1.4));
+            foreach (var part in new UIElement[] { tongue, mouth, brows, Filled(Draw($"M70.6,57.6 C72.4,59.4 77.6,59.4 79.4,57.6 C80.6,55 77.2,52.6 75,52.6 C72.8,52.6 69.4,55 70.6,57.6 Z"), ink), eyes[0], shines[0], eyes[1], shines[1], worn[Slot.Glasses], worn[Slot.Hat] }) head.Children.Add(part);
         }
 
         private static Path Line(Geometry shape, Brush color, double width) => new Path { Data = shape, Stroke = color, StrokeThickness = width, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
@@ -326,7 +400,7 @@ namespace AmysTab
             var ear = Degree(Of(mood, (Mood.Excited, -0.35), (Mood.Playful, -0.15), (Mood.Sad, 0.22), (Mood.Weak, 0.26), (Mood.Sleeping, 0.12), (Mood.Sleepy, 0.1)));
             ears[0].Pose.Angle = ear;
             ears[1].Pose.Angle = -ear;
-            tail.Pose.Angle = Degree(Of(mood, (Mood.Sad, -0.95), (Mood.Weak, -0.95), (Mood.Sleeping, -0.7), (Mood.Sleepy, -0.4)));
+            tail.Pose.Angle = Degree(Of(mood, (Mood.Sad, -0.95), (Mood.Weak, -0.95), (Mood.Sleeping, -0.7), (Mood.Sleepy, -0.4))) / (pet == Pet.Seal ? 2 : 1);
             head.Place.Y = Of(mood, (Mood.Sleeping, -7), (Mood.Weak, -6), (Mood.Sad, -3), (Mood.Sleepy, -2));
             head.Pose.Angle = Degree(Of(mood, (Mood.Curious, 0.2), (Mood.Weak, 0.14), (Mood.Sleeping, 0.1)));
         }
@@ -345,8 +419,14 @@ namespace AmysTab
                     case Mood.Weak: Stroke(eyes[i], Draw($"M{x - 4.6},{y - 4.6} L{x + 4.6},{y + 4.6} M{x - 4.6},{y + 4.6} L{x + 4.6},{y - 4.6}"), ink, 2.8); break;
                     case Mood.Love: Fill(eyes[i], Heart(x, y, 7.5), pink); break;
                     default:
-                        Fill(eyes[i], Oval(x, y, 5, 6.5), ink);
                         var big = mood == Mood.Sad;
+                        if (pet == Pet.Seal)
+                        {
+                            Fill(eyes[i], Oval(x, y, 7.4, 8.2), ink);
+                            Fill(shines[i], new GeometryGroup { FillRule = FillRule.Nonzero, Children = { Oval(x + 2.4, y + 3, big ? 3.4 : 2.9, big ? 3.4 : 2.9), Oval(x - 2.6, y - 3, big ? 2 : 1.5, big ? 2 : 1.5), Oval(x + 2.8, y - 3.8, 0.8, 0.8) } }, white);
+                            break;
+                        }
+                        Fill(eyes[i], Oval(x, y, 5, 6.5), ink);
                         Fill(shines[i], new GeometryGroup { Children = { Oval(x + 1.7, y + 2.6, big ? 2.5 : 1.9, big ? 2.5 : 1.9), Oval(x - 1.6, y - 2.6, big ? 1.5 : 0.9, big ? 1.5 : 0.9) } }, white);
                         break;
                 }
@@ -366,7 +446,7 @@ namespace AmysTab
                 case Mood.Weak: Stroke(mouth, Draw($"M66,46 Q69,50 72,46 Q75,42 78,46 Q81,46 84,46"), ink, 2.4); break;
                 case Mood.Sleepy: Fill(mouth, Oval(75, 45, 3.6, 4.2), ink); break;
                 case Mood.Curious: Fill(mouth, Oval(75, 45.5, 2.4, 2.4), ink); break;
-                default: Stroke(mouth, Draw($"M66,49 Q70.5,42 75,49.5 Q79.5,42 84,49"), ink, 2.4); break;
+                default: Stroke(mouth, pet == Pet.Seal ? Draw($"M68,49.5 Q71.5,43.5 75,50 Q78.5,43.5 82,49.5") : Draw($"M66,49 Q70.5,42 75,49.5 Q79.5,42 84,49"), ink, 2.4); break;
             }
             if (mood != Mood.Playful && mood != Mood.Excited && mood != Mood.Love) return;
             var length = mood == Mood.Excited ? 12 : 8.5;
@@ -375,6 +455,7 @@ namespace AmysTab
 
         private void PoseBrows(Mood mood)
         {
+            foreach (var brow in sealBrows) brow.Visibility = mood == Mood.Sad || mood == Mood.Curious ? Visibility.Hidden : Visibility.Visible;
             if (mood != Mood.Sad && mood != Mood.Curious) { brows.Shape.Data = null; return; }
             double inner = mood == Mood.Sad ? 80 : 77, raise = mood == Mood.Curious ? 4 : 0;
             Stroke(brows, Draw($"M55,76 L64,{inner} M86,{inner + raise} L95,{76 + raise}"), ink, 2.2);
