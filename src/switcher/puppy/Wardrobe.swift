@@ -2,7 +2,7 @@ import Cocoa
 
 /// Which animal the app shows everywhere. See `WardrobeSpecs.md`.
 enum Pet: String, CaseIterable {
-    case dog, cat, seal
+    case dog, cat, seal, rabbit
 
     static var current: Pet { UserDefaults.standard.string(forKey: "pet").flatMap { Pet(rawValue: $0) } ?? .dog }
     static var isCat: Bool { current == .cat }

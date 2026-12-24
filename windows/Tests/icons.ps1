@@ -11,12 +11,12 @@ $make = $app.GetType('AmysTab.Program').GetMethod('TrayIcon', $any)
 $chosen = $closet.GetType().GetField('Chosen').GetValue($closet)
 $pet = $settings.GetType().GetProperty('Pet', $any); $kinds = [Enum]::GetValues($app.GetType('AmysTab.Core.Pet'))
 $outfits = '', 'strawberry,strawberrysuit', 'chef', 'nonla,shades', 'wizard,cape,balloons'
-$sheet = New-Object System.Drawing.Bitmap 700, 700
+$sheet = New-Object System.Drawing.Bitmap 700, 920
 $g = [System.Drawing.Graphics]::FromImage($sheet)
 $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
-$g.Clear([System.Drawing.Color]::FromArgb(238, 238, 238)); $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 350, 700, 350)
+$g.Clear([System.Drawing.Color]::FromArgb(238, 238, 238)); $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 460, 700, 460)
 $seen = 0
-foreach ($kind in 0, 1, 2) {
+foreach ($kind in 0, 1, 2, 3) {
   $pet.SetValue($settings, $kinds[$kind])
   for ($i = 0; $i -lt $outfits.Count; $i++) {
     $chosen[1] = $outfits[$i]
@@ -24,11 +24,11 @@ foreach ($kind in 0, 1, 2) {
     $colors = @{}
     for ($x = 0; $x -lt $icon.Width; $x++) { for ($y = 0; $y -lt $icon.Height; $y++) { $p = $icon.GetPixel($x, $y); if ($p.A -gt 200) { $colors[$p.ToArgb()] = 1 } } }
     if ($colors.Count -gt 20 -and $icon.GetPixel(0, 0).A -lt 100) { $seen++ }
-    foreach ($top in 0, 350) { $at = 10 + $i * 138; $g.DrawImage($icon, $at, $top + 10 + 110 * $kind, 96, 96); $g.DrawImage($icon, $at + 104, $top + 10 + 110 * $kind, $icon.Width, $icon.Height) }
+    foreach ($top in 0, 460) { $at = 10 + $i * 138; $g.DrawImage($icon, $at, $top + 10 + 110 * $kind, 96, 96); $g.DrawImage($icon, $at + 104, $top + 10 + 110 * $kind, $icon.Width, $icon.Height) }
   }
 }
 $sheet.Save("$Out/40-icons.png")
-$pet.SetValue($settings, $kinds[2])
+$pet.SetValue($settings, $kinds[3])
 $chosen[0] = 'nightcap,pajama'; $chosen[1] = 'strawberry,strawberrysuit,balloons'
 $names = $closet.GetType().GetField('Names').GetValue($closet); $names[0] = 'Bong'; $names[1] = 'Mochi'
 $cards = $app.GetType('AmysTab.PetCard')
@@ -40,4 +40,4 @@ $weak.Measure((New-Object System.Windows.Size 150, 178)); $weak.Arrange((New-Obj
 $picture = New-Object System.Windows.Media.Imaging.RenderTargetBitmap 450, 534, 288, 288, ([System.Windows.Media.PixelFormats]::Pbgra32)
 $picture.Render($weak); $cards.GetMethod('Save', $any).Invoke($null, @($picture.PSObject.BaseObject, [string]"$Out/42-weak.png"))
 "$seen"
-if ($seen -ne 15) { exit 1 }
+if ($seen -ne 20) { exit 1 }

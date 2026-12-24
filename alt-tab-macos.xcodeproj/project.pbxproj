@@ -20,6 +20,7 @@
 		A37500000000000000010E91 /* PetIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E90 /* PetIcons.swift */; };
 		A37500000000000000010EA1 /* app-cat.png in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010EA0 /* app-cat.png */; };
 		A37500000000000000010F7A /* app-seal.png in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F79 /* app-seal.png */; };
+		A37500000000000000010F7C /* app-rabbit.png in Resources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010F7B /* app-rabbit.png */; };
 		A37500000000000000010E41 /* PuppyCloset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E40 /* PuppyCloset.swift */; };
 		A37500000000000000010E32 /* IdleWindowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E30 /* IdleWindowsTests.swift */; };
 		A37500000000000000010E22 /* IdleWindows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37500000000000000010E20 /* IdleWindows.swift */; };
@@ -605,6 +606,7 @@
 		A37500000000000000010E90 /* PetIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetIcons.swift; sourceTree = "<group>"; };
 		A37500000000000000010EA0 /* app-cat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app-cat.png"; sourceTree = "<group>"; };
 		A37500000000000000010F79 /* app-seal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app-seal.png"; sourceTree = "<group>"; };
+		A37500000000000000010F7B /* app-rabbit.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app-rabbit.png"; sourceTree = "<group>"; };
 		A37500000000000000010E40 /* PuppyCloset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuppyCloset.swift; sourceTree = "<group>"; };
 		A37500000000000000010E30 /* IdleWindowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleWindowsTests.swift; sourceTree = "<group>"; };
 		A37500000000000000010E20 /* IdleWindows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleWindows.swift; sourceTree = "<group>"; };
@@ -1477,6 +1479,7 @@
 				BF0C84E11784B3B0900D0963 /* app.png */,
 				A37500000000000000010EA0 /* app-cat.png */,
 				A37500000000000000010F79 /* app-seal.png */,
+				A37500000000000000010F7B /* app-rabbit.png */,
 			);
 			path = app;
 			sourceTree = "<group>";
@@ -2415,6 +2418,7 @@
 				BF0C852D28E458CDD6FA3E44 /* app.png in Resources */,
 				A37500000000000000010EA1 /* app-cat.png in Resources */,
 				A37500000000000000010F7A /* app-seal.png in Resources */,
+				A37500000000000000010F7C /* app-rabbit.png in Resources */,
 				BF0C853B271C4407E87FA183 /* InfoPlist.strings in Resources */,
 				BF0C8658CC748011E57691B7 /* Localizable.strings in Resources */,
 				BF0C8DD7EBC3BA1E86BF4BDB /* InfoPlist.strings in Resources */,

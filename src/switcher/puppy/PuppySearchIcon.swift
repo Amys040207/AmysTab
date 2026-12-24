@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy, the cat or the seal peeking through a magnifying glass, in place of the plain search icon.
+/// The puppy, the cat, the seal or the rabbit peeking through a magnifying glass, in place of the plain search icon.
 enum PuppySearchIcon {
     private static let ink = ColorPalette.rgb(0x3B2963)
     private static let fur = ColorPalette.rgb(0xFFF7F0)
@@ -25,6 +25,7 @@ enum PuppySearchIcon {
             case .dog: drawHead()
             case .cat: drawCat()
             case .seal: drawSeal()
+            case .rabbit: drawRabbit()
             }
             drawGlass()
             return true
@@ -76,6 +77,27 @@ enum PuppySearchIcon {
         line(CGPoint(x: 15, y: 18.5), CGPoint(x: 9, y: 16.5), dark, 1.4)
         drawFace()
         fill(oval(28, 27, 3.6, 2.6), ink)
+    }
+
+    private static func drawRabbit() {
+        for (x, angle) in [(CGFloat(19), CGFloat(-9)), (38, 9)] {
+            let turn = NSAffineTransform()
+            turn.translateX(by: x, yBy: 48)
+            turn.rotate(byDegrees: -angle)
+            for (path, color) in [(oval(0, 0, 6.5, 14.5), NSColor.white), (oval(0, 1, 3, 10), pink)] {
+                path.transform(using: turn as AffineTransform)
+                fill(path, color)
+                if color == .white { stroke(path, frost, 1.4) }
+            }
+        }
+        let face = NSBezierPath(roundedRect: CGRect(x: 7, y: 7, width: 46, height: 41), xRadius: 21, yRadius: 20)
+        fill(face, .white)
+        stroke(face, frost, 1.4)
+        let teeth = NSBezierPath(roundedRect: CGRect(x: 25.4, y: 14.6, width: 5.2, height: 5), xRadius: 1.4, yRadius: 1.4)
+        fill(teeth, .white)
+        stroke(teeth, dark, 1)
+        drawFace()
+        fill(oval(28, 27, 3, 2.1), pink)
     }
 
     private static func line(_ from: CGPoint, _ to: CGPoint, _ color: NSColor, _ width: CGFloat) {

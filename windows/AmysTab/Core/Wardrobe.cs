@@ -7,7 +7,7 @@ using System.Linq;
 namespace AmysTab.Core
 {
     /// <summary>In the order the switch in Settings shows them, and their names are kept.</summary>
-    public enum Pet { Dog, Cat, Seal }
+    public enum Pet { Dog, Cat, Seal, Rabbit }
 
     public enum Slot { Hat, Glasses, Neck, Outfit, Back, Toy, Fur }
 
@@ -157,8 +157,8 @@ namespace AmysTab.Core
         public bool Holidays = true, Tidies = true, Nights = true, Cares = true;
         public Func<DateTime> Clock = () => DateTime.Now;
         public readonly string[] Chosen = { "", "" }, Skipped = { "", "" }, Turned = { "", "" }, NightSkipped = { "", "" };
-        /// <summary>The two dogs, then the two cats, then the two seals.</summary>
-        public readonly string[] Names = { "", "", "", "", "", "" };
+        /// <summary>The two dogs, then the two cats, the two seals and the two rabbits.</summary>
+        public readonly string[] Names = { "", "", "", "", "", "", "", "" };
         public const int LongestName = 20;
         private readonly Wardrobe wardrobe;
 
@@ -176,7 +176,7 @@ namespace AmysTab.Core
             return Days == 1 || wardrobe.IsCat ? new List<Wardrobe.Item>() : wardrobe.Items.Where(i => i.Day == Days).ToList();
         }
 
-        /// <summary>The cat has everything from the start. The puppy and the seal grow into their special items.</summary>
+        /// <summary>The cat has everything from the start. The others grow into their special items.</summary>
         public bool IsUnlocked(int day) => wardrobe.IsCat || day <= Math.Max(1, Days);
 
         public Wardrobe.Holiday? Holiday(int puppy, string today) =>

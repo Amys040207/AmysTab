@@ -16,7 +16,7 @@ enum PuppyCloset {
         return day == 1 || Pet.isCat ? [] : Wardrobe.shared.items.filter { $0.day == day }
     }
 
-    /// The cat has everything from the start. The puppy and the seal grow into their special items.
+    /// The cat has everything from the start. The others grow into their special items.
     static func isUnlocked(_ day: Int) -> Bool { Pet.isCat || day <= max(1, days) }
 
     static func holiday(onLeft: Bool) -> Wardrobe.Holiday? {

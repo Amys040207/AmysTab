@@ -118,7 +118,7 @@ Press 815 475 'puppies=0'; Press 815 475 'puppies=1'
 Press 815 544 'preview=0'; Press 815 544 'preview=1'
 Press 815 593 'groups=0'; Press 815 593 'groups=1'
 At 100 332; Start-Sleep -Milliseconds 400; Shot '01f-puppies'
-Press 330 119 'pet=cat'; Start-Sleep -Milliseconds 500; Shot '01g-cats'; Press 262 119 'pet=dog'; Press 445 119 'pet=seal'; Start-Sleep -Milliseconds 500; Shot '01h-seals'; Press 330 119 'pet=cat'
+Press 330 119 'pet=cat'; Start-Sleep -Milliseconds 500; Shot '01g-cats'; Press 262 119 'pet=dog'; Press 445 119 'pet=seal'; Start-Sleep -Milliseconds 500; Shot '01h-seals'; Press 535 119 'pet=rabbit'; Start-Sleep -Milliseconds 500; Shot '01i-rabbits'; Press 330 119 'pet=cat'
 $settings = Get-Process -Id $app.Id
 [void]$settings.CloseMainWindow(); Start-Sleep -Seconds 1
 

@@ -159,8 +159,12 @@ public class WardrobeTests
         wardrobe.Pet = Pet.Seal;
         Assert.Equal("", closet.Name(0));
         closet.Rename(1, "Su");
+        wardrobe.Pet = Pet.Rabbit;
+        Assert.Equal("", closet.Name(0));
+        closet.Rename(0, "Bống");
+        Assert.Equal("Thỏ sữa", wardrobe.Level(1));
         wardrobe.Pet = Pet.Dog;
-        Assert.Equal(new[] { "Bông", "Mochi", "Miu", "", "", "Su" }, closet.Names);
+        Assert.Equal(new[] { "Bông", "Mochi", "Miu", "", "", "Su", "Bống", "" }, closet.Names);
     }
 
     [Fact]

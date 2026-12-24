@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy, the cat or the seal, drawn with vector layers on a fixed canvas (y up). `edgeY` is the line it sits on.
+/// The puppy, the cat, the seal or the rabbit, drawn with vector layers on a fixed canvas (y up). `edgeY` is the line it sits on.
 class PuppyView: NSView {
     static let canvas = PuppyLayout.canvas
     static let edgeY = PuppyLayout.edgeY
@@ -35,6 +35,7 @@ class PuppyView: NSView {
     private var pet = Pet.dog
     private var look = Pet.dog.rawValue
     private var isCat: Bool { pet == .cat }
+    private var hasHat: Bool { outfit.contains { Wardrobe.shared.item($0)?.slot == .hat } }
     private let bands = PuppyView.shape(CGPoint(x: 100, y: 26))
     private(set) var mood: PuppyMood?
     private let root = CALayer()
@@ -44,6 +45,8 @@ class PuppyView: NSView {
     private var sealBrows = [CAShapeLayer]()
     /// The fluff on a pup's head, squeezed flat by a hat.
     private let tuft = PuppyView.shape(.zero)
+    /// A rabbit's, when it smiles.
+    private let teeth = PuppyView.shape(.zero)
     private var drawingScale = CGFloat(1)
 
     override var isOpaque: Bool { false }
@@ -87,6 +90,10 @@ class PuppyView: NSView {
             // its tail reaches the edge of the canvas
             let top = max(tuft.path == nil ? 99 : 107, hat?.strokes.map { $0.top }.max() ?? 0), side = CGFloat(140)
             return CGRect(x: 9, y: max(top - side, (top + 5 - side) / 2), width: side, height: side)
+        }
+        if pet == .rabbit {
+            let top = max(hasHat ? 131 : Self.rabbitTop + 1, hat?.strokes.map { $0.top }.max() ?? 0), side = CGFloat(136)
+            return CGRect(x: 8, y: top - side, width: side, height: side)
         }
         let top = max(isCat ? 116 : 103, hat?.strokes.map { $0.top }.max() ?? 0), side = min(126, top - 4)
         return CGRect(x: Self.canvas.width / 2 - side / 2, y: top - side, width: side, height: side)
@@ -147,12 +154,13 @@ class PuppyView: NSView {
         }
         let colors = items.first { $0.slot == .fur }?.coat ?? bareCoat
         zip(coat, colors).forEach { layers, color in layers.forEach { $0.fillColor = color } }
-        if pet != .seal { tail.strokeColor = isCat ? colors[0] : colors[2] }
+        if pet == .dog || isCat { tail.strokeColor = isCat ? colors[0] : colors[2] }
         bands.strokeColor = colors[2]
         stripes.forEach { $0.strokeColor = colors[2] }
         tuft.isHidden = items.contains { $0.slot == .hat }
+        if let mood { poseEars(mood) }
         showName(above: items.first { $0.slot == .hat })
-        let tops = items.flatMap { $0.strokes }.map { $0.top } + [nameTag?.frame.maxY ?? 0]
+        let tops = items.flatMap { $0.strokes }.map { $0.top } + [nameTag?.frame.maxY ?? 0, pet == .rabbit ? Self.rabbitTop : 0]
         headroom = max(PuppyLayout.bodyHeight, min(Self.canvas.height, tops.max()!) - Self.edgeY)
         CATransaction.commit()
     }
@@ -171,7 +179,7 @@ class PuppyView: NSView {
         let top = hat?.strokes.map { $0.top }.max() ?? 0
         let pill = CALayer()
         pill.bounds = CGRect(x: 0, y: 0, width: width, height: height)
-        pill.position = CGPoint(x: Self.canvas.width / 2, y: min(max(top, isCat || tuft.superlayer != nil && tuft.path != nil ? 108 : 98) + 3 + height / 2, Self.canvas.height - height / 2 - 1))
+        pill.position = CGPoint(x: Self.canvas.width / 2, y: min(max(top, pet == .rabbit && !hasHat ? Self.rabbitTop : isCat || tuft.superlayer != nil && tuft.path != nil ? 108 : 98) + 3 + height / 2, Self.canvas.height - height / 2 - 1))
         pill.backgroundColor = NSColor.white.withAlphaComponent(0.94).cgColor
         pill.cornerRadius = height / 2
         // the left puppy is drawn in a mirror
@@ -188,6 +196,7 @@ class PuppyView: NSView {
         case .dog: return [Self.fur, Self.patchColor, Self.caramel]
         case .cat: return Self.gray
         case .seal: return Wardrobe.shared.sealCoat(PuppyCloset.days)
+        case .rabbit: return Self.rabbitCoat
         }
     }
 
@@ -286,6 +295,7 @@ class PuppyView: NSView {
         dog.shadowRadius = 4
         dog.shadowOffset = CGSize(width: 0, height: -2)
         if pet == .seal { return buildSeal() }
+        if pet == .rabbit { return buildRabbit() }
         Self.pivot(tail, CGPoint(x: 100, y: 26))
         zip(ears, [52, 98]).forEach { Self.pivot($0, CGPoint(x: $1, y: 90)) }
         ears.forEach { $0.strokeColor = nil }
@@ -403,6 +413,54 @@ class PuppyView: NSView {
     private static let whisker = Wardrobe.color("3B296366")
     private static let gleam = Wardrobe.color("FFFFFF80")
 
+    // MARK: - The rabbit: long ears, one of them folded, and a ball of a tail
+
+    private static let rabbitTop = CGFloat(140)
+    private static let rabbitCoat = ["FFFFFF", "FFE3EA", "FFB9CB"].map { Wardrobe.color($0) }
+    private static let rabbitHead = smooth("M33,55 C33,80 50,97 75,97 C100,97 117,80 117,55 C116,38 98,31 75,31 C52,31 34,38 33,55 Z")
+    private static let rabbitBody = smooth("M44,28 C43,42 55,52 75,52 C95,52 107,42 106,28 C105,18 95,14 75,14 C55,14 45,18 44,28 Z")
+    private static let rabbitTail = smooth("M103,25 C99,31 102,38 108,38 C111,43 119,43 121,38 C127,37 129,30 125,26 C126,19 119,15 114,18 C108,15 102,19 103,25 Z")
+    private static let rabbitEar = smooth("M46,86 C38,102 33,124 41,135 C46,142 57,139 62,124 C66,112 68,100 69,88 Z")
+    private static let rabbitInner = smooth("M52,90 C45,104 41,122 46,130 C49,134 54,131 57,121 C60,111 62,100 62,90 Z")
+    private static let rabbitFoldedEar = smooth("M81,88 C81,102 83,112 88,121 C92,129 104,130 109,122 C113,114 109,98 104,86 Z")
+    private static let rabbitFoldedInner = smooth("M88,90 C88,102 90,110 94,116 C97,120 102,118 103,113 C104,106 101,97 98,90 Z")
+    private static let rabbitFlap = smooth("M87,119 C90,131 103,136 114,129 C125,121 131,106 126,99 C121,93 113,99 108,106 C102,114 94,117 87,119 Z")
+    /// They hang from the smile, which hides their open tops.
+    private static let rabbitTeeth = smooth("M71,46 L71,42 Q71,40.4 72.6,40.4 L73.4,40.4 Q75,40.4 75,42 L75,48.5 M75,48.5 L75,42 Q75,40.4 76.6,40.4 L77.4,40.4 Q79,40.4 79,42 L79,46")
+    private static let rabbitNose = smooth("M71,57.4 C72.6,59 77.4,59 79,57.4 C80,55.4 77,53 75,53 C73,53 70,55.4 71,57.4 Z")
+
+    private func buildRabbit() {
+        Self.pivot(tail, CGPoint(x: 106, y: 28))
+        zip(ears, [58, 92]).forEach { Self.pivot($0, CGPoint(x: $1, y: 88)) }
+        bands.removeFromSuperlayer()
+        tail.path = Self.rabbitTail
+        let body = Self.filled(Self.rabbitBody, Self.fur), flap = Self.filled(Self.rabbitFlap, Self.fur)
+        let inners = [Self.rabbitInner, Self.rabbitFoldedInner].map { Self.filled($0, Self.pink) }
+        zip(ears, [Self.rabbitEar, Self.rabbitFoldedEar]).forEach { ear, path in
+            ear.path = path
+            ear.sublayers?.forEach { $0.removeFromSuperlayer() }
+        }
+        zip(ears, inners).forEach { $0.addSublayer($1) }
+        ears[1].addSublayer(flap)
+        ([tail, flap] + ears).forEach { ($0.strokeColor, $0.lineWidth, $0.lineJoin) = (Self.pawLine, 1, .round) }
+        [wearable(.back), tail, body, wearable(.outfit), head, wearable(.neck)].forEach { dog.addSublayer($0) }
+        let paws = [CGFloat(57), 93].map { x -> CAShapeLayer in
+            let paw = Self.filled(Self.oval(x, 16, 11, 8.6), Self.fur)
+            (paw.strokeColor, paw.lineWidth) = (Self.pawLine, 1)
+            return paw
+        }
+        (paws + [wearable(.toy)]).forEach { dog.addSublayer($0) }
+        let face = Self.filled(Self.rabbitHead, Self.fur)
+        teeth.path = Self.rabbitTeeth
+        (teeth.fillColor, teeth.strokeColor, teeth.lineWidth) = (NSColor.white.cgColor, Self.whisker, 1)
+        (sealBrows, stripes, tuft.path) = ([], [], nil)
+        let cheeks = [CGFloat(47), 103].map { Self.filled(Self.oval($0, 52, 7.4, 4.8), Self.blush) }
+        (ears + [face] + cheeks + [tongue, teeth, mouth, brows, Self.filled(Self.rabbitNose, Self.pink)]).forEach { head.addSublayer($0) }
+        zip(eyes, shines).forEach { head.addSublayer($0); head.addSublayer($1) }
+        [wearable(.glasses), wearable(.hat)].forEach { head.addSublayer($0) }
+        coat = [[tail, body, face, flap] + ears + paws, [], inners]
+    }
+
     private func buildHead() -> (CAShapeLayer, CAShapeLayer) {
         let face = Self.filled(isCat ? Self.rounded(CGRect(x: 35, y: 32, width: 80, height: 62), 30) : Self.rounded(CGRect(x: 40, y: 33, width: 70, height: 62), 25), Self.fur)
         head.addSublayer(face)
@@ -511,9 +569,7 @@ class PuppyView: NSView {
         poseEyes(mood)
         poseMouth(mood)
         poseBrows(mood)
-        let earAngle: CGFloat = [.excited: -0.35, .playful: -0.15, .sad: 0.22, .weak: 0.26, .sleeping: 0.12, .sleepy: 0.1][mood] ?? 0
-        ears[0].transform = CATransform3DMakeRotation(earAngle, 0, 0, 1)
-        ears[1].transform = CATransform3DMakeRotation(-earAngle, 0, 0, 1)
+        poseEars(mood)
         let tailAngle: CGFloat = [.sad: -0.95, .weak: -0.95, .sleeping: -0.7, .sleepy: -0.4][mood] ?? 0
         tail.transform = CATransform3DMakeRotation(pet == .seal ? tailAngle / 2 : tailAngle, 0, 0, 1)
         let drop: CGFloat = [.sleeping: -7, .weak: -6, .sad: -3, .sleepy: -2][mood] ?? 0
@@ -521,12 +577,20 @@ class PuppyView: NSView {
         head.transform = CATransform3DRotate(CATransform3DMakeTranslation(0, drop, 0), tilt, 0, 0, 1)
     }
 
+    private func poseEars(_ mood: PuppyMood) {
+        var angle: CGFloat = [.excited: -0.35, .playful: -0.15, .sad: 0.22, .weak: 0.26, .sleeping: 0.12, .sleepy: 0.1][mood] ?? 0
+        // long ears fall further, and make room for a hat
+        if pet == .rabbit { angle = (angle < 0 ? angle * 0.3 : angle * 2.6) + (hasHat ? 0.42 : 0) }
+        ears[0].transform = CATransform3DMakeRotation(angle, 0, 0, 1)
+        ears[1].transform = CATransform3DMakeRotation(-angle, 0, 0, 1)
+    }
+
     private func poseEyes(_ mood: PuppyMood) {
         for (i, c) in Self.eyeCenters.enumerated() {
             shines[i].path = nil
             switch mood {
             case .happy, .curious, .sad:
-                eyes[i].path = pet == .seal ? Self.oval(c.x, c.y, 7.4, 8.2) : Self.oval(c.x, c.y, 5, 6.5)
+                eyes[i].path = pet == .seal || pet == .rabbit ? Self.oval(c.x, c.y, pet == .seal ? 7.4 : 7, 8.2) : Self.oval(c.x, c.y, 5, 6.5)
                 fill(eyes[i], Self.ink)
                 shines[i].path = shine(c, big: mood == .sad)
                 fill(shines[i], NSColor.white.cgColor)
@@ -555,7 +619,7 @@ class PuppyView: NSView {
     }
 
     private func shine(_ c: CGPoint, big: Bool) -> CGPath {
-        if pet == .seal {
+        if pet == .seal || pet == .rabbit {
             return Self.path {
                 $0.addPath(Self.oval(c.x + 2.4, c.y + 3, big ? 3.4 : 2.9, big ? 3.4 : 2.9))
                 $0.addPath(Self.oval(c.x - 2.6, c.y - 3, big ? 2 : 1.5, big ? 2 : 1.5))
@@ -603,6 +667,7 @@ class PuppyView: NSView {
 
     private func poseMouth(_ mood: PuppyMood) {
         tongue.path = nil
+        teeth.isHidden = mood != .happy
         stroke(mouth, Self.ink, 2.4)
         switch mood {
         case .sad:
@@ -631,7 +696,7 @@ class PuppyView: NSView {
     }
 
     private func smile() -> CGPath {
-        if pet == .seal { return Self.sealSmile }
+        if pet == .seal || pet == .rabbit { return Self.sealSmile }
         return Self.path {
             $0.move(to: CGPoint(x: 66, y: 49))
             $0.addQuadCurve(to: CGPoint(x: 75, y: 49.5), control: CGPoint(x: 70.5, y: 42))

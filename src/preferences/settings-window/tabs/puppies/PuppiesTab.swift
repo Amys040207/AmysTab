@@ -39,7 +39,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private static let columns = 6
     /// The full sets come first.
     private static let shelves: [Wardrobe.Slot?] = [nil] + Wardrobe.Slot.allCases
-    private static let gridTop = CGFloat(262)
+    private static let gridTop = CGFloat(302)
     private static let bigScale = CGFloat(1.1)
     private let puppy = PuppyView(mirrored: false)
     private let nameField = NSTextField()
@@ -47,7 +47,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private let next = WardrobeView.label(13, .regular)
     private let progress = NSProgressIndicator()
     private let sides = NSSegmentedControl(labels: ["left", "right"].map { Wardrobe.shared.text($0) }, trackingMode: .selectOne, target: nil, action: nil)
-    private let pets = NSSegmentedControl(labels: ["🐶  " + Wardrobe.shared.text("dogs"), "🐱  " + Wardrobe.shared.text("cats"), "🦭  " + Wardrobe.shared.text("seals")], trackingMode: .selectOne, target: nil, action: nil)
+    private let pets = NSSegmentedControl(labels: zip(["🐶", "🐱", "🦭", "🐰"], Pet.allCases).map { $0 + "  " + Wardrobe.shared.text($1.rawValue + "s") }, trackingMode: .selectOne, target: nil, action: nil)
     private let bare = NSButton(title: Wardrobe.shared.text("bare"), target: nil, action: nil)
     private let show = NSButton(title: "📸  " + Wardrobe.shared.text("show"), target: nil, action: nil)
     /// Shown while the puppy wears something that sits on one side.
@@ -88,10 +88,10 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private func addPreview() {
         let size = CGSize(width: PuppyView.canvas.width * Self.bigScale, height: PuppyView.canvas.height * Self.bigScale)
         puppy.setDrawingScale(Self.bigScale)
-        puppy.frame = CGRect(x: 20, y: 0, width: size.width, height: size.height)
+        puppy.frame = CGRect(x: 20, y: 28, width: size.width, height: size.height)
         addSubview(puppy)
         let x = CGFloat(220), width = Self.width - x - 10
-        nameField.frame = CGRect(x: x, y: 14, width: 196, height: 30)
+        nameField.frame = CGRect(x: x, y: 54, width: 300, height: 30)
         nameField.font = .systemFont(ofSize: 17, weight: .bold)
         nameField.bezelStyle = .roundedBezel
         nameField.placeholderString = Wardrobe.shared.text("name")
@@ -99,9 +99,9 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         nameField.cell?.isScrollable = true
         nameField.delegate = self
         showName()
-        days.frame = CGRect(x: x, y: 52, width: width, height: 18)
-        progress.frame = CGRect(x: x + 2, y: 74, width: 300, height: 12)
-        next.frame = CGRect(x: x, y: 92, width: width, height: 36)
+        days.frame = CGRect(x: x, y: 92, width: width, height: 18)
+        progress.frame = CGRect(x: x + 2, y: 114, width: 300, height: 12)
+        next.frame = CGRect(x: x, y: 132, width: width, height: 36)
         progress.isIndeterminate = false
         progress.style = .bar
         [nameField, days, progress, next].forEach { addSubview($0) }
@@ -111,9 +111,9 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         pets.selectedSegment = Pet.allCases.firstIndex(of: .current)!
         pets.controlSize = .large
         pets.onAction = { [weak self] _ in self?.changePet() }
-        zip(0..., [74, 74, 98]).forEach { pets.setWidth($1, forSegment: $0) }
+        zip(0..., [78, 78, 102, 84]).forEach { pets.setWidth($1, forSegment: $0) }
         pets.sizeToFit()
-        pets.setFrameOrigin(CGPoint(x: Self.width - pets.frame.width - 12, y: 14))
+        pets.setFrameOrigin(CGPoint(x: 220, y: 10))
         addSubview(pets)
         sides.selectedSegment = 0
         sides.onAction = { [weak self] _ in
@@ -121,7 +121,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
             self?.refresh()
         }
         sides.sizeToFit()
-        sides.setFrameOrigin(CGPoint(x: 220, y: 138))
+        sides.setFrameOrigin(CGPoint(x: 220, y: 178))
         bare.bezelStyle = .rounded
         bare.onAction = { [weak self] _ in
             guard let self else { return }
@@ -129,13 +129,13 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
             changed()
         }
         bare.sizeToFit()
-        bare.setFrameOrigin(CGPoint(x: sides.frame.maxX + 12, y: 138))
+        bare.setFrameOrigin(CGPoint(x: sides.frame.maxX + 12, y: 178))
         slots.selectedSegment = 0
         slots.onAction = { [weak self] _ in self?.showSlot() }
         let segment = floor((Self.width - 20) / CGFloat(Self.shelves.count))
         Self.shelves.indices.forEach { slots.setWidth(segment, forSegment: $0) }
         slots.sizeToFit()
-        slots.setFrameOrigin(CGPoint(x: (Self.width - slots.frame.width) / 2, y: 216))
+        slots.setFrameOrigin(CGPoint(x: (Self.width - slots.frame.width) / 2, y: 256))
         show.bezelStyle = .rounded
         show.onAction = { button in
             let popover = NSPopover()
@@ -144,7 +144,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
         }
         show.sizeToFit()
-        show.setFrameOrigin(CGPoint(x: bare.frame.maxX + 8, y: 138))
+        show.setFrameOrigin(CGPoint(x: bare.frame.maxX + 8, y: 178))
         [sides, bare, show, slots].forEach { addSubview($0) }
         for (slot, button) in turners {
             button.bezelStyle = .rounded
@@ -231,7 +231,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         for (slot, button) in turners {
             button.isHidden = !outfit.contains { texts.item($0).map { $0.slot == slot && $0.turns } ?? false }
             guard !button.isHidden else { continue }
-            button.setFrameOrigin(CGPoint(x: x, y: 172))
+            button.setFrameOrigin(CGPoint(x: x, y: 212))
             x += button.frame.width + 8
         }
         puppy.show(.happy, animated: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
