@@ -11,7 +11,7 @@
 
 </div>
 
-**AmysTab** thay bảng chuyển cửa sổ có sẵn trên Mac và Windows. Thấy rõ từng cửa sổ, tìm được mọi thứ trong máy, gõ một câu là máy làm theo, và có hai bé cún, mèo, thỏ hoặc hải cẩu ngồi cùng bạn. Miễn phí.
+**AmysTab** thay bảng chuyển cửa sổ có sẵn trên Mac và Windows. Thấy rõ từng cửa sổ, tìm được mọi thứ trong máy, gõ một câu là máy làm theo, và có hai bé cún, mèo, thỏ, hamster hoặc hải cẩu ngồi cùng bạn. Miễn phí.
 
 <div align="center">
 
@@ -104,7 +104,7 @@ Trên Mac, lần đầu tìm file máy sẽ hỏi cho AmysTab xem Màn hình n�
 
 ## 🐶 Hai bé biết quan tâm
 
-<img src="docs/images/pets.svg" width="100%" alt="Chọn cún, mèo, thỏ hoặc hải cẩu. Hải cẩu lúc nhỏ màu trắng, từ ngày 15 ngả xám, từ ngày 30 thành xám hẳn"/>
+<img src="docs/images/pets.svg" width="100%" alt="Chọn cún, mèo, thỏ, hamster hoặc hải cẩu. Hải cẩu lúc nhỏ màu trắng, từ ngày 15 ngả xám, từ ngày 30 thành xám hẳn"/>
 
 <img src="docs/images/cares.svg" width="100%" alt="Khuya tự mặc đồ ngủ, làm lâu thì nhắc nghỉ và uống nước, pin còn 20% thì xỉu tới khi cắm sạc, tới giờ bạn dặn thì hiện ra nhắc"/>
 
@@ -116,7 +116,7 @@ Cửa sổ nào cả ngày không đụng tới, bé còn hỏi bạn có muốn
 
 ## 👗 Tủ đồ hơn 170 món
 
-<img src="docs/images/wardrobe.svg" width="100%" alt="Cún, mèo, thỏ và hải cẩu mặc đồ dâu tây, dưa hấu, khủng long, phù thuỷ, quả bơ, ong, Noel, áo bà ba nón lá, mỗi bé có tên trên đầu"/>
+<img src="docs/images/wardrobe.svg" width="100%" alt="Cún, mèo, thỏ, hamster và hải cẩu mặc đồ dâu tây, dưa hấu, khủng long, phù thuỷ, quả bơ, ong, Noel, áo bà ba nón lá, mỗi bé có tên trên đầu"/>
 
 Đặt tên cho từng bé, mặc sẵn cả bộ bằng một chạm. Tết, Trung thu, Noel hai bé tự thay đồ. Icon trên thanh menu cũng mặc theo.
 
