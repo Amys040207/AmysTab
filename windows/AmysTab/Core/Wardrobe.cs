@@ -7,7 +7,7 @@ using System.Linq;
 namespace AmysTab.Core
 {
     /// <summary>In the order the switch in Settings shows them, and their names are kept.</summary>
-    public enum Pet { Dog, Cat, Seal, Rabbit }
+    public enum Pet { Dog, Cat, Seal, Rabbit, Hamster }
 
     public enum Slot { Hat, Glasses, Neck, Outfit, Back, Toy, Fur }
 
@@ -157,8 +157,8 @@ namespace AmysTab.Core
         public bool Holidays = true, Tidies = true, Nights = true, Cares = true;
         public Func<DateTime> Clock = () => DateTime.Now;
         public readonly string[] Chosen = { "", "" }, Skipped = { "", "" }, Turned = { "", "" }, NightSkipped = { "", "" };
-        /// <summary>The two dogs, then the two cats, the two seals and the two rabbits.</summary>
-        public readonly string[] Names = { "", "", "", "", "", "", "", "" };
+        /// <summary>The two dogs, then the two cats, the two seals, the two rabbits and the two hamsters.</summary>
+        public readonly string[] Names = { "", "", "", "", "", "", "", "", "", "" };
         public const int LongestName = 20;
         private readonly Wardrobe wardrobe;
 

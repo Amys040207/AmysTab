@@ -1,6 +1,6 @@
 import Cocoa
 
-/// The puppy, the cat, the seal or the rabbit peeking through a magnifying glass, in place of the plain search icon.
+/// The puppy, the cat, the seal, the rabbit or the hamster peeking through a magnifying glass, in place of the plain search icon.
 enum PuppySearchIcon {
     private static let ink = ColorPalette.rgb(0x3B2963)
     private static let fur = ColorPalette.rgb(0xFFF7F0)
@@ -26,6 +26,7 @@ enum PuppySearchIcon {
             case .cat: drawCat()
             case .seal: drawSeal()
             case .rabbit: drawRabbit()
+            case .hamster: drawHamster()
             }
             drawGlass()
             return true
@@ -96,6 +97,22 @@ enum PuppySearchIcon {
         let teeth = NSBezierPath(roundedRect: CGRect(x: 25.4, y: 14.6, width: 5.2, height: 5), xRadius: 1.4, yRadius: 1.4)
         fill(teeth, .white)
         stroke(teeth, dark, 1)
+        drawFace()
+        fill(oval(28, 27, 3, 2.1), pink)
+    }
+
+    private static func drawHamster() {
+        for x in [CGFloat(13), 45] {
+            fill(oval(x, 50, 8.5, 8.5), caramel)
+            fill(oval(x, 50, 5, 5), pink)
+        }
+        fill(NSBezierPath(roundedRect: CGRect(x: 5, y: 9, width: 50, height: 44), xRadius: 23, yRadius: 21), ColorPalette.rgb(0xF7BC78))
+        let face = NSBezierPath()
+        face.move(to: CGPoint(x: 30, y: 50))
+        face.curve(to: CGPoint(x: 9, y: 25), controlPoint1: CGPoint(x: 27, y: 32), controlPoint2: CGPoint(x: 9, y: 36))
+        face.curve(to: CGPoint(x: 51, y: 25), controlPoint1: CGPoint(x: 9, y: 8), controlPoint2: CGPoint(x: 51, y: 8))
+        face.curve(to: CGPoint(x: 30, y: 50), controlPoint1: CGPoint(x: 51, y: 36), controlPoint2: CGPoint(x: 33, y: 32))
+        fill(face, .white)
         drawFace()
         fill(oval(28, 27, 3, 2.1), pink)
     }

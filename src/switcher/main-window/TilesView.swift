@@ -335,7 +335,8 @@ class TilesView {
         let host = contentView.hostView
         scrollView?.removeFromSuperview()
         scrollView = ScrollView()
-        host.addSubview(tintView)
+        // the host is reused, and may still hold the search groups: on top of them the tint would wash them out
+        host.addSubview(tintView, positioned: .below, relativeTo: nil)
         host.addSubview(searchPill)
         host.addSubview(scrollView)
         host.addSubview(noWindowLabel)
@@ -348,7 +349,8 @@ class TilesView {
         let newView = cachedEffectView(for: desired)
         currentEffectViewKind = desired
         let host = newView.hostView
-        host.addSubview(tintView)
+        // the host is reused, and may still hold the search groups: on top of them the tint would wash them out
+        host.addSubview(tintView, positioned: .below, relativeTo: nil)
         if searchPill.superview === contentView.hostView {
             host.addSubview(searchPill)
         }

@@ -75,17 +75,19 @@ enum PetIcons {
         let context: CGContext
         let icon: MenubarIconPreference
         let pet: Pet
-        private var fur: NSColor { pet == .cat ? PetIcons.fur : .white }
+        private var fur: NSColor { pet == .cat ? PetIcons.fur : pet == .hamster ? ColorPalette.rgb(0xF7BC78) : .white }
         private var isFilled: Bool { icon == .filled }
         private var isColored: Bool { icon == .colored }
         private var line: NSColor { isColored ? PetIcons.ink : .black }
 
         func draw() {
-            shape(pet == .seal ? dome : pet == .rabbit ? longEared : silhouette, isColored ? fur : isFilled ? .black : nil)
+            shape(pet == .seal ? dome : pet == .rabbit ? longEared : pet == .hamster ? roundEared : silhouette, isColored ? fur : isFilled ? .black : nil)
+            if isColored, pet == .hamster { ovals([(32, 33, 17, 9)], .white) }
             if isColored { ovals([(17, 33, 3.6, 2.4), (47, 33, 3.6, 2.4)], ColorPalette.rgb(0xFF9EB0)) }
             switch pet {
             case .seal: drawSealFace()
             case .rabbit: drawRabbitFace()
+            case .hamster: drawHamsterFace()
             default: drawFace()
             }
             let box = CGPath(roundedRect: CGRect(x: 4, y: 3, width: 56, height: 20), cornerWidth: 5, cornerHeight: 5, transform: nil)
@@ -123,6 +125,26 @@ enum PetIcons {
             Wardrobe.path("M11,20 C8,30 11,39 17,43 C12,52 12,61 18,62 C24,62 27,53 28,46 C30.5,46.6 33.5,46.6 36,46 C37,53 40,62 46,62 C52,61 52,52 47,43 C53,39 56,30 53,20 Z".split(separator: " ").map(String.init)[...], .identity)
         }
 
+        private var roundEared: CGPath {
+            Wardrobe.path("M9,20 C4,30 5,41 10,47 C4,52 7,62 15,62 C19,62 22,60 23,56 C29,57.6 35,57.6 41,56 C42,60 45,62 49,62 C57,62 60,52 54,47 C59,41 60,30 55,20 Z".split(separator: " ").map(String.init)[...], .identity)
+        }
+
+        private func drawHamsterFace() {
+            let mark: NSColor? = isFilled ? nil : line, pink = ColorPalette.rgb(0xFF9EB0)
+            if isColored { ovals([(14.5, 54.5, 3, 3), (49.5, 54.5, 3, 3)], pink) }
+            ovals([(22, 41, 3, 3.7), (42, 41, 3, 3.7)], mark)
+            ovals([(32, 37.5, 2.6, 1.9)], isColored ? pink : mark)
+            drawSmile(34.5, mark)
+        }
+
+        private func drawSmile(_ y: CGFloat, _ mark: NSColor?) {
+            let mouth = CGMutablePath()
+            mouth.move(to: CGPoint(x: 27.5, y: y - 0.5))
+            mouth.addQuadCurve(to: CGPoint(x: 32, y: y), control: CGPoint(x: 29.5, y: y - 4))
+            mouth.addQuadCurve(to: CGPoint(x: 36.5, y: y - 0.5), control: CGPoint(x: 34.5, y: y - 4))
+            stroke(mouth, mark, 2)
+        }
+
         private func drawRabbitFace() {
             let mark: NSColor? = isFilled ? nil : line, pink = ColorPalette.rgb(0xFF9EB0)
             if isColored {
@@ -135,11 +157,7 @@ enum PetIcons {
             }
             ovals([(22.5, 38, 2.9, 3.6), (41.5, 38, 2.9, 3.6)], mark)
             ovals([(32, 35, 2.6, 1.9)], isColored ? pink : mark)
-            let mouth = CGMutablePath()
-            mouth.move(to: CGPoint(x: 27.5, y: 31.5))
-            mouth.addQuadCurve(to: CGPoint(x: 32, y: 32), control: CGPoint(x: 29.5, y: 28))
-            mouth.addQuadCurve(to: CGPoint(x: 36.5, y: 31.5), control: CGPoint(x: 34.5, y: 28))
-            stroke(mouth, mark, 2)
+            drawSmile(32, mark)
         }
 
         private func drawSealFace() {

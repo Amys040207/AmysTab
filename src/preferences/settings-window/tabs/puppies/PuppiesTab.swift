@@ -47,7 +47,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
     private let next = WardrobeView.label(13, .regular)
     private let progress = NSProgressIndicator()
     private let sides = NSSegmentedControl(labels: ["left", "right"].map { Wardrobe.shared.text($0) }, trackingMode: .selectOne, target: nil, action: nil)
-    private let pets = NSSegmentedControl(labels: zip(["🐶", "🐱", "🦭", "🐰"], Pet.allCases).map { $0 + "  " + Wardrobe.shared.text($1.rawValue + "s") }, trackingMode: .selectOne, target: nil, action: nil)
+    private let pets = NSSegmentedControl(labels: zip(["🐶", "🐱", "🦭", "🐰", "🐹"], Pet.allCases).map { $0 + "  " + Wardrobe.shared.text($1.rawValue + "s") }, trackingMode: .selectOne, target: nil, action: nil)
     private let bare = NSButton(title: Wardrobe.shared.text("bare"), target: nil, action: nil)
     private let show = NSButton(title: "📸  " + Wardrobe.shared.text("show"), target: nil, action: nil)
     /// Shown while the puppy wears something that sits on one side.
@@ -111,7 +111,7 @@ final class WardrobeView: NSView, NSTextFieldDelegate {
         pets.selectedSegment = Pet.allCases.firstIndex(of: .current)!
         pets.controlSize = .large
         pets.onAction = { [weak self] _ in self?.changePet() }
-        zip(0..., [78, 78, 102, 84]).forEach { pets.setWidth($1, forSegment: $0) }
+        zip(0..., [74, 76, 98, 78, 108]).forEach { pets.setWidth($1, forSegment: $0) }
         pets.sizeToFit()
         pets.setFrameOrigin(CGPoint(x: 220, y: 10))
         addSubview(pets)

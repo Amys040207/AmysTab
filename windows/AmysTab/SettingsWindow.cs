@@ -388,7 +388,7 @@ namespace AmysTab
             var closet = settings.Closet;
             var outfit = closet.Outfit(side, Closet.Today);
             Heading(texts.Text("page"), texts.Text("about"));
-            var pets = Choice(new[] { "🐶  " + texts.Text("dogs"), "🐱  " + texts.Text("cats"), (HasSealEmoji ? "🦭  " : "") + texts.Text("seals"), "🐰  " + texts.Text("rabbits") }, (int)settings.Pet, i => { settings.Pet = (Pet)i; ShowPet(); DressPuppy(); });
+            var pets = Choice(new[] { "🐶  " + texts.Text("dogs"), "🐱  " + texts.Text("cats"), (HasSealEmoji ? "🦭  " : "") + texts.Text("seals"), "🐰  " + texts.Text("rabbits"), "🐹  " + texts.Text("hamsters") }, (int)settings.Pet, i => { settings.Pet = (Pet)i; ShowPet(); DressPuppy(); });
             pets.HorizontalAlignment = HorizontalAlignment.Left;
             pets.Margin = new Thickness(0, 0, 0, 12);
             page.Children.Add(pets);

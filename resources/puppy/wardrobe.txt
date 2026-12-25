@@ -5,7 +5,7 @@
 #   fur items: coat <fur> <patch> <ears>
 # set <id> <group> <items> | tên | name     worn together with one click
 # groups <in the order they show>
-# level <day> | tên | name     text <key> | chữ | words     {0} and {1} are filled in, {pet} and {Pet} are the text dog, cat, seal or rabbit
+# level <day> | tên | name     text <key> | chữ | words     {0} and {1} are filled in, {pet} and {Pet} are the text dog, cat, seal, rabbit or hamster
 # seal <day> <fur> <muzzle> <marks>     the seal's own colors from that day on: a white pup that grows up gray
 # holiday <id> <from> <to> <items>     dates are month-day, or year-month-day for the lunar ones
 
@@ -1285,6 +1285,7 @@ text dog | cún | puppy
 text cat | mèo | kitty
 text seal | hải cẩu | seal
 text rabbit | thỏ | bunny
+text hamster | hamster | hamster
 text page | Bé cưng | Pets
 text showAny | Hiện hai bé cưng | Show the pets
 text purple | Tím {pet} | {Pet} purple
@@ -1292,6 +1293,7 @@ text dogs | Cún | Dogs
 text cats | Mèo | Cats
 text seals | Hải cẩu | Seals
 text rabbits | Thỏ | Bunnies
+text hamsters | Hamster | Hamsters
 text about | Mèo có sẵn hết đồ, các bé khác mở dần món đặc biệt. Hải cẩu trắng lớn lên thành xám. | Cats have it all, the others open special things day by day. A white seal grows up gray.
 text name | Đặt tên cho bé | Give it a name
 text turntoy | ⇄ Đồ chơi qua bên kia | ⇄ Toy to the other side
